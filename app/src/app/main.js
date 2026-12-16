@@ -48,11 +48,11 @@ function render() {
 async function start() {
   store.state = await api.invoke('state:get');
   const { os } = store.state;
-  if (os) NAV.push(['system', '⏻ Sistema']);
+  if (os) NAV.push(['system', '◉ Sistema']);
   document.getElementById('nav').append(...NAV.map(([r, label]) => h('button', { type: 'button', 'data-route': r, onclick: () => go(r) }, label)));
   // Como sistema operacional não há janela para minimizar ou fechar.
   document.getElementById('controls').append(button('⚙', () => go('settings'), 'flat'), ...(os
-    ? [button('⏻', () => go('system'), 'flat')]
+    ? [button('◉', () => go('system'), 'flat')]
     : [button('—', () => call('window:minimize'), 'flat'), button('▢', () => call('window:maximize'), 'flat'), button('✕', () => call('window:close'), 'flat close')]));
 
   store.render = render;

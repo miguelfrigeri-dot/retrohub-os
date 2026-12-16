@@ -51,7 +51,7 @@ const openFiles = () => {
 };
 const openInstaller = () => {
   if (!isLive()) throw new Error('O sistema já está instalado.');
-  return open('install-debian');
+  return open('calamares-install-debian');
 };
 const power = action => run('systemctl', [action === 'reboot' ? 'reboot' : 'poweroff']);
 
