@@ -1,0 +1,10 @@
+#!/bin/sh
+# Guarda o carregador de inicialização dentro do sistema, para instalar sem internet.
+set -e
+for par in "bios grub-pc" "efi grub-efi"; do
+  set -- $par
+  mkdir -p /opt/grub-offline/$1/partial
+  apt-get install --download-only -y -o Dir::Cache::Archives=/opt/grub-offline/$1 $2
+  ls /opt/grub-offline/$1/*.deb >/dev/null
+  rm -rf /opt/grub-offline/$1/partial /opt/grub-offline/$1/lock
+done
