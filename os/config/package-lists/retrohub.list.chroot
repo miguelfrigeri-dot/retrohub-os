@@ -50,7 +50,7 @@ fonts-noto-color-emoji
 # Emuladores de código aberto
 nestopia
 mednafen
-mupen64plus
+mupen64plus-video-rice
 mupen64plus-ui-console
 mupen64plus-audio-sdl
 mupen64plus-input-sdl
