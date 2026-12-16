@@ -1,0 +1,48 @@
+{
+  "name": "retrohub",
+  "version": "1.0.0",
+  "description": "Launcher de emuladores com cara de videogame",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "example": "node scripts/gerar-exemplo.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "author": "Miguel",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "three": "^0.187.0"
+  },
+  "private": true,
+  "build": {
+    "appId": "br.retrohub.app",
+    "productName": "RetroHub",
+    "files": [
+      "electron/**",
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "examples",
+        "to": "examples"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icons/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

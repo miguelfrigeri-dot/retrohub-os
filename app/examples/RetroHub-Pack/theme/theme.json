@@ -1,0 +1,14 @@
+{
+  "primary": "#14082a",
+  "secondary": "#4a1466",
+  "accent": "#ff46be",
+  "text": "#ffffff",
+  "radius": 6,
+  "font": "pixel",
+  "transition": "zoom",
+  "background": "background.png",
+  "sounds": {
+    "hover": "sounds/hover.wav",
+    "select": "sounds/select.wav"
+  }
+}

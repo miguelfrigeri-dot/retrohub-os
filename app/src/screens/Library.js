@@ -1,0 +1,130 @@
+import { h, button, empty } from '../app/dom.js';
+import { api, call, consoleById } from '../app/store.js';
+import { modal, toast } from '../components/modal.js';
+import { play } from '../components/sounds.js';
+
+const view = {}; // busca e filtro lembrados por tela
+const scanned = new Set();
+let launching = false;
+
+export async function launch(c, g) {
+  if (launching) return;
+  launching = true;
+  const m = modal('Iniciando…');
+  m.body.append(h('div', { class: 'spinner' }), h('p', { class: 'center' }, `${g.name} — ${c.shortName}`));
+  play('select', c);
+  const ok = await call('games:launch', { id: c.id, gameId: g.id });
+  setTimeout(() => { m.close(); launching = false; }, ok ? 1500 : 0);
+}
+
+function details(c, g, state) {
+  const fav = state.favorites.includes(g.id);
+  const m = modal(g.name, { wide: true });
+  const act = async (channel, extra = {}) => { m.close(); await call(channel, { id: c.id, gameId: g.id, ...extra }); };
+  m.body.append(h('div', { class: 'split' },
+    cover(g),
+    h('dl', {},
+      h('dt', {}, 'Console'), h('dd', {}, c.name),
+      h('dt', {}, 'Arquivo'), h('dd', { class: 'path' }, g.path),
+      h('dt', {}, 'Tamanho'), h('dd', {}, `${(g.size / 1048576).toFixed(2)} MB`),
+      g.missing ? h('dd', { class: 'bad' }, 'Arquivo não encontrado neste local.') : null,
+      g.duplicate ? h('dd', { class: 'warn' }, 'Parece haver outra cópia deste jogo.') : null)));
+  m.foot.append(
+    button('▶ Jogar', () => { m.close(); launch(c, g); }, 'primary'),
+    button(fav ? '★ Desfavoritar' : '☆ Favoritar', () => act('games:favorite')),
+    button('Escolher capa', () => act('games:cover')),
+    button('Abrir localização', () => call('games:reveal', { id: c.id, gameId: g.id })),
+    button('Remover da biblioteca', () => act('games:remove')),
+    button('Apagar arquivo…', () => act('games:remove', { deleteFile: true }), 'danger'));
+}
+
+const cover = g => {
+  const box = h('span', { class: 'cover' });
+  const fallback = () => box.replaceChildren(h('span', { class: 'letters' }, g.name.slice(0, 2).toUpperCase()));
+  if (g.coverUrl) box.append(h('img', { src: g.coverUrl, alt: '', loading: 'lazy', onerror: fallback })); else fallback();
+  return box;
+};
+
+/** Tela de um console, da biblioteca geral ou dos favoritos. */
+export function Library({ state, go, consoleId, onlyFavorites, configure, editTheme }) {
+  const c = consoleId && consoleById(consoleId);
+  const key = consoleId || (onlyFavorites ? 'fav' : 'all');
+  const v = view[key] ||= { q: '', filter: 'all', sort: state.settings.sort };
+  const lastPlayed = new Map();
+  for (const x of state.history) if (!lastPlayed.has(x.gameId)) lastPlayed.set(x.gameId, x.at);
+  const all = (c ? [c] : state.consoles).flatMap(k => (state.games[k.id] || []).map(g => ({ g, k })));
+
+  const grid = h('div', { class: 'games' }), count = h('span', { class: 'count' });
+  const draw = () => {
+    let list = all.filter(({ g }) => g.name.toLowerCase().includes(v.q.toLowerCase()));
+    if (onlyFavorites || v.filter === 'fav') list = list.filter(x => state.favorites.includes(x.g.id));
+    if (v.filter === 'recent') list = list.filter(x => lastPlayed.has(x.g.id)).sort((a, b) => lastPlayed.get(b.g.id).localeCompare(lastPlayed.get(a.g.id)));
+    else list.sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR') * (v.sort === 'za' ? -1 : 1));
+    count.textContent = `${list.length} jogo(s)`;
+    grid.replaceChildren(...list.map(({ g, k }) => h('button', { type: 'button', class: `game${state.settings.showCovers ? '' : ' compact'}${g.missing ? ' missing' : ''}`, onclick: () => details(k, g, state) },
+      state.settings.showCovers ? cover(g) : null,
+      h('span', { class: 'name' }, `${state.favorites.includes(g.id) ? '★ ' : ''}${g.name}`),
+      c ? null : h('small', {}, k.shortName))));
+    if (!list.length) grid.replaceChildren(empty('Nenhum jogo encontrado',
+      !c ? 'Abra um console e escolha a pasta de ROMs.' : all.length ? 'Nada corresponde à busca ou ao filtro.' : `Escolha a pasta com seus jogos (${c.emulator.extensions.join(', ')}) ou adicione arquivos.`));
+  };
+
+  const scan = async () => { if (await call('games:scan', { id: c.id })) toast('Biblioteca atualizada.'); };
+  const chooseDir = async () => {
+    const dir = await call('pick:folder');
+    if (dir && await call('console:update', { id: c.id, patch: { roms: { directory: dir } } })) await scan();
+  };
+  const select = (value, options, onchange) => {
+    const s = h('select', { onchange: e => onchange(e.target.value) }, options.map(([val, label]) => h('option', { value: val }, label)));
+    s.value = value;
+    return s;
+  };
+
+  if (c && state.settings.autoScan && !scanned.has(c.id) && (c.roms.directory || state.settings.romDir)) {
+    scanned.add(c.id);
+    queueMicrotask(() => call('games:scan', { id: c.id }));
+  }
+
+  const el = h('div', { class: 'library' },
+    h('div', { class: 'title' },
+      c ? button('← Voltar', () => go('home')) : null,
+      h('h1', {}, c ? c.name : onlyFavorites ? 'Favoritos' : 'Biblioteca'), count),
+    h('div', { class: 'toolbar' },
+      h('input', { type: 'search', placeholder: 'Pesquisar por nome…', value: v.q, oninput: e => { v.q = e.target.value; draw(); } }),
+      onlyFavorites ? null : select(v.filter, [['all', 'Todos'], ['fav', 'Favoritos'], ['recent', 'Recentes']], x => { v.filter = x; draw(); }),
+      select(v.sort, [['az', 'Nome (A-Z)'], ['za', 'Nome (Z-A)']], x => { v.sort = x; draw(); }),
+      c ? [
+        button('Atualizar', scan),
+        button('Pasta de ROMs', chooseDir),
+        button('+ Adicionar jogos', async () => {
+          const r = await call('games:add', { id: c.id });
+          if (r?.added) toast(`${r.added} jogo(s) adicionado(s).`);
+        }, 'primary'),
+        button('Emulador', () => configure(c)),
+        button('Tema', () => editTheme(c))
+      ] : null),
+    c && !c.emulator.path ? h('p', { class: 'notice' }, 'Nenhum emulador configurado. ', button('Configurar agora', () => configure(c))) : null,
+    grid);
+
+  if (c) {
+    el.addEventListener('dragover', e => e.preventDefault());
+    el.addEventListener('drop', async e => {
+      e.preventDefault();
+      const files = [...e.dataTransfer.files].map(f => api.pathForFile(f));
+      const r = await call('games:addDropped', { id: c.id, files });
+      if (r) toast(`${r.added} adicionado(s)${r.refused ? `, ${r.refused} incompatível(is)` : ''}.`, r.refused ? 'error' : 'info');
+    });
+  }
+  draw();
+  return el;
+}
+
+export function History({ state, go }) {
+  return h('div', { class: 'library' },
+    h('div', { class: 'title' }, h('h1', {}, 'Histórico'),
+      state.history.length ? button('Limpar histórico', () => call('history:clear')) : null),
+    state.history.length
+      ? h('div', { class: 'list' }, state.history.map(x => h('button', { type: 'button', class: 'item', onclick: () => state.consoles.some(c => c.id === x.consoleId) && go(`console/${x.consoleId}`) },
+          h('strong', {}, x.name), h('span', {}, x.console), h('time', {}, new Date(x.at).toLocaleString('pt-BR')))))
+      : empty('Nada por aqui ainda', 'Os jogos que você abrir aparecem nesta lista.'));
+}

@@ -1,0 +1,4 @@
+xset s off -dpms &
+udiskie --no-tray &
+# Se o RetroHub fechar, ele abre de novo.
+(while true; do /opt/retrohub/retrohub; sleep 2; done) &

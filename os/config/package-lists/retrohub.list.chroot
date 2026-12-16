@@ -1,0 +1,62 @@
+# Sistema ao vivo
+live-boot
+live-config
+live-config-systemd
+sudo
+# Tela
+xserver-xorg
+xserver-xorg-video-all
+xserver-xorg-input-all
+lightdm
+openbox
+x11-xserver-utils
+mesa-vulkan-drivers
+mesa-utils
+# Som
+pipewire-audio
+wireplumber
+# Rede e firmware (Wi-Fi, vídeo, processador)
+network-manager
+wpasupplicant
+firmware-linux
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-mediatek
+firmware-sof-signed
+firmware-misc-nonfree
+intel-microcode
+amd64-microcode
+# Pendrive e arquivos
+udisks2
+udiskie
+gvfs
+pcmanfm
+ntfs-3g
+exfatprogs
+polkitd
+# Bibliotecas do RetroHub
+libgtk-3-0t64
+libnss3
+libasound2t64
+libgbm1
+libxss1
+libxtst6
+libnotify4
+xdg-utils
+fonts-dejavu
+fonts-noto-color-emoji
+# Emuladores de código aberto
+nestopia
+mednafen
+mupen64plus-ui-console
+mupen64plus-audio-sdl
+mupen64plus-input-sdl
+mupen64plus-rsp-hle
+mupen64plus-video-glide64mk2
+dolphin-emu
+mgba-qt
+# Instalador
+calamares
+calamares-settings-debian

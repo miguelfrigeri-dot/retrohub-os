@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "sega-mega-drive",
+  "name": "Mega Drive",
+  "shortName": "Mega Drive",
+  "manufacturer": "Sega",
+  "description": "Console de 16 bits (pacote de exemplo).",
+  "version": "1.0",
+  "preset": "snes",
+  "shape": "gamepad",
+  "artwork": {
+    "icon": "artwork/icon.png",
+    "cover": "artwork/cover.png",
+    "background": "artwork/background.png",
+    "preview": "artwork/preview.png"
+  },
+  "model": {
+    "path": "models/console.gltf",
+    "scale": 1,
+    "rotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "theme": {
+    "file": "theme/theme.json"
+  },
+  "emulator": {
+    "mode": "external",
+    "path": "",
+    "arguments": [
+      "{rom}"
+    ],
+    "workingDirectory": "",
+    "extensions": [
+      ".md",
+      ".gen",
+      ".smd",
+      ".bin"
+    ],
+    "license": "Nenhum emulador incluído"
+  },
+  "roms": {
+    "directory": "",
+    "recursive": true
+  }
+}

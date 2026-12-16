@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rPhHoXoEDDS8zBO1IL/cowOBrWF53GJw3/sIDemsdTA='; style-src 'self' 'unsafe-inline'; img-src 'self' rh: data: blob:; media-src rh:; connect-src rh: data: blob:; font-src 'self'">
+<title>RetroHub</title>
+<link rel="stylesheet" href="styles/main.css">
+<script type="importmap">{"imports":{"three":"rh://app/vendor/three/build/three.module.js","three/addons/":"rh://app/vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="bg"></div>
+<header id="top">
+  <div class="logo"><svg viewBox="0 0 64 40" aria-hidden="true"><path fill="currentColor" d="M12 4h40v4h6v6h4v20h-4v4H46v-6h-6v-4H24v4h-6v6H6v-4H2V14h4V8h6z"/><path fill="var(--bg)" d="M14 14h6v6h6v6h-6v6h-6v-6H8v-6h6zM42 14h6v6h-6zM50 22h6v6h-6z"/></svg><span>Retro<b>Hub</b></span></div>
+  <span id="usb"></span>
+  <div id="controls"></div>
+</header>
+<main id="screen"></main>
+<footer><nav id="nav" aria-label="Seções"></nav><span id="version"></span></footer>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="app/main.js"></script>
+</body>
+</html>
