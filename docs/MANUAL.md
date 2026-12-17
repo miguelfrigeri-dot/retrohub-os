@@ -173,19 +173,20 @@ O programa precisa ser **para Linux** (`.exe` não funciona). Copie-o para o dis
 ### 3.6 Personalizar sem o Studio
 Abra o console → **Tema**: imagem de fundo, cores, transparência, bordas, sombras, fonte, transição, sons, fundo animado e estilo das capas. **Restaurar tema original** desfaz tudo.
 
-### 3.7 Abas e posição dos jogos
-Cada console começa com uma lista simples. Para montar a sua tela, abra o console e clique em **Organizar tela**.
+### 3.7 Editor de tela (como um Canva para seus jogos)
+Cada console começa com uma lista simples. Para montar a sua tela, abra o console e clique em **Organizar tela**. A capa de cada jogo continua sendo a que você deixa junto da ROM; o editor só decide **onde** ela fica.
 
-1. Em **Como mostrar os jogos**, escolha **Abas**.
-2. Defina **Colunas** e **Linhas** (quantos quadros cabem em cada aba).
-3. **Mover um jogo:** selecione o jogo e depois o lugar (ou arraste). Selecionar um lugar ocupado troca os dois.
-4. **Levar para outra aba:** selecione o jogo, clique na outra aba e escolha o lugar.
-5. **Onde ficam as abas:** em cima, embaixo, ou setas dos lados (como um menu de canais).
-6. **Troca de aba:** deslizar, esmaecer, aproximar ou sem efeito.
-7. Para cada aba: **nome**, **fundo** (imagem ou GIF) e **animação** próprios. Use **+ Nova aba**, **◀ Aba**, **Aba ▶** e **Excluir aba**.
-8. Clique em **Concluir**.
+1. **Distribuir jogos que faltam:** escolha colunas e linhas e clique. Os jogos aparecem em grade.
+2. **Mover e redimensionar:** clique num item e arraste. A bolinha no canto muda o tamanho. Também dá para digitar X, Y, largura e altura.
+3. **Adicionar:** **+ Jogo**, **+ Imagem**, **+ Texto** e **+ Botão** (o botão vai para a próxima página, a anterior, uma página à sua escolha ou o início).
+4. **Páginas:** **+ Página**, nome, ordem e excluir. Cada página tem **fundo** (imagem ou GIF) e **animação** próprios.
+5. **Nome do jogo:** mostrar ou ocultar para todos ou por jogo.
+6. **Altura da tela:** aumente para a tela ter rolagem.
+7. **Ao clicar num jogo:** abrir a tela de detalhes ou jogar direto.
+8. **Troca de página:** esmaecer, deslizar, aproximar ou sem efeito.
+9. **Concluir** para usar. **Mostrar: lista (padrão)** volta ao normal sem apagar nada.
 
-Jogos novos vão para os espaços vazios. Excluir uma aba não apaga os jogos. Nas abas, **L1/R1** no controle trocam de aba. Para voltar ao normal, escolha **Lista (padrão)**.
+**Para frente** coloca o item sobre os outros, **Duplicar** copia e **Excluir** remove (o jogo continua na biblioteca). Jogos novos só aparecem depois de **Distribuir jogos que faltam**. Com controle, **L1/R1** trocam de página.
 
 ---
 

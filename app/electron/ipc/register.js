@@ -43,7 +43,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     const o = c.themeOverride || {};
     return {
       ...c,
-      screen: c.screen ? { ...c.screen, tabs: c.screen.tabs.map(t => ({ ...t, backgroundUrl: t.background ? fileUrl(t.background) : '' })) } : null,
+      screen: c.screen ? { ...c.screen, pages: c.screen.pages.map(p => ({ ...p, backgroundUrl: p.background ? fileUrl(p.background) : '', items: p.items.map(i => i.file ? { ...i, url: fileUrl(i.file) } : i) })) } : null,
       emulatorFile: c.emulator.path ? runner.resolveExe(c, consolesDir) : '',
       urls: {
         icon: inPack(o.icon || c.artwork.icon), cover: inPack(c.artwork.cover), model: inPack(c.model.path),
@@ -216,9 +216,12 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     }
     if (patch.screen) {
       const screen = sanitizeScreen(patch.screen);
-      const known = new Set((c.screen?.tabs || []).map(t => t.background));
-      for (const t of screen.tabs)
-        if (t.background && !known.has(t.background)) t.background = await keepCopy(mustApprove(t.background), 'aba');
+      const known = new Set((c.screen?.pages || []).flatMap(p => [p.background, ...p.items.map(i => i.file)]));
+      const keep = async f => (f && !known.has(f)) ? keepCopy(mustApprove(f), 'tela') : f;
+      for (const p of screen.pages) {
+        p.background = await keep(p.background);
+        for (const i of p.items) if (i.type === 'image') i.file = await keep(i.file);
+      }
       next.screen = screen;
     }
     Object.assign(c, next);

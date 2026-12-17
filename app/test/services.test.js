@@ -86,9 +86,13 @@ test('tema do Studio: aceita imagens válidas e recusa o resto', () => {
   assert.throws(() => parseThemeFile(JSON.stringify({ format: 'retrohub-theme', version: 1, background: 'data:text/html;base64,AA==' })), /imagem/);
 });
 
-test('organização da tela aceita só valores conhecidos', () => {
+test('tela do editor aceita só valores conhecidos', () => {
   const { sanitizeScreen } = require('../electron/services/screen-layout');
-  const s = sanitizeScreen({ view: 'x', cols: 99, rows: 0, nav: 'arrows', tabs: [{ id: '../a', name: ' Corrida ', anim: 'fogo', slots: { 1: 'abc', 99: 'z', nome: 'y' } }] });
-  assert.deepStrictEqual([s.view, s.cols, s.rows, s.nav], ['lista', 8, 1, 'arrows']);
-  assert.deepStrictEqual(s.tabs[0], { id: 'aba-1', name: 'Corrida', anim: '', background: '', slots: { 1: 'abc' } });
+  const s = sanitizeScreen({ view: 'x', height: 99999, pages: [{ id: '../a', name: ' Corrida ', anim: 'fogo', items: [
+    { type: 'game', gameId: 'abc', x: 10, y: 20, w: 5, h: 300 }, { type: 'virus' }, { type: 'button', action: 'rm -rf', color: 'red' }] }] });
+  assert.deepStrictEqual([s.view, s.height], ['lista', 4000]);
+  assert.strictEqual(s.pages[0].id, 'p1'); assert.strictEqual(s.pages[0].anim, ''); assert.strictEqual(s.pages[0].name, 'Corrida');
+  assert.strictEqual(s.pages[0].items.length, 2);
+  assert.strictEqual(s.pages[0].items[0].w, 20);
+  assert.strictEqual(s.pages[0].items[1].action, 'next');
 });

@@ -88,7 +88,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
     queueMicrotask(() => call('games:scan', { id: c.id }));
   }
 
-  const board = c && (organizing.has(c.id) || c.screen?.view === 'abas');
+  const board = c && (organizing.has(c.id) || c.screen?.view === 'tela');
   const el = h('div', { class: 'library' },
     h('div', { class: 'title' },
       c ? button('← Voltar', () => go('home')) : null,
@@ -109,7 +109,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
         button('Tema', () => editTheme(c))
       ] : null),
     c && !c.emulator.path ? h('p', { class: 'notice' }, 'Nenhum emulador configurado. ', button('Configurar agora', () => configure(c))) : null,
-    board ? Board({ c, games: all.map(x => x.g), open: g => details(c, g, state) }) : grid);
+    board ? Board({ c, go, games: all.map(x => x.g), open: g => (c.screen?.onClick === 'launch' ? launch(c, g) : details(c, g, state)) }) : grid);
 
   if (c) {
     el.addEventListener('dragover', e => e.preventDefault());
