@@ -27,10 +27,11 @@ jobs:
             cp -a /src /build && cd /build/os && ./build.sh &&
             cp ./*.iso /src/RetroHubOS.iso'
           sha256sum RetroHubOS.iso > RetroHubOS.iso.sha256
+          cp studio/index.html RetroHubStudio.html
       - name: Publicar para download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" RetroHubOS.iso RetroHubOS.iso.sha256 \
+          gh release create "v1.0.${{ github.run_number }}" RetroHubOS.iso RetroHubStudio.html RetroHubOS.iso.sha256 \
             --title "RetroHub OS 1.0.${{ github.run_number }}" \
             --notes "Grave a ISO num pendrive (8 GB ou mais) com o Rufus ou o balenaEtcher."

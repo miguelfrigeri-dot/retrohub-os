@@ -2,6 +2,8 @@
 
 Sistema baseado no Debian 13 que liga direto no RetroHub.
 
+📖 **[Manual completo](docs/MANUAL.md)**: instalação, telas, emuladores, ROMs e o RetroHub Studio.
+
 ## Baixar e instalar
 1. Abra **Releases** (lado direito desta página) e baixe `RetroHubOS.iso`.
 2. Grave num pendrive de 8 GB ou mais com o [Rufus](https://rufus.ie) (o pendrive é apagado).

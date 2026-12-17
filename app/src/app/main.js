@@ -27,7 +27,7 @@ function render() {
   if (consoleId && !consoleById(consoleId)) route = 'home';
   const c = consoleId ? consoleById(consoleId) : null;
   hideModel();
-  applyTheme(c, state);
+  applyTheme(c, state, { channels: route === 'home' && state.settings.homeLayout === 'channels' });
   const scroll = shown === route ? main.scrollTop : 0;
   const ctx = { state, go, install, configure, editTheme };
   const view = c ? Library({ ...ctx, consoleId })

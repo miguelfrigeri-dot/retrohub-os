@@ -39,7 +39,9 @@ function details(c, g, state) {
 }
 
 const cover = g => {
+  const { coverShape, coverFrame, coverFit } = g.style || {};
   const box = h('span', { class: 'cover' });
+  for (const [k, v] of Object.entries({ coverShape, coverFrame, coverFit })) if (v) box.dataset[k] = v;
   const fallback = () => box.replaceChildren(h('span', { class: 'letters' }, g.name.slice(0, 2).toUpperCase()));
   if (g.coverUrl) box.append(h('img', { src: g.coverUrl, alt: '', loading: 'lazy', onerror: fallback })); else fallback();
   return box;

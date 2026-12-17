@@ -37,6 +37,7 @@ ntfs-3g
 exfatprogs
 polkitd
 # Bibliotecas do RetroHub
+libfuse2t64
 libgtk-3-0t64
 libnss3
 libasound2t64

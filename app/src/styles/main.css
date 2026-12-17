@@ -47,7 +47,7 @@ input[type=range], input[type=checkbox] { accent-color: var(--accent); padding: 
 .btn.danger:hover, .btn.close:hover { border-color: #ff5d73; color: #ff5d73; }
 .btn.flat { background: none; border-color: transparent; min-width: 38px; }
 
-.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--gap); }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cover-size, 150px), 1fr)); gap: var(--gap); }
 .games .empty { grid-column: 1 / -1; }
 .game { font: inherit; color: inherit; background: var(--card); border: 2px solid #ffffff22; border-radius: var(--radius); padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .game:hover, .game:focus-visible { border-color: var(--accent); }
@@ -122,3 +122,57 @@ main, .modal-body { scrollbar-width: thin; scrollbar-color: var(--accent) transp
 .library > .title { background: var(--panel); border-radius: var(--radius); padding: 10px 14px; }
 .modal header h2 { flex: 1; font-size: 20px; }
 .modal header { width: 100%; }
+
+/* Fundo animado */
+#bg { overflow: hidden; }
+#bg::before, #bg::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+#bg::before { background: #000; opacity: var(--dim, 0); }
+#bg[data-anim=pan] { inset: 0 -12% 0 0; animation: bg-pan calc(30s / var(--bg-speed)) ease-in-out infinite alternate; }
+@keyframes bg-pan { to { transform: translateX(-10.7%); } }
+#bg[data-anim=zoom] { animation: bg-zoom calc(16s / var(--bg-speed)) ease-in-out infinite alternate; }
+@keyframes bg-zoom { to { transform: scale(1.12); } }
+#bg[data-anim=snow]::after, #bg[data-anim=stars]::after { background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(3px 3px at 130px 90px, #fffc, transparent), radial-gradient(1.5px 1.5px at 80px 160px, #fffa, transparent); background-size: 200px 200px; }
+#bg[data-anim=snow]::after { animation: bg-snow calc(8s / var(--bg-speed)) linear infinite; }
+@keyframes bg-snow { from { background-position: 0 0; } to { background-position: 0 200px; } }
+#bg[data-anim=stars]::after { animation: bg-stars calc(2.5s / var(--bg-speed)) ease-in-out infinite alternate; }
+@keyframes bg-stars { from { opacity: .15; } to { opacity: 1; } }
+#bg[data-anim=scanlines]::after { background: repeating-linear-gradient(#0000 0 3px, #0005 3px 6px); animation: bg-scan calc(1s / var(--bg-speed)) linear infinite; }
+@keyframes bg-scan { to { transform: translateY(6px); } }
+/* Capas: o console define o padrão; um jogo pode ter o seu (mais específico). */
+[data-cover-shape=square] .cover { aspect-ratio: 1; }
+[data-cover-shape=wide] .cover { aspect-ratio: 4 / 3; }
+[data-cover-shape=circle] .cover { aspect-ratio: 1; border-radius: 50%; }
+.cover[data-cover-shape=poster] { aspect-ratio: 3 / 4; border-radius: 0; }
+.cover[data-cover-shape=square] { aspect-ratio: 1; border-radius: 0; }
+.cover[data-cover-shape=wide] { aspect-ratio: 4 / 3; border-radius: 0; }
+.cover[data-cover-shape=circle] { aspect-ratio: 1; border-radius: 50%; }
+[data-cover-frame=border] .cover { border: 3px solid var(--accent); }
+[data-cover-frame=glow] .cover { box-shadow: 0 0 16px var(--accent); }
+[data-cover-frame=cartridge] .cover { border: solid #8b8b94; border-width: 14px 8px 6px; border-radius: 8px 8px 2px 2px; }
+.cover[data-cover-frame=none] { border: 0; box-shadow: none; }
+.cover[data-cover-frame=border] { border: 3px solid var(--accent); }
+.cover[data-cover-frame=glow] { border: 0; box-shadow: 0 0 16px var(--accent); }
+.cover[data-cover-frame=cartridge] { border: solid #8b8b94; border-width: 14px 8px 6px; }
+[data-cover-fit=contain] .cover img { object-fit: contain; }
+.cover[data-cover-fit=contain] img { object-fit: contain; }
+.cover[data-cover-fit=cover] img { object-fit: cover; }
+.game { transition: transform var(--anim), border-color var(--anim); }
+[data-cover-hover=lift] .game:is(:hover, :focus-visible) { transform: translateY(-6px); }
+[data-cover-hover=zoom] .game:is(:hover, :focus-visible) { transform: scale(1.07); }
+[data-cover-hover=tilt] .game:is(:hover, :focus-visible) { transform: rotate(-3deg) scale(1.04); }
+.modal-body h3 { margin: 6px 0 12px; color: var(--accent); }
+.reduce #bg, .reduce #bg::after { animation: none !important; }
+
+/* Modo Canais: visual próprio, inspirado em menus de canais. */
+[data-home=channels] .grid { grid-template-columns: repeat(4, minmax(0, 250px)); gap: 16px; }
+[data-home=channels] :is(.card, .slot) { aspect-ratio: 1.75; border-radius: 22px; border: 4px solid #b9c2ca; background: linear-gradient(#fff, #e6eaee); }
+[data-home=channels] .card { padding: 6px; }
+[data-home=channels] .card:is(:hover, :focus-visible) { border-color: #2bb3e8; box-shadow: 0 0 18px #2bb3e8; }
+[data-home=channels] .card .name { font-size: 14px; }
+[data-home=channels] .slot { opacity: .55; }
+[data-home=channels] .tag { display: none; }
+[data-home=channels] :is(header, footer) { background: #dfe4e9ee; border-color: #2bb3e8; }
+[data-home=channels] :is(nav button.on) { background: #2bb3e833; }
+.clockbar { display: flex; flex-direction: column; align-items: center; margin: 22px auto 0; padding: 8px 60px; width: fit-content; background: #dfe4e9; border-top: 3px solid #2bb3e8; border-radius: 50% 50% 16px 16px / 40% 40% 16px 16px; color: #66707a; }
+.clockbar strong { font-size: 34px; letter-spacing: 3px; }
+@media (max-width: 800px) { [data-home=channels] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

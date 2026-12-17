@@ -75,3 +75,13 @@ test('sistema: lê a saída do nmcli e configura os consoles', () => {
     assert.ok(fs.existsSync(path.join(home, 'ROMs', 'Wii')));
   } finally { process.env.HOME = old; }
 });
+test('tema do Studio: aceita imagens válidas e recusa o resto', () => {
+  const { parseThemeFile } = require('../electron/services/theme-file');
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  const t = parseThemeFile(JSON.stringify({ format: 'retrohub-theme', version: 1, theme: { bgAnimation: 'snow', coverShape: 'x', bgSpeed: 99 }, background: png, covers: [{ game: ' Meu Jogo ', image: png, coverFrame: 'glow' }] }));
+  assert.deepEqual(t.theme, { bgAnimation: 'snow', bgSpeed: 3 });
+  assert.equal(t.covers[0].key, 'meu jogo');
+  assert.equal(t.covers[0].style.coverFrame, 'glow');
+  assert.throws(() => parseThemeFile('{}'), /não é um tema/);
+  assert.throws(() => parseThemeFile(JSON.stringify({ format: 'retrohub-theme', version: 1, background: 'data:text/html;base64,AA==' })), /imagem/);
+});

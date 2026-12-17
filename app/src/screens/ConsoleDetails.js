@@ -45,6 +45,7 @@ export function configure(c) {
     field('Perfil de controle (anotação)', profile, 'Apenas uma anotação: o controle é configurado dentro do emulador.'),
     result);
   m.foot.append(
+    button('Abrir emulador (controles)', async () => { if (await save()) call('console:open', { id: c.id }); }),
     button('Testar emulador', async () => {
       if (!await save()) return;
       const checks = await call('console:test', { id: c.id });
@@ -75,9 +76,20 @@ export function editTheme(c) {
     range('animation', 'Intensidade das animações', 0, 2, .1),
     select('font', 'Fonte', [['pixel', 'Pixel'], ['sans', 'Simples'], ['round', 'Arredondada'], ['mono', 'Monoespaçada']]),
     select('transition', 'Efeito de transição', [['fade', 'Esmaecer'], ['slide', 'Deslizar'], ['zoom', 'Aproximar'], ['none', 'Nenhum']]),
+    h('h3', {}, 'Fundo animado'),
+    select('bgAnimation', 'Animação do fundo', [['none', 'Nenhuma'], ['pan', 'Deslizar'], ['zoom', 'Respirar (zoom)'], ['snow', 'Neve'], ['stars', 'Estrelas'], ['scanlines', 'TV antiga']]),
+    range('bgSpeed', 'Velocidade', .25, 3, .25),
+    range('bgDim', 'Escurecer o fundo', 0, .8, .05),
+    h('h3', {}, 'Capas dos jogos'),
+    select('coverShape', 'Formato', [['poster', 'Em pé'], ['square', 'Quadrada'], ['wide', 'Deitada'], ['circle', 'Redonda']]),
+    select('coverFrame', 'Moldura', [['none', 'Nenhuma'], ['border', 'Borda'], ['glow', 'Brilho'], ['cartridge', 'Cartucho']]),
+    select('coverFit', 'Encaixe da imagem', [['cover', 'Preencher'], ['contain', 'Mostrar inteira']]),
+    select('coverHover', 'Efeito ao passar o mouse', [['lift', 'Levantar'], ['zoom', 'Aumentar'], ['tilt', 'Inclinar'], ['none', 'Nenhum']]),
+    range('coverSize', 'Tamanho', 110, 260, 10),
     file('hover', 'Som ao passar o mouse', 'pick:sound'),
     file('select', 'Som ao selecionar', 'pick:sound'));
   m.foot.append(
+    button('Importar do Studio', async () => { if (await call('theme:import', { id: c.id })) m.close(); }),
     button('Restaurar tema original', async () => { if (await call('console:update', { id: c.id, patch: { theme: null } })) m.close(); }),
     button('Salvar tema', async () => { if (await call('console:update', { id: c.id, patch: { theme: patch } })) m.close(); }, 'primary'));
 }

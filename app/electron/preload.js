@@ -5,10 +5,10 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const CHANNELS = [
   'state:get', 'settings:set', 'settings:reset', 'settings:export', 'settings:import', 'screen:set',
   'drives:list', 'packs:find', 'packs:pickFolder', 'packs:preview', 'packs:install', 'packs:cancel', 'packs:createManual',
-  'console:update', 'console:remove', 'console:test',
+  'console:update', 'console:remove', 'console:test', 'console:open',
   'pick:executable', 'pick:folder', 'pick:image', 'pick:sound', 'pick:model',
   'games:scan', 'games:add', 'games:addDropped', 'games:remove', 'games:favorite', 'games:cover', 'games:launch', 'games:reveal',
-  'history:clear',
+  'history:clear', 'theme:import', 'theme:clearHome',
   'system:status', 'system:wifiList', 'system:wifiConnect', 'system:volume', 'system:files', 'system:install', 'system:power', 'window:minimize', 'window:maximize', 'window:fullscreen', 'window:close'
 ];
 const api = {

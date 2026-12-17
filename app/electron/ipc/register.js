@@ -9,6 +9,7 @@ const scanner = require('../services/rom-scanner');
 const runner = require('../services/emulator-runner');
 const drives = require('../services/removable-drives');
 const system = require('../services/system');
+const { parseThemeFile, nameKey } = require('../services/theme-file');
 const { fresh, Storage, DEFAULT_SETTINGS, DEMOS } = require('../services/storage');
 
 module.exports = function register({ store, consolesDir, userDir, fileUrl, previews }) {
@@ -43,20 +44,28 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       ...c,
       emulatorFile: c.emulator.path ? runner.resolveExe(c, consolesDir) : '',
       urls: {
-        icon: inPack(c.artwork.icon), cover: inPack(c.artwork.cover), model: inPack(c.model.path),
+        icon: inPack(o.icon || c.artwork.icon), cover: inPack(c.artwork.cover), model: inPack(c.model.path),
         background: inPack(o.background || c.themeFile.background || c.artwork.background),
         hover: inPack(o.hover || c.sounds.hover), select: inPack(o.select || c.sounds.select)
       }
     };
   };
-  const decorateGame = g => ({ ...g, coverUrl: g.cover ? fileUrl(g.cover) : '', missing: !fs.existsSync(g.path) });
+  const decorateGame = (g, c) => {
+    const t = c?.themeOverride?.covers?.[nameKey(g.name)];
+    // A capa escolhida à mão vence; depois a do tema; por último a encontrada na pasta.
+    const file = g.userCover ? g.cover : (t?.file || g.cover);
+    return { ...g, coverUrl: file ? fileUrl(file) : '', style: t?.style || {}, missing: !fs.existsSync(g.path) };
+  };
   const state = () => {
     const d = store.data;
     const games = {};
-    for (const [id, list] of Object.entries(d.games)) games[id] = list.filter(g => !g.hidden).map(decorateGame);
+    for (const [id, list] of Object.entries(d.games)) {
+      const c = d.consoles.find(x => x.id === id);
+      games[id] = list.filter(g => !g.hidden).map(g => decorateGame(g, c));
+    }
     return {
       ...d, games, consoles: d.consoles.map(decorateConsole), warning: store.warning,
-      backgroundUrl: d.settings.background ? fileUrl(d.settings.background) : '',
+      backgroundUrl: (d.settings.background || d.homeTheme?.background) ? fileUrl(d.settings.background || d.homeTheme.background) : '',
       version: app.getVersion(), platform: process.platform, os: system.isOS()
     };
   };
@@ -82,7 +91,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     if ('openAtLogin' in patch && process.platform !== 'linux') app.setLoginItemSettings({ openAtLogin: !!s.openAtLogin });
     return saved();
   });
-  handle('settings:reset', () => { store.data.settings = { ...DEFAULT_SETTINGS }; return saved(); });
+  handle('settings:reset', () => { delete store.data.homeTheme; store.data.settings = { ...DEFAULT_SETTINGS }; return saved(); });
 
   handle('settings:export', async (_p, e) => {
     const r = await dialog.showSaveDialog(win(e), { defaultPath: 'retrohub-backup.json', filters: [{ name: 'JSON', extensions: ['json'] }] });
@@ -225,6 +234,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     store.data.favorites = store.data.favorites.filter(f => !gone.has(f));
     return saved();
   });
+  handle('console:open', ({ id }) => runner.openAlone(store.console(id), consolesDir));
   handle('console:test', ({ id }) => runner.test(store.console(id), consolesDir));
 
   const one = (channel, options) => handle(channel, async (_p, e) => {
@@ -303,6 +313,34 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     store.data.history = store.data.history.slice(0, 200);
     return saved();
   });
+  async function writeImage(img, prefix) {
+    const file = path.join(userDir, `${prefix}-${crypto.randomBytes(6).toString('hex')}${img.ext}`);
+    await fsp.mkdir(userDir, { recursive: true });
+    await fsp.writeFile(file, img.data);
+    return file;
+  }
+  // id vazio = tela inicial.
+  handle('theme:import', async ({ id }, e) => {
+    const c = id ? store.console(id) : null;
+    const [file] = await pick(e, { properties: ['openFile'], title: 'Escolha o tema', filters: [{ name: 'Tema do RetroHub Studio', extensions: ['rhtheme'] }] });
+    if (!file) return state();
+    if ((await fsp.stat(file)).size > 80 * 1024 ** 2) throw new Error('Arquivo de tema maior que 80 MB.');
+    const t = parseThemeFile(await fsp.readFile(file, 'utf8'));
+    const next = { ...t.theme };
+    if (t.background) next.background = await writeImage(t.background, 'fundo');
+    if (!c) {
+      store.data.homeTheme = next;
+      if (next.background) store.data.settings.background = '';
+      return saved();
+    }
+    if (t.icon) next.icon = await writeImage(t.icon, 'icone');
+    next.covers = {};
+    for (const cv of t.covers) next.covers[cv.key] = { file: cv.image ? await writeImage(cv.image, 'capa') : '', style: cv.style };
+    c.themeOverride = { ...c.themeOverride, ...next, covers: { ...c.themeOverride.covers, ...next.covers } };
+    return saved();
+  });
+  handle('theme:clearHome', () => { delete store.data.homeTheme; return saved(); });
+
   handle('history:clear', () => { store.data.history = []; return saved(); });
 
   const osOnly = (channel, fn) => handle(channel, p => {

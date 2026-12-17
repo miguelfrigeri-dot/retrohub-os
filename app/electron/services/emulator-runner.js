@@ -72,4 +72,15 @@ function launch(c, rom, consolesDir, onExit) {
   });
 }
 
-module.exports = { test, launch, buildArgs, resolveExe };
+/** Abre o emulador sem jogo, para configurar controles e vídeo. */
+function openAlone(c, consolesDir) {
+  const exe = resolveExe(c, consolesDir);
+  if (!exe || !fs.existsSync(exe)) return Promise.reject(new Error('Emulador não encontrado.'));
+  return new Promise((resolve, reject) => {
+    const child = spawn(exe, [], { cwd: path.dirname(exe), shell: false, detached: true, stdio: 'ignore' });
+    child.once('error', e => reject(new Error(`Falha ao abrir o emulador: ${e.message}`)));
+    child.once('spawn', () => { child.unref(); resolve(); });
+  });
+}
+
+module.exports = { openAlone, test, launch, buildArgs, resolveExe };

@@ -137,6 +137,14 @@ function readPack(dir) {
   };
 }
 
+const CHOICES = {
+  bgAnimation: ['none', 'pan', 'zoom', 'snow', 'stars', 'scanlines'],
+  coverShape: ['poster', 'square', 'wide', 'circle'],
+  coverFrame: ['none', 'border', 'glow', 'cartridge'],
+  coverFit: ['cover', 'contain'],
+  coverHover: ['lift', 'zoom', 'tilt', 'none']
+};
+
 function sanitizeTheme(t) {
   const out = {};
   if (!isObj(t)) return out;
@@ -145,6 +153,9 @@ function sanitizeTheme(t) {
     if (Number.isFinite(t[k])) out[k] = Math.min(max, Math.max(min, t[k]));
   if (['pixel', 'sans', 'mono', 'round'].includes(t.font)) out.font = t.font;
   if (['fade', 'slide', 'zoom', 'none'].includes(t.transition)) out.transition = t.transition;
+  for (const [k, list] of Object.entries(CHOICES)) if (list.includes(t[k])) out[k] = t[k];
+  for (const [k, min, max] of [['bgSpeed', 0.25, 3], ['bgDim', 0, 0.8], ['coverSize', 110, 260]])
+    if (Number.isFinite(t[k])) out[k] = Math.min(max, Math.max(min, t[k]));
   return out;
 }
 
