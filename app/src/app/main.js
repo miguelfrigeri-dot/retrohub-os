@@ -27,7 +27,7 @@ function render() {
   if (consoleId && !consoleById(consoleId)) route = 'home';
   const c = consoleId ? consoleById(consoleId) : null;
   hideModel();
-  applyTheme(c, state, { channels: route === 'home' && state.settings.homeLayout === 'channels' });
+  applyTheme(c, state);
   const scroll = shown === route ? main.scrollTop : 0;
   const ctx = { state, go, install, configure, editTheme };
   const view = c ? Library({ ...ctx, consoleId })
@@ -64,7 +64,7 @@ async function start() {
   setupInput({
     back: () => { const m = topModal(); if (m) m.close(); else if (route !== 'home') go('home'); },
     menu: () => { if (!topModal()) document.querySelector('#nav button.on, #nav button')?.focus({ focusVisible: true }); },
-    section: n => { if (topModal()) return; const i = NAV.findIndex(x => x[0] === route); go(NAV[(Math.max(0, i) + n + NAV.length) % NAV.length][0]); move('down'); },
+    section: n => { if (topModal()) return; const board = document.querySelector('.board-view'); if (board) return board.flip(n); const i = NAV.findIndex(x => x[0] === route); go(NAV[(Math.max(0, i) + n + NAV.length) % NAV.length][0]); move('down'); },
     fullscreen: () => { if (!os) call('window:fullscreen'); }
   });
   api.on('emulator:exit', e => {

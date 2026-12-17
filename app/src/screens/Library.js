@@ -1,7 +1,8 @@
 import { h, button, empty } from '../app/dom.js';
-import { api, call, consoleById } from '../app/store.js';
+import { api, call, store, consoleById } from '../app/store.js';
 import { modal, toast } from '../components/modal.js';
 import { play } from '../components/sounds.js';
+import { Board, organizing } from './Board.js';
 
 const view = {}; // busca e filtro lembrados por tela
 const scanned = new Set();
@@ -38,7 +39,7 @@ function details(c, g, state) {
     button('Apagar arquivo…', () => act('games:remove', { deleteFile: true }), 'danger'));
 }
 
-const cover = g => {
+export const cover = g => {
   const { coverShape, coverFrame, coverFit } = g.style || {};
   const box = h('span', { class: 'cover' });
   for (const [k, v] of Object.entries({ coverShape, coverFrame, coverFit })) if (v) box.dataset[k] = v;
@@ -87,14 +88,15 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
     queueMicrotask(() => call('games:scan', { id: c.id }));
   }
 
+  const board = c && (organizing.has(c.id) || c.screen?.view === 'abas');
   const el = h('div', { class: 'library' },
     h('div', { class: 'title' },
       c ? button('← Voltar', () => go('home')) : null,
       h('h1', {}, c ? c.name : onlyFavorites ? 'Favoritos' : 'Biblioteca'), count),
     h('div', { class: 'toolbar' },
-      h('input', { type: 'search', placeholder: 'Pesquisar por nome…', value: v.q, oninput: e => { v.q = e.target.value; draw(); } }),
+      board ? null : [h('input', { type: 'search', placeholder: 'Pesquisar por nome…', value: v.q, oninput: e => { v.q = e.target.value; draw(); } }),
       onlyFavorites ? null : select(v.filter, [['all', 'Todos'], ['fav', 'Favoritos'], ['recent', 'Recentes']], x => { v.filter = x; draw(); }),
-      select(v.sort, [['az', 'Nome (A-Z)'], ['za', 'Nome (Z-A)']], x => { v.sort = x; draw(); }),
+      select(v.sort, [['az', 'Nome (A-Z)'], ['za', 'Nome (Z-A)']], x => { v.sort = x; draw(); })],
       c ? [
         button('Atualizar', scan),
         button('Pasta de ROMs', chooseDir),
@@ -102,11 +104,12 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
           const r = await call('games:add', { id: c.id });
           if (r?.added) toast(`${r.added} jogo(s) adicionado(s).`);
         }, 'primary'),
+        button('Organizar tela', () => { organizing.has(c.id) ? organizing.delete(c.id) : organizing.add(c.id); store.render(); }),
         button('Emulador', () => configure(c)),
         button('Tema', () => editTheme(c))
       ] : null),
     c && !c.emulator.path ? h('p', { class: 'notice' }, 'Nenhum emulador configurado. ', button('Configurar agora', () => configure(c))) : null,
-    grid);
+    board ? Board({ c, games: all.map(x => x.g), open: g => details(c, g, state) }) : grid);
 
   if (c) {
     el.addEventListener('dragover', e => e.preventDefault());
@@ -117,7 +120,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
       if (r) toast(`${r.added} adicionado(s)${r.refused ? `, ${r.refused} incompatível(is)` : ''}.`, r.refused ? 'error' : 'info');
     });
   }
-  draw();
+  if (!board) draw();
   return el;
 }
 

@@ -19,7 +19,6 @@ export function Settings({ state }) {
     h('div', { class: 'title' }, h('h1', {}, 'Configurações')),
     h('div', { class: 'settings' },
       group('Aparência',
-        select('homeLayout', 'Estilo da tela inicial', [['grid', 'Grade'], ['channels', 'Canais (estilo Wii)']]),
         select('mode', 'Tema global', [['dark', 'Escuro'], ['light', 'Claro'], ['auto', 'Automático']]),
         field('Cor de destaque', h('input', { type: 'color', value: s.accent, onchange: e => set('accent', e.target.value) })),
         range('cardSize', 'Tamanho dos cartões', 150, 300, 10),

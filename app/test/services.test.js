@@ -85,3 +85,10 @@ test('tema do Studio: aceita imagens válidas e recusa o resto', () => {
   assert.throws(() => parseThemeFile('{}'), /não é um tema/);
   assert.throws(() => parseThemeFile(JSON.stringify({ format: 'retrohub-theme', version: 1, background: 'data:text/html;base64,AA==' })), /imagem/);
 });
+
+test('organização da tela aceita só valores conhecidos', () => {
+  const { sanitizeScreen } = require('../electron/services/screen-layout');
+  const s = sanitizeScreen({ view: 'x', cols: 99, rows: 0, nav: 'arrows', tabs: [{ id: '../a', name: ' Corrida ', anim: 'fogo', slots: { 1: 'abc', 99: 'z', nome: 'y' } }] });
+  assert.deepStrictEqual([s.view, s.cols, s.rows, s.nav], ['lista', 8, 1, 'arrows']);
+  assert.deepStrictEqual(s.tabs[0], { id: 'aba-1', name: 'Corrida', anim: '', background: '', slots: { 1: 'abc' } });
+});

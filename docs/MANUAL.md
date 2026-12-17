@@ -85,9 +85,8 @@ Ao clicar em um jogo: **Jogar**, **Favoritar**, **Escolher capa**, **Abrir local
 ### 2.2 Configurações
 
 **Aparência**
-- Estilo da tela inicial: **Grade** ou **Canais (estilo Wii)**
-- Tema global: escuro, claro ou automático (vale para o modo Grade)
-- Cor de destaque, tamanho dos cartões, espaçamento, número de colunas (modo Grade)
+- Tema global: escuro, claro ou automático 
+- Cor de destaque, tamanho dos cartões, espaçamento, número de colunas
 - Opacidade dos cartões, fonte e escala da interface
 - Plano de fundo geral
 - Importar ou remover um tema do Studio para a tela inicial
@@ -174,7 +173,19 @@ O programa precisa ser **para Linux** (`.exe` não funciona). Copie-o para o dis
 ### 3.6 Personalizar sem o Studio
 Abra o console → **Tema**: imagem de fundo, cores, transparência, bordas, sombras, fonte, transição, sons, fundo animado e estilo das capas. **Restaurar tema original** desfaz tudo.
 
-**Fundo no estilo Wii:** em **Configurações → Aparência → Estilo da tela inicial**, escolha **Canais**. Para usar uma imagem sua, escolha-a em **Plano de fundo geral**.
+### 3.7 Abas e posição dos jogos
+Cada console começa com uma lista simples. Para montar a sua tela, abra o console e clique em **Organizar tela**.
+
+1. Em **Como mostrar os jogos**, escolha **Abas**.
+2. Defina **Colunas** e **Linhas** (quantos quadros cabem em cada aba).
+3. **Mover um jogo:** selecione o jogo e depois o lugar (ou arraste). Selecionar um lugar ocupado troca os dois.
+4. **Levar para outra aba:** selecione o jogo, clique na outra aba e escolha o lugar.
+5. **Onde ficam as abas:** em cima, embaixo, ou setas dos lados (como um menu de canais).
+6. **Troca de aba:** deslizar, esmaecer, aproximar ou sem efeito.
+7. Para cada aba: **nome**, **fundo** (imagem ou GIF) e **animação** próprios. Use **+ Nova aba**, **◀ Aba**, **Aba ▶** e **Excluir aba**.
+8. Clique em **Concluir**.
+
+Jogos novos vão para os espaços vazios. Excluir uma aba não apaga os jogos. Nas abas, **L1/R1** no controle trocam de aba. Para voltar ao normal, escolha **Lista (padrão)**.
 
 ---
 

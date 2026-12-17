@@ -18,11 +18,9 @@ export function themeFor(c, s, home = {}) {
 
 const own_primary = c => c && (c.themeFile.primary || c.themeOverride.primary);
 
-export function applyTheme(c, state, { channels = false } = {}) {
+export function applyTheme(c, state) {
   const s = state.settings;
-  // No modo Canais a tela inicial usa o visual claro, mantendo o que o usuário personalizou.
-  const t = channels ? { ...themeFor(null, s), ...PRESETS.wii, cardAlpha: 1, shadow: 10, ...state.homeTheme, background: undefined } : themeFor(c, s, state.homeTheme);
-  document.documentElement.dataset.home = channels ? 'channels' : 'grid';
+  const t = themeFor(c, s, state.homeTheme);
   const root = document.documentElement;
   const vars = {
     '--bg': (!own_primary(c) && t.panel) || t.primary, '--bg2': t.secondary, '--accent': t.accent, '--text': t.text,
@@ -37,17 +35,27 @@ export function applyTheme(c, state, { channels = false } = {}) {
   root.classList.toggle('reduce', s.reduceMotion);
   document.body.style.zoom = s.uiScale;
 
-  const generated = background(t.art, t);
-  const custom = c ? c.urls.background : state.backgroundUrl;
-  const bg = document.getElementById('bg');
-  bg.dataset.anim = s.reduceMotion ? 'none' : t.bgAnimation;
   Object.assign(root.dataset, { coverShape: t.coverShape, coverFrame: t.coverFrame, coverFit: t.coverFit, coverHover: t.coverHover });
-  bg.style.backgroundImage = `url("${generated}")`;
-  bg.style.imageRendering = ['wii', 'ps2'].includes(t.art) ? 'auto' : 'pixelated';
-  if (custom) { // se a imagem falhar, o fundo padrão continua
+  base = {
+    generated: background(t.art, t), rendering: ['wii', 'ps2'].includes(t.art) ? 'auto' : 'pixelated',
+    custom: c ? c.urls.background : state.backgroundUrl, anim: t.bgAnimation, reduce: s.reduceMotion
+  };
+  paint(base.custom, base.anim);
+}
+
+let base;
+function paint(url, anim) {
+  const bg = document.getElementById('bg');
+  bg.dataset.anim = base.reduce ? 'none' : anim;
+  bg.style.backgroundImage = `url("${base.generated}")`;
+  bg.style.imageRendering = base.rendering;
+  if (url) { // se a imagem falhar, o fundo padrão continua
     const img = new Image();
-    bg.dataset.want = custom;
-    img.onload = () => { if (bg.dataset.want === custom) { bg.style.backgroundImage = `url("${custom}")`; bg.style.imageRendering = 'auto'; } };
-    img.src = custom;
+    bg.dataset.want = url;
+    img.onload = () => { if (bg.dataset.want === url) { bg.style.backgroundImage = `url("${url}")`; bg.style.imageRendering = 'auto'; } };
+    img.src = url;
   } else delete bg.dataset.want;
 }
+
+/** Fundo próprio de uma aba; o que ela não definir vem do console. */
+export const tabBackground = (url, anim) => paint(url || base.custom, anim || base.anim);

@@ -163,16 +163,24 @@ main, .modal-body { scrollbar-width: thin; scrollbar-color: var(--accent) transp
 .modal-body h3 { margin: 6px 0 12px; color: var(--accent); }
 .reduce #bg, .reduce #bg::after { animation: none !important; }
 
-/* Modo Canais: visual próprio, inspirado em menus de canais. */
-[data-home=channels] .grid { grid-template-columns: repeat(4, minmax(0, 250px)); gap: 16px; }
-[data-home=channels] :is(.card, .slot) { aspect-ratio: 1.75; border-radius: 22px; border: 4px solid #b9c2ca; background: linear-gradient(#fff, #e6eaee); }
-[data-home=channels] .card { padding: 6px; }
-[data-home=channels] .card:is(:hover, :focus-visible) { border-color: #2bb3e8; box-shadow: 0 0 18px #2bb3e8; }
-[data-home=channels] .card .name { font-size: 14px; }
-[data-home=channels] .slot { opacity: .55; }
-[data-home=channels] .tag { display: none; }
-[data-home=channels] :is(header, footer) { background: #dfe4e9ee; border-color: #2bb3e8; }
-[data-home=channels] :is(nav button.on) { background: #2bb3e833; }
-.clockbar { display: flex; flex-direction: column; align-items: center; margin: 22px auto 0; padding: 8px 60px; width: fit-content; background: #dfe4e9; border-top: 3px solid #2bb3e8; border-radius: 50% 50% 16px 16px / 40% 40% 16px 16px; color: #66707a; }
-.clockbar strong { font-size: 34px; letter-spacing: 3px; }
-@media (max-width: 800px) { [data-home=channels] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Tela em abas */
+.organize { margin-bottom: 14px; }
+.organize .check { display: inline-block; margin-right: 18px; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+.stage { display: flex; align-items: center; gap: 10px; }
+.stage .arrow { font-size: 34px; padding: 18px 14px; }
+.board { --ratio: .75; flex: 1; min-width: 0; display: grid; justify-content: center; gap: var(--gap); grid-template-columns: repeat(var(--cols), minmax(0, max(90px, min(230px, calc((100vh - 430px) / var(--rows) * var(--ratio)))))); }
+[data-cover-shape=square] .board, [data-cover-shape=circle] .board { --ratio: 1; }
+[data-cover-shape=wide] .board { --ratio: 1.33; }
+.slot { font: inherit; aspect-ratio: calc(var(--ratio) * .9); border: 2px dashed #ffffff30; border-radius: var(--radius); background: #0002; color: inherit; }
+button.slot { cursor: pointer; }
+.slot.blank { visibility: hidden; }
+.slot:focus-visible, button.slot:hover { border-color: var(--accent); }
+.picked { border-color: var(--accent); outline: 4px solid var(--accent); }
+.tabname { margin-top: 10px; }
+.board.go-slide { animation: slide var(--anim) ease; }
+.board.go-slide.back { animation-name: slide-back; }
+@keyframes slide-back { from { opacity: 0; transform: translateX(-40px); } }
+.board.go-fade { animation: fade var(--anim) ease; }
+.board.go-zoom { animation: zoom var(--anim) ease; }

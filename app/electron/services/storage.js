@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_SETTINGS = {
-  homeLayout: 'grid', mode: 'dark', accent: '#4cc3ff', cardSize: 210, gap: 22, columns: 0, cardAlpha: 0.82,
+  mode: 'dark', accent: '#4cc3ff', cardSize: 210, gap: 22, columns: 0, cardAlpha: 0.82,
   font: 'pixel', uiScale: 1, background: '',
   rotation: true, rotationSpeed: 1, rotationIntensity: 1, transitions: true, reduceMotion: false,
   soundHover: true, soundSelect: true, volume: 0.4, muted: false,

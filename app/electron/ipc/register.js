@@ -10,6 +10,7 @@ const runner = require('../services/emulator-runner');
 const drives = require('../services/removable-drives');
 const system = require('../services/system');
 const { parseThemeFile, nameKey } = require('../services/theme-file');
+const { sanitizeScreen } = require('../services/screen-layout');
 const { fresh, Storage, DEFAULT_SETTINGS, DEMOS } = require('../services/storage');
 
 module.exports = function register({ store, consolesDir, userDir, fileUrl, previews }) {
@@ -42,6 +43,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     const o = c.themeOverride || {};
     return {
       ...c,
+      screen: c.screen ? { ...c.screen, tabs: c.screen.tabs.map(t => ({ ...t, backgroundUrl: t.background ? fileUrl(t.background) : '' })) } : null,
       emulatorFile: c.emulator.path ? runner.resolveExe(c, consolesDir) : '',
       urls: {
         icon: inPack(o.icon || c.artwork.icon), cover: inPack(c.artwork.cover), model: inPack(c.model.path),
@@ -162,6 +164,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       c.emulator.workingDirectory = old.emulator.workingDirectory;
       c.emulator.fullscreen = old.emulator.fullscreen;
       c.roms = old.roms;
+      c.screen = old.screen;
     }
     c.demo = false;
     c.source = dir;
@@ -210,6 +213,13 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       for (const k of ['background', 'hover', 'select'])
         if (patch.theme[k] && patch.theme[k] !== next.themeOverride[k]) t[k] = await keepCopy(mustApprove(patch.theme[k]), k);
       next.themeOverride = t;
+    }
+    if (patch.screen) {
+      const screen = sanitizeScreen(patch.screen);
+      const known = new Set((c.screen?.tabs || []).map(t => t.background));
+      for (const t of screen.tabs)
+        if (t.background && !known.has(t.background)) t.background = await keepCopy(mustApprove(t.background), 'aba');
+      next.screen = screen;
     }
     Object.assign(c, next);
     return saved();
