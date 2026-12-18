@@ -52,6 +52,7 @@ export function install() {
                 h('strong', {}, d.name), h('span', {}, d.path), h('small', {}, 'Clique para confirmar e procurar pacotes')))));
           }, 'primary'),
           button('Selecionar pasta', async () => { const dir = await call('packs:pickFolder'); if (dir) search(dir, results); }),
+          button('Pacote .zip', async () => { const r = await call('packs:importZip'); if (r?.consoles) { toast('Console instalado.'); m.close(); } }),
           button('Criar manualmente', manual)),
         results
       ]);

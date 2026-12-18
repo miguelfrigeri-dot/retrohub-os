@@ -27,6 +27,30 @@ function findCover(rom) {
   return '';
 }
 
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const VIDEO = ['.mp4', '.webm'];
+/** Capa, descrição e trailer: pelo nome do jogo, ou (numa subpasta própria) por Capa.png, Descrição.txt e Trailer.mp4. */
+function findMeta(rom, root) {
+  const dir = path.dirname(rom), base = path.basename(rom, path.extname(rom));
+  let names;
+  try { names = fs.readdirSync(dir); } catch { return {}; }
+  const lower = new Map(names.map(n => [norm(n), n]));
+  const get = n => lower.has(norm(n)) ? path.join(dir, lower.get(norm(n))) : '';
+  const own = !!root && path.resolve(dir) !== path.resolve(root);
+  const first = (stems, exts) => { for (const s of stems) for (const x of exts) { const p = get(s + x); if (p) return p; } return ''; };
+  const stems = own ? [base, 'Capa', 'Cover'] : [base];
+  const out = { cover: first(stems, IMG) };
+  const dtxt = first(own ? [base, 'Descricao', 'Description'] : [base], ['.txt']);
+  if (dtxt) try { out.description = fs.readFileSync(dtxt, 'utf8').replace(/^\uFEFF/, '').slice(0, 20000).trim(); } catch {}
+  out.trailer = first(own ? [base, 'Trailer', 'MiniVideo'] : [base], VIDEO);
+  const tdir = own && lower.get('trailer');
+  if (!out.trailer && tdir) try {
+    const f = fs.readdirSync(path.join(dir, tdir)).find(n => VIDEO.includes(path.extname(n).toLowerCase()));
+    if (f) out.trailer = path.join(dir, tdir, f);
+  } catch {}
+  return out;
+}
+
 /** Lê a pasta sem alterar nada e devolve a lista mesclada com o que já existia. */
 async function scan(directory, extensions, recursive, previous = []) {
   const files = [];
@@ -44,7 +68,8 @@ async function scan(directory, extensions, recursive, previous = []) {
     const id = keyOf(f);
     if (games.has(id) || old.get(id)?.hidden) continue;
     const o = old.get(id);
-    games.set(id, { id, path: f, name: cleanName(f), size: (await fsp.stat(f)).size, cover: o?.userCover ? o.cover : findCover(f), userCover: o?.userCover || false, manual: o?.manual || false });
+    const meta = findMeta(f, directory);
+    games.set(id, { id, path: f, name: cleanName(f), size: (await fsp.stat(f)).size, cover: o?.userCover ? o.cover : (findCover(f) || meta.cover || ''), userCover: o?.userCover || false, manual: o?.manual || false, description: meta.description || '', trailer: meta.trailer || '' });
   }
   // Possíveis duplicados: mesmo nome e mesmo tamanho em locais diferentes.
   const seen = new Map();

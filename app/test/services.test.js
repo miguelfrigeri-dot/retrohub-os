@@ -86,13 +86,23 @@ test('tema do Studio: aceita imagens válidas e recusa o resto', () => {
   assert.throws(() => parseThemeFile(JSON.stringify({ format: 'retrohub-theme', version: 1, background: 'data:text/html;base64,AA==' })), /imagem/);
 });
 
-test('tela do editor aceita só valores conhecidos', () => {
-  const { sanitizeScreen } = require('../electron/services/screen-layout');
-  const s = sanitizeScreen({ view: 'x', height: 99999, pages: [{ id: '../a', name: ' Corrida ', anim: 'fogo', items: [
-    { type: 'game', gameId: 'abc', x: 10, y: 20, w: 5, h: 300 }, { type: 'virus' }, { type: 'button', action: 'rm -rf', color: 'red' }] }] });
-  assert.deepStrictEqual([s.view, s.height], ['lista', 4000]);
-  assert.strictEqual(s.pages[0].id, 'p1'); assert.strictEqual(s.pages[0].anim, ''); assert.strictEqual(s.pages[0].name, 'Corrida');
-  assert.strictEqual(s.pages[0].items.length, 2);
-  assert.strictEqual(s.pages[0].items[0].w, 20);
-  assert.strictEqual(s.pages[0].items[1].action, 'next');
+test('arquivo de tela aceita só valores conhecidos', () => {
+  const { sanitizeDesign } = require('../electron/services/design');
+  const d = sanitizeDesign({ format: 'retrohub-design', version: 1, screens: { games: { mode: 'scroll', direction: 'x', pages: [{ id: '../a', asset: '../../etc/passwd', items: [
+    { type: 'grid', cols: 99, w: 3 }, { type: 'virus' }, { type: 'button', action: 'rm -rf', color: 'red' }, { type: 'trailer' }] }] } } });
+  const p = d.screens.games.pages[0];
+  assert.deepStrictEqual([p.id, p.asset, p.items.length, d.screens.games.direction], ['p1', '', 2, 'vertical']);
+  assert.strictEqual(p.items[0].cols, 20);
+  assert.strictEqual(p.items[1].action, 'next');
+  assert.throws(() => sanitizeDesign({ format: 'outro' }));
+});
+test('zip: lê e extrai, e recusa nomes perigosos', async () => {
+  const zipper = require('../electron/services/zip');
+  const os = require('os'), cp = require('child_process'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rhz-'));
+  fs.mkdirSync(path.join(dir, 'a')); fs.writeFileSync(path.join(dir, 'a', 'x.txt'), 'olá '.repeat(500)); fs.writeFileSync(path.join(dir, 'b.bin'), 'B');
+  cp.execFileSync('python3', ['-c', 'import zipfile,sys;z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED);z.write(sys.argv[2]+"/a/x.txt","a/x.txt");z.write(sys.argv[2]+"/b.bin","b.bin");z.close()', path.join(dir, 't.zip'), dir]);
+  const z = await zipper.openZip(path.join(dir, 't.zip'));
+  assert.deepStrictEqual(z.entries.map(e => e.name).sort(), ['a/x.txt', 'b.bin']);
+  assert.strictEqual((await zipper.readBuffer(z, z.entries.find(e => e.name === 'a/x.txt'))).toString(), 'olá '.repeat(500));
+  assert.strictEqual(zipper.safeRel('../x'), null); assert.strictEqual(zipper.safeRel('/etc/x'), 'etc/x'); assert.strictEqual(zipper.safeRel('C:/x'), null);
 });

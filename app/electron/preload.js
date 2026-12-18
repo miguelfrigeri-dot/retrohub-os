@@ -8,7 +8,7 @@ const CHANNELS = [
   'console:update', 'console:remove', 'console:test', 'console:open',
   'pick:executable', 'pick:folder', 'pick:image', 'pick:sound', 'pick:model',
   'games:scan', 'games:add', 'games:addDropped', 'games:remove', 'games:favorite', 'games:cover', 'games:launch', 'games:reveal',
-  'history:clear', 'theme:import', 'theme:clearHome',
+  'history:clear', 'theme:import', 'theme:clearHome', 'design:import', 'design:clear', 'games:importZip', 'packs:importZip',
   'system:status', 'system:wifiList', 'system:wifiConnect', 'system:volume', 'system:files', 'system:install', 'system:power', 'window:minimize', 'window:maximize', 'window:fullscreen', 'window:close'
 ];
 const api = {

@@ -10,7 +10,8 @@ const runner = require('../services/emulator-runner');
 const drives = require('../services/removable-drives');
 const system = require('../services/system');
 const { parseThemeFile, nameKey } = require('../services/theme-file');
-const { sanitizeScreen } = require('../services/screen-layout');
+const zipper = require('../services/zip');
+const design = require('../services/design');
 const { fresh, Storage, DEFAULT_SETTINGS, DEMOS } = require('../services/storage');
 
 module.exports = function register({ store, consolesDir, userDir, fileUrl, previews }) {
@@ -43,7 +44,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     const o = c.themeOverride || {};
     return {
       ...c,
-      screen: c.screen ? { ...c.screen, pages: c.screen.pages.map(p => ({ ...p, backgroundUrl: p.background ? fileUrl(p.background) : '', items: p.items.map(i => i.file ? { ...i, url: fileUrl(i.file) } : i) })) } : null,
+      design: decorateDesign(c.design),
       emulatorFile: c.emulator.path ? runner.resolveExe(c, consolesDir) : '',
       urls: {
         icon: inPack(o.icon || c.artwork.icon), cover: inPack(c.artwork.cover), model: inPack(c.model.path),
@@ -52,11 +53,16 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       }
     };
   };
+  const decorateDesign = d => {
+    if (!d) return null;
+    const url = f => f ? fileUrl(f) : '';
+    return Object.fromEntries(Object.entries(d).map(([k, s]) => [k, { ...s, pages: s.pages.map(p => ({ ...p, url: url(p.asset), items: p.items.map(i => i.asset ? { ...i, url: url(i.asset) } : i) })) }]));
+  };
   const decorateGame = (g, c) => {
     const t = c?.themeOverride?.covers?.[nameKey(g.name)];
     // A capa escolhida à mão vence; depois a do tema; por último a encontrada na pasta.
     const file = g.userCover ? g.cover : (t?.file || g.cover);
-    return { ...g, coverUrl: file ? fileUrl(file) : '', style: t?.style || {}, missing: !fs.existsSync(g.path) };
+    return { ...g, coverUrl: file ? fileUrl(file) : '', trailerUrl: g.trailer && fs.existsSync(g.trailer) ? fileUrl(g.trailer) : '', description: g.description || '', style: t?.style || {}, missing: !fs.existsSync(g.path) };
   };
   const state = () => {
     const d = store.data;
@@ -66,7 +72,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       games[id] = list.filter(g => !g.hidden).map(g => decorateGame(g, c));
     }
     return {
-      ...d, games, consoles: d.consoles.map(decorateConsole), warning: store.warning,
+      ...d, games, design: decorateDesign(d.design), consoles: d.consoles.map(decorateConsole), warning: store.warning,
       backgroundUrl: (d.settings.background || d.homeTheme?.background) ? fileUrl(d.settings.background || d.homeTheme.background) : '',
       version: app.getVersion(), platform: process.platform, os: system.isOS()
     };
@@ -93,7 +99,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     if ('openAtLogin' in patch && process.platform !== 'linux') app.setLoginItemSettings({ openAtLogin: !!s.openAtLogin });
     return saved();
   });
-  handle('settings:reset', () => { delete store.data.homeTheme; store.data.settings = { ...DEFAULT_SETTINGS }; return saved(); });
+  handle('settings:reset', () => { delete store.data.homeTheme; delete store.data.design; store.data.settings = { ...DEFAULT_SETTINGS }; return saved(); });
 
   handle('settings:export', async (_p, e) => {
     const r = await dialog.showSaveDialog(win(e), { defaultPath: 'retrohub-backup.json', filters: [{ name: 'JSON', extensions: ['json'] }] });
@@ -164,7 +170,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       c.emulator.workingDirectory = old.emulator.workingDirectory;
       c.emulator.fullscreen = old.emulator.fullscreen;
       c.roms = old.roms;
-      c.screen = old.screen;
+      c.design = old.design;
     }
     c.demo = false;
     c.source = dir;
@@ -213,16 +219,6 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       for (const k of ['background', 'hover', 'select'])
         if (patch.theme[k] && patch.theme[k] !== next.themeOverride[k]) t[k] = await keepCopy(mustApprove(patch.theme[k]), k);
       next.themeOverride = t;
-    }
-    if (patch.screen) {
-      const screen = sanitizeScreen(patch.screen);
-      const known = new Set((c.screen?.pages || []).flatMap(p => [p.background, ...p.items.map(i => i.file)]));
-      const keep = async f => (f && !known.has(f)) ? keepCopy(mustApprove(f), 'tela') : f;
-      for (const p of screen.pages) {
-        p.background = await keep(p.background);
-        for (const i of p.items) if (i.type === 'image') i.file = await keep(i.file);
-      }
-      next.screen = screen;
     }
     Object.assign(c, next);
     return saved();
@@ -352,6 +348,90 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     c.themeOverride = { ...c.themeOverride, ...next, covers: { ...c.themeOverride.covers, ...next.covers } };
     return saved();
   });
+  // Telas feitas no RetroHub Designer. id vazio = telas gerais (emuladores); com id, as telas de jogos e detalhes daquele console.
+  handle('design:import', async ({ id }, e) => {
+    const [file] = await pick(e, { properties: ['openFile'], title: 'Escolha o arquivo de tela', filters: [{ name: 'Tela do RetroHub Designer', extensions: ['rhtela'] }] });
+    if (!file) return state();
+    return applyDesign(id, await design.importDesign(file, path.join(userDir, `tela-${crypto.randomBytes(5).toString('hex')}`)));
+  });
+  function applyDesign(id, d) {
+    if (!Object.keys(d.screens).length) throw new Error('Este arquivo não tem nenhuma tela.');
+    if (!id) store.data.design = { ...store.data.design, ...d.screens };
+    else {
+      const c = store.console(id), { emulators, ...own } = d.screens;
+      if (!Object.keys(own).length) throw new Error('Este arquivo só tem a tela de emuladores. Importe-o em Configurações.');
+      c.design = { ...c.design, ...own };
+    }
+    return saved();
+  }
+  handle('design:clear', ({ id }) => { if (id) delete store.console(id).design; else delete store.data.design; return saved(); });
+
+  // Jogo em .zip (jogo + Capa.png + Descrição.txt + Trailer.mp4): vai para uma pasta com o nome do zip.
+  handle('games:importZip', async ({ id }, e) => {
+    const c = store.console(id);
+    const root = c.roms.directory || store.data.settings.romDir;
+    if (!root) throw new Error('Escolha a pasta de ROMs antes de importar.');
+    const files = await pick(e, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'Jogo compactado', extensions: ['zip'] }] });
+    let added = 0;
+    for (const f of files) {
+      const zip = await zipper.openZip(f);
+      const list = zip.entries.filter(x => !x.dir).map(x => ({ x, rel: zipper.safeRel(x.name) })).filter(x => x.rel);
+      if (!list.some(({ rel }) => c.emulator.extensions.includes(path.extname(rel).toLowerCase())))
+        throw new Error(`ROM incompatível: ${path.basename(f)} não tem arquivo de ${c.emulator.extensions.join(', ')}.`);
+      const tops = new Set(list.map(({ rel }) => rel.split('/')[0]));
+      const strip = tops.size === 1 && list.every(({ rel }) => rel.includes('/'));
+      let dest = path.join(root, path.basename(f, path.extname(f)).replace(/[^\p{L}\p{N} ._()-]/gu, '_'));
+      for (let n = 2; fs.existsSync(dest); n++) dest = `${dest.replace(/ \(\d+\)$/, '')} (${n})`;
+      for (const { x, rel } of list) await zipper.extract(zip, x, path.join(dest, strip ? rel.split('/').slice(1).join('/') : rel));
+      added++;
+    }
+    if (added) store.data.games[id] = await scanner.scan(root, c.emulator.extensions, true, store.data.games[id]);
+    return { state: saved(), added };
+  });
+
+  // Pacote de console em .zip (emulador + Capa.png + 3D.glb + arquivo .rhtela com os dados e as telas).
+  handle('packs:importZip', async (_p, e) => {
+    const [file] = await pick(e, { properties: ['openFile'], title: 'Escolha o pacote .zip', filters: [{ name: 'Pacote de console', extensions: ['zip'] }] });
+    if (!file) return state();
+    const zip = await zipper.openZip(file);
+    const list = zip.entries.filter(x => !x.dir).map(x => ({ x, rel: zipper.safeRel(x.name) })).filter(x => x.rel);
+    const tops = new Set(list.map(({ rel }) => rel.split('/')[0]));
+    const strip = tops.size === 1 && list.every(({ rel }) => rel.includes('/'));
+    const local = rel => strip ? rel.split('/').slice(1).join('/') : rel;
+    const cid = `pack-${crypto.randomBytes(5).toString('hex')}`;
+    const dir = path.join(consolesDir, cid);
+    const total = list.reduce((n, { x }) => n + x.size, 0);
+    if (total > 20 * 1024 ** 3) throw new Error('Pacote grande demais.');
+    try {
+      for (const { x, rel } of list) await zipper.extract(zip, x, path.join(dir, local(rel)));
+      if (fs.existsSync(path.join(dir, 'manifest.json'))) throw new Error('Este .zip é um pacote no formato antigo. Extraia a pasta e use "Selecionar pasta".');
+      const tela = (await fsp.readdir(dir)).find(n => n.toLowerCase().endsWith('.rhtela'));
+      if (!tela) throw new Error('Pacote sem arquivo .rhtela. Gere um no RetroHub Designer.');
+      const d = await design.importDesign(path.join(dir, tela), path.join(userDir, `tela-${cid}`));
+      const k = d.console;
+      if (!k?.name) throw new Error('O arquivo .rhtela não tem os dados do console. Preencha-os no Designer.');
+      const c = DEMOS()[0];
+      const find = (want, re) => { const n = (want && fs.existsSync(path.join(dir, want)) ? want : (fs.readdirSync(dir).find(f => re.test(f)) || '')); return n; };
+      Object.assign(c, { id: cid, name: k.name, shortName: k.shortName || k.name.slice(0, 30), demo: false, description: '', source: path.basename(file), preset: 'default', shape: 'gamepad', version: '1.0' });
+      c.emulator.extensions = k.extensions.length ? k.extensions : c.emulator.extensions;
+      c.emulator.arguments = k.arguments.length ? k.arguments : ['{rom}'];
+      if (k.executable) {
+        const exe = path.join(dir, k.executable);
+        if (!safeInside(dir, exe) || !fs.existsSync(exe)) throw new Error(`Emulador não encontrado dentro do pacote: ${k.executable}`);
+        if (process.platform !== 'win32') fs.chmodSync(exe, 0o755);
+        Object.assign(c.emulator, { mode: 'bundled', path: k.executable.replace(/\\/g, '/') });
+      }
+      const cover = find(k.cover, /^capa\.(png|jpe?g|webp)$/i), model = find(k.model, /\.glb$/i);
+      if (cover) c.artwork.cover = c.artwork.icon = cover;
+      if (model) c.model = { path: model, scale: 1, rotation: [0, 0, 0] };
+      const { emulators, ...own } = d.screens;
+      if (Object.keys(own).length) c.design = own;
+      store.data.consoles.push(c);
+    } catch (err) { await fsp.rm(dir, { recursive: true, force: true }); throw err; }
+    return saved();
+  });
+  const safeInside = (root, p) => path.resolve(p).startsWith(path.resolve(root) + path.sep);
+
   handle('theme:clearHome', () => { delete store.data.homeTheme; return saved(); });
 
   handle('history:clear', () => { store.data.history = []; return saved(); });

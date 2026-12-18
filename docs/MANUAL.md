@@ -173,43 +173,57 @@ O programa precisa ser **para Linux** (`.exe` não funciona). Copie-o para o dis
 ### 3.6 Personalizar sem o Studio
 Abra o console → **Tema**: imagem de fundo, cores, transparência, bordas, sombras, fonte, transição, sons, fundo animado e estilo das capas. **Restaurar tema original** desfaz tudo.
 
-### 3.7 Editor de tela (como um Canva para seus jogos)
-Cada console começa com uma lista simples. Para montar a sua tela, abra o console e clique em **Organizar tela**. A capa de cada jogo continua sendo a que você deixa junto da ROM; o editor só decide **onde** ela fica.
+### 3.7 Telas personalizadas
+As telas (início, lista de jogos e detalhes do jogo) são feitas no **RetroHub Designer** (capítulo 4) e importadas no RetroHub. Sem importar nada, vale o visual padrão.
 
-1. **Distribuir jogos que faltam:** escolha colunas e linhas e clique. Os jogos aparecem em grade.
-2. **Mover e redimensionar:** clique num item e arraste. A bolinha no canto muda o tamanho. Também dá para digitar X, Y, largura e altura.
-3. **Adicionar:** **+ Jogo**, **+ Imagem**, **+ Texto** e **+ Botão** (o botão vai para a próxima página, a anterior, uma página à sua escolha ou o início).
-4. **Páginas:** **+ Página**, nome, ordem e excluir. Cada página tem **fundo** (imagem ou GIF) e **animação** próprios.
-5. **Nome do jogo:** mostrar ou ocultar para todos ou por jogo.
-6. **Altura da tela:** aumente para a tela ter rolagem.
-7. **Ao clicar num jogo:** abrir a tela de detalhes ou jogar direto.
-8. **Troca de página:** esmaecer, deslizar, aproximar ou sem efeito.
-9. **Concluir** para usar. **Mostrar: lista (padrão)** volta ao normal sem apagar nada.
+- **Tela de emuladores (geral):** Configurações → Aparência → **Importar tela do Designer**. **Voltar às telas padrão** remove.
+- **Telas de um console (jogos e detalhes):** abra o console → **Importar tela**. **Remover tela** desfaz. **Usar lista padrão** troca só por esta sessão.
+- Um arquivo importado em Configurações com telas de jogos e detalhes vale para todos os consoles que não tenham tela própria.
 
-**Para frente** coloca o item sobre os outros, **Duplicar** copia e **Excluir** remove (o jogo continua na biblioteca). Jogos novos só aparecem depois de **Distribuir jogos que faltam**. Com controle, **L1/R1** trocam de página.
+### 3.8 Jogo em .zip (capa, descrição e trailer)
+Dentro do console, **+ Jogo (.zip)** extrai um zip para a pasta de ROMs (numa pasta com o nome do zip) e atualiza a lista. Exemplo, `Mario Odyssey.zip`:
+
+| Arquivo | Para quê |
+|---|---|
+| `MarioOdyssey.nsw` | o jogo |
+| `Capa.png` | a capa |
+| `Descrição.txt` | a descrição, que aparece na tela de detalhes |
+| `Trailer.mp4` (ou `.webm`; também vale uma pasta `Trailer/`, ou `MiniVideo.mp4`) | opcional, o vídeo da tela de detalhes |
+
+Também funciona colocar os arquivos soltos na pasta de ROMs, com o mesmo nome do jogo (`Jogo.png`, `Jogo.txt`, `Jogo.mp4`). Uma capa escolhida à mão no RetroHub tem prioridade.
+
+### 3.9 Pacote de console em .zip
+Em **+ Adicionar emulador → Pacote .zip**. Exemplo, `Yuzu.zip`:
+
+| Arquivo | Para quê |
+|---|---|
+| a pasta do emulador | o programa (precisa ser para Linux no RetroHub OS) |
+| `Switch.rhtela` | gerado no Designer: nome, extensões, caminho do emulador e as telas do console |
+| `Capa.png` | a capa do console na tela de emuladores |
+| `3D.glb` | o modelo 3D (opcional) |
+
+No Designer, a aba **Console** guarda o nome, as extensões e o caminho do emulador dentro do zip (ex.: `Yuzu/yuzu`).
 
 ---
 
-## 4. RetroHub Studio
+## 4. RetroHub Designer
 
-Um editor com prévia para montar o visual no computador. Funciona sem internet.
+Editor separado (um arquivo `.html`, funciona sem internet) para montar as telas como num Canva. Baixe `RetroHubDesigner.html` em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest) e abra no Chrome, Edge ou Firefox, em outro computador (o RetroHub OS não tem navegador).
 
-**Passo 1.** Em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest), baixe `RetroHubStudio.html` e abra com dois cliques no Chrome, Edge ou Firefox. O RetroHub OS não tem navegador, então use outro computador (ou o Windows, antes de instalar).
+**Três telas:** **Emuladores** (a grade de consoles), **Jogos** (a grade de jogos de um console) e **Detalhes do jogo** (abre ao clicar num jogo).
 
-**Passo 2.** Escolha **Um console** ou **A tela inicial**.
+**Como usar**
+1. Barra da esquerda: **Imagem, GIF ou vídeo**, **Texto**, **Botão** e a **Grade** (ou, nos detalhes, Capa, Nome, Descrição, Trailer e Jogar). A grade **não tem jogos**: o RetroHub coloca as capas ao abrir.
+2. Clique num item para mexer, arraste, e puxe a bolinha para o tamanho. Setas movem 1 pixel (Shift, 10).
+3. Painel da direita: **Item** (posição, cores, ação do botão), **Página** (nome, cor e fundo em imagem, GIF ou vídeo), **Tela** e **Console**.
+4. **Tela → Como passa de tela:**
+   - **Botão para a próxima tela:** várias páginas, com botões de página. Se houver mais jogos do que cabem, o RetroHub repete a última página.
+   - **Rolagem:** vertical ou horizontal, numa página só. A grade cresce conforme o número de jogos.
+5. **Tela → tamanho:** largura e altura, ou 16:9 e 4:3.
+6. **Ao clicar** (Jogos): abrir os detalhes ou jogar direto. Nos detalhes, o botão **Jogar** e o **Voltar** são botões comuns.
+7. **Salvar .rhtela.** Copie para o pendrive e importe no RetroHub (capítulo 3.7), ou coloque dentro do .zip do console (3.9).
 
-**Passo 3. Fundo.** Envie uma imagem (GIF animado também funciona) e escolha a animação: deslizar, respirar, neve, estrelas ou TV antiga. Ajuste velocidade e escurecimento.
+Nos textos use `{nome}`, `{console}` e `{tamanho}`. Vídeos grandes deixam o arquivo grande. Prefira `.mp4` (H.264) ou `.webm`.
 
-**Passo 4. Cores.** Marque **Usar minhas cores** se quiser trocar.
-
-**Passo 5. Capas** (só consoles). Escolha formato, moldura, encaixe, efeito e tamanho.
-
-**Passo 6. Capa de cada jogo.** Em **Adicionar imagens**, envie as capas. O nome precisa ser igual ao que aparece no RetroHub. Cada uma pode ter formato, moldura e encaixe próprios.
-
-**Passo 7.** **Salvar arquivo do tema** gera um `.rhtheme`. Copie para o pendrive.
-
-**Passo 8. No RetroHub:**
-- Console: abra o console → **Tema → Importar do Studio**.
-- Tela inicial: **Configurações → Aparência → Importar tema do Studio**.
-
-Para editar depois, use **Abrir tema salvo** no Studio. Uma capa escolhida à mão no RetroHub tem prioridade sobre a do tema.
+### RetroHub Studio (opcional)
+O `RetroHubStudio.html` faz temas simples (fundo, cores e capas) e gera `.rhtheme`, importado em **Tema → Importar do Studio**.

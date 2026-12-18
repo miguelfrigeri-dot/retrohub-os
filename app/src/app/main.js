@@ -64,7 +64,7 @@ async function start() {
   setupInput({
     back: () => { const m = topModal(); if (m) m.close(); else if (route !== 'home') go('home'); },
     menu: () => { if (!topModal()) document.querySelector('#nav button.on, #nav button')?.focus({ focusVisible: true }); },
-    section: n => { if (topModal()) return; const board = document.querySelector('.board-view'); if (board) return board.flip(n); const i = NAV.findIndex(x => x[0] === route); go(NAV[(Math.max(0, i) + n + NAV.length) % NAV.length][0]); move('down'); },
+    section: n => { if (topModal()) return; const view = document.querySelector('.dview'); if (view?.flip) return view.flip(n); const i = NAV.findIndex(x => x[0] === route); go(NAV[(Math.max(0, i) + n + NAV.length) % NAV.length][0]); move('down'); },
     fullscreen: () => { if (!os) call('window:fullscreen'); }
   });
   api.on('emulator:exit', e => {

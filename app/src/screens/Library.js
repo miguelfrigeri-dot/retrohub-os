@@ -2,7 +2,7 @@ import { h, button, empty } from '../app/dom.js';
 import { api, call, store, consoleById } from '../app/store.js';
 import { modal, toast } from '../components/modal.js';
 import { play } from '../components/sounds.js';
-import { Board, organizing } from './Board.js';
+import { renderDesign } from './Design.js';
 
 const view = {}; // busca e filtro lembrados por tela
 const scanned = new Set();
@@ -18,7 +18,18 @@ export async function launch(c, g) {
   setTimeout(() => { m.close(); launching = false; }, ok ? 1500 : 0);
 }
 
+const plain = new Set(); // consoles que voltaram à lista padrão nesta sessão
+const designOf = (c, state, kind) => c.design?.[kind] || state.design?.[kind];
+
 function details(c, g, state) {
+  const dd = designOf(c, state, 'details');
+  if (dd && !plain.has(c.id)) {
+    const m = modal(g.name, { wide: true });
+    m.overlay.classList.add('bare');
+    m.body.append(renderDesign(dd, { game: g, console: c, reserve: 40, actions: { back: () => m.close(), play: () => { m.close(); launch(c, g); } } }));
+    m.foot.append(button('Fechar', () => m.close()));
+    return;
+  }
   const fav = state.favorites.includes(g.id);
   const m = modal(g.name, { wide: true });
   const act = async (channel, extra = {}) => { m.close(); await call(channel, { id: c.id, gameId: g.id, ...extra }); };
@@ -88,13 +99,13 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
     queueMicrotask(() => call('games:scan', { id: c.id }));
   }
 
-  const board = c && (organizing.has(c.id) || c.screen?.view === 'tela');
+  const dg = c && !plain.has(c.id) && designOf(c, state, 'games');
   const el = h('div', { class: 'library' },
     h('div', { class: 'title' },
       c ? button('← Voltar', () => go('home')) : null,
       h('h1', {}, c ? c.name : onlyFavorites ? 'Favoritos' : 'Biblioteca'), count),
     h('div', { class: 'toolbar' },
-      board ? null : [h('input', { type: 'search', placeholder: 'Pesquisar por nome…', value: v.q, oninput: e => { v.q = e.target.value; draw(); } }),
+      dg ? null : [h('input', { type: 'search', placeholder: 'Pesquisar por nome…', value: v.q, oninput: e => { v.q = e.target.value; draw(); } }),
       onlyFavorites ? null : select(v.filter, [['all', 'Todos'], ['fav', 'Favoritos'], ['recent', 'Recentes']], x => { v.filter = x; draw(); }),
       select(v.sort, [['az', 'Nome (A-Z)'], ['za', 'Nome (Z-A)']], x => { v.sort = x; draw(); })],
       c ? [
@@ -104,12 +115,23 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
           const r = await call('games:add', { id: c.id });
           if (r?.added) toast(`${r.added} jogo(s) adicionado(s).`);
         }, 'primary'),
-        button('Organizar tela', () => { organizing.has(c.id) ? organizing.delete(c.id) : organizing.add(c.id); store.render(); }),
+        button('+ Jogo (.zip)', async () => {
+          const r = await call('games:importZip', { id: c.id });
+          if (r?.added) toast(`${r.added} jogo(s) importado(s).`);
+        }),
+        button('Importar tela', () => call('design:import', { id: c.id })),
+        designOf(c, state, 'games') || designOf(c, state, 'details')
+          ? button(plain.has(c.id) ? 'Usar minha tela' : 'Usar lista padrão', () => { plain.has(c.id) ? plain.delete(c.id) : plain.add(c.id); store.render(); }) : null,
+        c.design ? button('Remover tela', () => call('design:clear', { id: c.id })) : null,
         button('Emulador', () => configure(c)),
         button('Tema', () => editTheme(c))
       ] : null),
     c && !c.emulator.path ? h('p', { class: 'notice' }, 'Nenhum emulador configurado. ', button('Configurar agora', () => configure(c))) : null,
-    board ? Board({ c, go, games: all.map(x => x.g), open: g => (c.screen?.onClick === 'launch' ? launch(c, g) : details(c, g, state)) }) : grid);
+    dg ? renderDesign(dg, {
+      console: c, reserve: 250,
+      list: all.filter(({ g }) => !g.hidden).sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR')).map(({ g }) => ({ label: g.name, img: g.coverUrl, click: () => (dg.onClick === 'launch' ? launch(c, g) : details(c, g, state)) })),
+      actions: { home: () => go('home'), back: () => go('home') }
+    }) : grid);
 
   if (c) {
     el.addEventListener('dragover', e => e.preventDefault());
@@ -120,7 +142,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
       if (r) toast(`${r.added} adicionado(s)${r.refused ? `, ${r.refused} incompatível(is)` : ''}.`, r.refused ? 'error' : 'info');
     });
   }
-  if (!board) draw();
+  if (!dg) draw();
   return el;
 }
 

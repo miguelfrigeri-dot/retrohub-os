@@ -44,7 +44,7 @@ else app.whenReady().then(() => {
         file = dir && safeJoin(dir, parts.slice(1).join('/'));
       }
       if (!file || !fs.existsSync(file)) return new Response('não encontrado', { status: 404 });
-      const res = await net.fetch(pathToFileURL(file).toString());
+      const res = await net.fetch(pathToFileURL(file).toString(), { headers: request.headers });
       const headers = new Headers(res.headers);
       headers.set('Access-Control-Allow-Origin', 'rh://app');
       if (file.endsWith('.js')) headers.set('Content-Type', 'text/javascript');

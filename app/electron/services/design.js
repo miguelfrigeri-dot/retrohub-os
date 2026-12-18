@@ -1,0 +1,83 @@
+'use strict';
+// Arquivo de tela (.rhtela) criado no RetroHub Designer: um zip com tela.json e a pasta assets/.
+const fs = require('fs');
+const fsp = fs.promises;
+const path = require('path');
+const zipper = require('./zip');
+
+const SCREENS = ['emulators', 'games', 'details'];
+const MEDIA = { image: ['.png', '.jpg', '.jpeg', '.webp', '.gif'], video: ['.mp4', '.webm'] };
+const ALL_MEDIA = [...MEDIA.image, ...MEDIA.video];
+const one = (v, list) => list.includes(v) ? v : list[0];
+const num = (v, min, max, def) => Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : def;
+const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+const hex = (v, def) => /^#[0-9a-f]{6}$/i.test(v) ? v : def;
+const id = (v, def) => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : def;
+const asset = v => typeof v === 'string' && /^assets\/[\w .()-]{1,100}$/.test(v) && ALL_MEDIA.includes(path.extname(v).toLowerCase()) ? v : '';
+const ACTION = /^(next|prev|home|back|play|page:[\w-]{1,40})$/;
+
+function item(i, n, kind) {
+  const types = ['image', 'video', 'text', 'button', ...(kind === 'details' ? ['cover', 'title', 'description', 'trailer', 'play'] : ['grid'])];
+  if (!types.includes(i?.type)) return null;
+  const t = i.type;
+  const o = { id: id(i.id, `i${n}`), type: t, x: num(i.x, -3000, 9000, 0), y: num(i.y, -3000, 9000, 0), w: num(i.w, 10, 6000, 200), h: num(i.h, 10, 6000, 200) };
+  if (t === 'image' || t === 'video') Object.assign(o, { asset: asset(i.asset), fit: one(i.fit, ['contain', 'cover']) });
+  if (['text', 'button', 'title', 'description', 'play'].includes(t)) Object.assign(o, { text: text(i.text, 2000), size: num(i.size, 8, 300, 28), bold: !!i.bold, color: hex(i.color, '#ffffff'), align: one(i.align, ['left', 'center', 'right']) });
+  if (t === 'button' || t === 'play') Object.assign(o, { fill: hex(i.fill, '#2b7fff'), radius: num(i.radius, 0, 100, 12), action: t === 'play' ? 'play' : (ACTION.test(i.action) ? i.action : 'next') });
+  if (t === 'cover') Object.assign(o, { fit: one(i.fit, ['cover', 'contain']), radius: num(i.radius, 0, 100, 8) });
+  if (t === 'grid') Object.assign(o, { cols: num(i.cols, 1, 20, 4), rows: num(i.rows, 1, 20, 2), gap: num(i.gap, 0, 200, 24), ratio: Math.min(3, Math.max(.3, Number(i.ratio) || .75)), names: i.names !== false, radius: num(i.radius, 0, 100, 10), fit: one(i.fit, ['cover', 'contain']) });
+  return o;
+}
+
+function screen(s, kind) {
+  if (!s || typeof s !== 'object') return null;
+  const mode = kind === 'details' ? 'pages' : one(s.mode, ['pages', 'scroll']);
+  return {
+    mode, direction: one(s.direction, ['vertical', 'horizontal']),
+    w: num(s.w, 320, 4000, 1280), h: num(s.h, 240, 6000, 720),
+    onClick: one(s.onClick, ['details', 'launch']),
+    pages: (Array.isArray(s.pages) ? s.pages : []).slice(0, mode === 'scroll' ? 1 : 30).map((p, n) => ({
+      id: id(p?.id, `p${n + 1}`), name: text(p?.name, 30) || `Página ${n + 1}`, asset: asset(p?.asset), color: hex(p?.color, '#101830'),
+      items: (Array.isArray(p?.items) ? p.items : []).slice(0, 300).map((i, k) => item(i, k, kind)).filter(Boolean)
+    })).filter(Boolean)
+  };
+}
+
+function sanitizeDesign(j) {
+  if (!j || j.format !== 'retrohub-design' || j.version !== 1) throw new Error('Arquivo de tela inválido ou de versão não suportada.');
+  const screens = {};
+  for (const k of SCREENS) { const s = screen(j.screens?.[k], k); if (s?.pages.length) screens[k] = s; }
+  const c = j.console;
+  const con = c && typeof c === 'object' ? {
+    name: text(c.name, 80), shortName: text(c.shortName, 30), extensions: (Array.isArray(c.extensions) ? c.extensions : []).map(x => text(x, 12).toLowerCase()).filter(x => /^\.[a-z0-9]{1,10}$/.test(x)).slice(0, 20),
+    executable: text(c.executable, 200), arguments: (Array.isArray(c.arguments) ? c.arguments : ['{rom}']).map(x => text(x, 300)).slice(0, 30),
+    cover: text(c.cover, 100), model: text(c.model, 100)
+  } : null;
+  return { name: text(j.name, 80) || 'Tela', console: con, screens };
+}
+
+/** Lê um .rhtela, copia as mídias para destDir e devolve as telas com caminhos reais. */
+async function importDesign(file, destDir) {
+  if ((await fsp.stat(file)).size > 600 * 1024 ** 2) throw new Error('Arquivo de tela maior que 600 MB.');
+  const zip = await zipper.openZip(file);
+  const json = zip.entries.find(e => e.name === 'tela.json');
+  if (!json) throw new Error('Arquivo de tela inválido: falta tela.json.');
+  const design = sanitizeDesign(JSON.parse((await zipper.readBuffer(zip, json, 8 * 1024 ** 2)).toString('utf8').replace(/^﻿/, '')));
+  const used = new Set();
+  for (const s of Object.values(design.screens)) for (const p of s.pages) { if (p.asset) used.add(p.asset); for (const i of p.items) if (i.asset) used.add(i.asset); }
+  const map = new Map();
+  await fsp.mkdir(destDir, { recursive: true });
+  for (const name of used) {
+    const e = zip.entries.find(x => x.name === name && !x.dir);
+    if (!e) { map.set(name, ''); continue; }
+    const dest = path.join(destDir, path.basename(name));
+    await zipper.extract(zip, e, dest);
+    map.set(name, dest);
+  }
+  for (const s of Object.values(design.screens)) for (const p of s.pages) {
+    if (p.asset) p.asset = map.get(p.asset) || '';
+    for (const i of p.items) if (i.asset) i.asset = map.get(i.asset) || '';
+  }
+  return design;
+}
+module.exports = { sanitizeDesign, importDesign, SCREENS, MEDIA };

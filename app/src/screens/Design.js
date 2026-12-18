@@ -1,0 +1,112 @@
+// Desenha uma tela criada no RetroHub Designer. Os jogos e consoles entram nas "grades"; o resto é livre.
+import { h } from '../app/dom.js';
+
+const rnd = () => Math.random().toString(36).slice(2, 8);
+const isVideo = u => /\.(mp4|webm)(\?|$)/i.test(u || '');
+const tok = (t, ctx) => (t || '').replace(/\{(nome|console|tamanho)\}/g, (_, k) => ({ nome: ctx.game?.name || '', console: ctx.console?.shortName || '', tamanho: ctx.game ? `${Math.round(ctx.game.size / 1048576)} MB` : '' }[k]));
+const grids = p => p.items.filter(i => i.type === 'grid');
+
+/** Repete a última página com grade até caberem todos os itens. */
+function expand(def, n) {
+  const pages = def.pages.slice();
+  if (def.mode === 'scroll') return pages.slice(0, 1);
+  const cap = ps => ps.reduce((t, p) => t + grids(p).reduce((a, g) => a + g.cols * g.rows, 0), 0);
+  const model = [...pages].reverse().find(p => grids(p).length);
+  for (let k = 2; model && cap(pages) < n && pages.length < 200; k++)
+    pages.push({ ...structuredClone(model), id: `${model.id}-${rnd()}`, name: `${model.name} ${k}` });
+  return pages;
+}
+
+function place(def, page, list, from) {
+  let { w, h: hh } = def;
+  const items = structuredClone(page.items);
+  let next = from;
+  const scroll = def.mode === 'scroll';
+  for (const g of items.filter(i => i.type === 'grid')) {
+    let { cols, rows } = g;
+    const left = list.length - next;
+    if (scroll && def.direction === 'vertical') rows = Math.max(1, Math.ceil(list.length / cols));
+    if (scroll && def.direction === 'horizontal') cols = Math.max(1, Math.ceil(list.length / rows));
+    let cw = (g.w - g.gap * (cols - 1)) / cols, ch = (g.h - g.gap * (rows - 1)) / rows;
+    if (scroll && def.direction === 'vertical') { cw = (g.w - g.gap * (cols - 1)) / cols; ch = cw / g.ratio; }
+    if (scroll && def.direction === 'horizontal') { ch = (g.h - g.gap * (rows - 1)) / rows; cw = ch * g.ratio; }
+    const gw = cols * cw + (cols - 1) * g.gap, gh = rows * ch + (rows - 1) * g.gap;
+    const dx = gw - g.w, dy = gh - g.h;
+    g.cells = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (next >= list.length) break;
+      g.cells.push({ x: g.x + c * (cw + g.gap), y: g.y + r * (ch + g.gap), w: cw, h: ch, it: list[next++] });
+    }
+    if (scroll && dy > 0 && def.direction === 'vertical') { for (const o of items) if (o !== g && o.y >= g.y + g.h) o.y += dy; hh += dy; }
+    if (scroll && dx > 0 && def.direction === 'horizontal') { for (const o of items) if (o !== g && o.x >= g.x + g.w) o.x += dx; w += dx; }
+    g.w = gw; g.h = gh;
+    void left;
+  }
+  return { items, w, h: hh, next };
+}
+
+export function renderDesign(def, ctx) {
+  const list = ctx.list || [];
+  const pages = expand(def, list.length);
+  const el = h('div', { class: `dview ${def.mode === 'scroll' ? `scroll-${def.direction}` : 'paged'}` });
+  let index = ctx.start || 0;
+  const flip = n => { if (pages.length > 1) { index = (index + n + pages.length) % pages.length; draw(); } };
+  const goto = id => { const i = pages.findIndex(p => p.id === id); if (i >= 0) { index = i; draw(); } };
+  const act = a => {
+    if (a === 'next') flip(1); else if (a === 'prev') flip(-1);
+    else if (a === 'home') ctx.actions?.home?.(); else if (a === 'back') ctx.actions?.back?.(); else if (a === 'play') ctx.actions?.play?.();
+    else if (a.startsWith('page:')) goto(a.slice(5));
+  };
+
+  function draw() {
+    const page = pages[index];
+    // Quantos itens as páginas anteriores usaram.
+    let from = 0;
+    for (let i = 0; i < index; i++) from += grids(pages[i]).reduce((a, g) => a + g.cols * g.rows, 0);
+    const L = place(def, page, list, from);
+    const canvas = h('div', { class: 'dcanvas', style: `width:${L.w}px;height:${L.h}px;background:${page.color}` });
+    if (page.url) canvas.append(isVideo(page.url)
+      ? h('video', { class: 'dbg', src: page.url, autoplay: true, loop: true, muted: true, playsInline: true })
+      : h('img', { class: 'dbg', src: page.url, alt: '' }));
+    for (const it of L.items) {
+      const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
+      const text = `font-size:${it.size}px;color:${it.color};font-weight:${it.bold ? 800 : 400};justify-content:${{ left: 'flex-start', center: 'center', right: 'flex-end' }[it.align] || 'flex-start'};text-align:${it.align}`;
+      let node = null;
+      if (it.type === 'image') node = it.url ? h('img', { class: 'ditem', src: it.url, alt: '', style: `${style};object-fit:${it.fit}` }) : null;
+      else if (it.type === 'video') node = it.url ? h('video', { class: 'ditem', src: it.url, autoplay: true, loop: true, muted: true, playsInline: true, style: `${style};object-fit:${it.fit}` }) : null;
+      else if (it.type === 'text' || it.type === 'title') node = h('div', { class: 'ditem dtext', style: `${style};${text}` }, tok(it.type === 'title' ? (it.text || '{nome}') : it.text, ctx));
+      else if (it.type === 'description') node = h('div', { class: 'ditem ddesc', style: `${style};${text}` }, ctx.game?.description || it.text || '');
+      else if (it.type === 'button' || it.type === 'play') {
+        node = h('button', { type: 'button', class: 'ditem dbtn', style: `${style};${text};background:${it.fill};border-radius:${it.radius}px;justify-content:center`, onclick: () => act(it.action) }, tok(it.text || (it.type === 'play' ? '▶ Jogar' : ''), ctx));
+      } else if (it.type === 'cover') {
+        node = ctx.game?.coverUrl ? h('img', { class: 'ditem', src: ctx.game.coverUrl, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius}px` })
+          : h('div', { class: 'ditem dletters', style }, (ctx.game?.name || '').slice(0, 2).toUpperCase());
+      } else if (it.type === 'trailer') {
+        node = ctx.game?.trailerUrl ? h('video', { class: 'ditem', src: ctx.game.trailerUrl, controls: true, playsInline: true, style: `${style};background:#000;object-fit:contain` }) : null;
+      } else if (it.type === 'grid') {
+        for (const c of it.cells) {
+          const x = c.it;
+          canvas.append(h('button', { type: 'button', class: 'dcell', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px`, 'aria-label': x.label, onclick: x.click },
+            x.img ? h('img', { src: x.img, alt: '', style: `object-fit:${it.fit}`, onerror: e => e.target.remove() }) : h('span', { class: x.plus ? 'dplus' : 'dletters' }, x.plus ? '+' : x.label.slice(0, 2).toUpperCase()),
+            it.names ? h('span', { class: 'dname', style: `font-size:${Math.max(12, Math.min(26, c.w / 9))}px` }, x.label) : null));
+        }
+      }
+      if (node) canvas.append(node);
+    }
+    const stage = h('div', { class: 'dstage' }, canvas);
+    const fit = () => {
+      const width = el.clientWidth || el.parentElement?.clientWidth || 1000, avail = Math.max(240, innerHeight - (ctx.reserve ?? 140));
+      const s = def.mode === 'scroll' ? (def.direction === 'vertical' ? width / L.w : avail / L.h) : Math.min(width / L.w, avail / L.h);
+      canvas.style.transform = `scale(${s})`;
+      stage.style.width = `${L.w * s}px`; stage.style.height = `${L.h * s}px`;
+    };
+    el.replaceChildren(stage);
+    if (def.mode !== 'scroll' && pages.length > 1 && !L.items.some(i => i.type === 'button' && /^(next|prev|page:)/.test(i.action)))
+      el.append(h('div', { class: 'dpager' }, pages.map((q, i) => h('button', { type: 'button', class: `btn${i === index ? ' primary' : ''}`, onclick: () => { index = i; draw(); } }, q.name))));
+    new ResizeObserver(fit).observe(el);
+    fit();
+  }
+  el.flip = flip;
+  draw();
+  return el;
+}

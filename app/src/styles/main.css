@@ -194,3 +194,26 @@ main, .modal-body { scrollbar-width: thin; scrollbar-color: var(--accent) transp
   .editing .organize { margin: 0; }
   .editing .pagebar.center { display: none; }
 }
+
+/* Telas do Designer */
+.dview { width: 100%; }
+.dview.scroll-horizontal { overflow-x: auto; }
+.dstage { position: relative; margin: 0 auto; overflow: hidden; border-radius: var(--radius); }
+.dcanvas { position: absolute; left: 0; top: 0; transform-origin: top left; overflow: hidden; }
+.dcanvas .dbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ditem { position: absolute; display: flex; align-items: center; }
+img.ditem, video.ditem { display: block; }
+.dtext { white-space: pre-wrap; line-height: 1.15; }
+.ddesc { align-items: flex-start; overflow-y: auto; white-space: pre-wrap; line-height: 1.35; scrollbar-width: thin; }
+.dbtn { font: inherit; border: 0; cursor: pointer; padding: 0 12px; }
+.dbtn:hover, .dcell:hover, .dbtn:focus-visible, .dcell:focus-visible { filter: brightness(1.15); outline: 4px solid var(--accent); }
+.dcell { position: absolute; padding: 0; margin: 0; font: inherit; color: #fff; border: 0; background: #0006; overflow: hidden; cursor: pointer; display: grid; place-items: center; }
+.dcell img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dname { position: absolute; left: 0; right: 0; bottom: 0; padding: .4em .5em; text-align: center; background: linear-gradient(#0000, #000c); overflow-wrap: anywhere; }
+.dletters { display: grid; place-items: center; width: 100%; height: 100%; font-size: 40px; opacity: .6; color: #fff; }
+.dplus { font-size: 80px; color: var(--accent); }
+.dpager { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.overlay.bare { padding: 10px; }
+.overlay.bare .modal { width: min(1400px, 100%); background: none; border: 0; box-shadow: none; max-height: 98vh; }
+.overlay.bare header, .overlay.bare .modal-foot { display: none; }
+.overlay.bare .modal-body { padding: 0; overflow: visible; }

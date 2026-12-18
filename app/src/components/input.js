@@ -6,7 +6,7 @@ const visible = () => [...(topModal()?.overlay || document.body).querySelectorAl
 /** Move o foco para o item mais próximo na direção pedida. */
 export function move(dir) {
   const items = visible(), from = document.activeElement;
-  if (!items.includes(from)) return (items.find(e => e.matches('.card, .game')) || items[0])?.focus({ focusVisible: true });
+  if (!items.includes(from)) return (items.find(e => e.matches('.card, .game, .dcell')) || items[0])?.focus({ focusVisible: true });
   const a = from.getBoundingClientRect();
   const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[dir];
   let best, score = Infinity;
