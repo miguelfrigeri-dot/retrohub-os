@@ -3,7 +3,7 @@
 1. [Instalação](#1-instalação)
 2. [Utilidades: o que há em cada tela](#2-utilidades)
 3. [Emuladores, ROMs e personalização](#3-emuladores-e-roms)
-4. [RetroHub Studio](#4-retrohub-studio)
+4. [RetroHub Designer](#4-retrohub-designer)
 
 ---
 
@@ -89,7 +89,7 @@ Ao clicar em um jogo: **Jogar**, **Favoritar**, **Escolher capa**, **Abrir local
 - Cor de destaque, tamanho dos cartões, espaçamento, número de colunas
 - Opacidade dos cartões, fonte e escala da interface
 - Plano de fundo geral
-- Importar ou remover um tema do Studio para a tela inicial
+- Importar ou remover um tema (.rhtheme) para a tela inicial
 
 **Animações:** rotação 3D, velocidade, reação ao mouse, transições e reduzir movimento (também para o fundo animado).
 
@@ -170,7 +170,7 @@ Use **Testar emulador** para conferir e **Salvar**.
 
 O programa precisa ser **para Linux** (`.exe` não funciona). Copie-o para o disco antes de usar. Para um AppImage, nas propriedades do arquivo, em Permissões, permita a execução. Nem todo programa Linux roda sem instalar outras peças.
 
-### 3.6 Personalizar sem o Studio
+### 3.6 Personalizar sem o Designer
 Abra o console → **Tema**: imagem de fundo, cores, transparência, bordas, sombras, fonte, transição, sons, fundo animado e estilo das capas. **Restaurar tema original** desfaz tudo.
 
 ### 3.7 Telas personalizadas
@@ -228,5 +228,5 @@ Editor separado (um arquivo `.html`, funciona sem internet) para montar as telas
 
 Nos textos use `{nome}`, `{console}` e `{tamanho}`. Vídeos grandes deixam o arquivo grande. Prefira `.mp4` (H.264) ou `.webm`.
 
-### RetroHub Studio (opcional)
-O `RetroHubStudio.html` faz temas simples (fundo, cores e capas) e gera `.rhtheme`, importado em **Tema → Importar do Studio**.
+### Aba Tema (antigo Studio)
+No próprio `RetroHubDesigner.html`, clique em **Tema (fundo, cores, capas)** no topo. Ali você faz temas simples (fundo animado, cores e estilo das capas) e salva um `.rhtheme`, importado no RetroHub em **Tema → Importar tema (.rhtheme)**. Volte para **Telas** para montar as telas livres (`.rhtela`).

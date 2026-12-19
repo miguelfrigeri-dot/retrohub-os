@@ -331,7 +331,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   // id vazio = tela inicial.
   handle('theme:import', async ({ id }, e) => {
     const c = id ? store.console(id) : null;
-    const [file] = await pick(e, { properties: ['openFile'], title: 'Escolha o tema', filters: [{ name: 'Tema do RetroHub Studio', extensions: ['rhtheme'] }] });
+    const [file] = await pick(e, { properties: ['openFile'], title: 'Escolha o tema', filters: [{ name: 'Tema do RetroHub', extensions: ['rhtheme'] }] });
     if (!file) return state();
     if ((await fsp.stat(file)).size > 80 * 1024 ** 2) throw new Error('Arquivo de tema maior que 80 MB.');
     const t = parseThemeFile(await fsp.readFile(file, 'utf8'));

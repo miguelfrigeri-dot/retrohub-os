@@ -30,7 +30,7 @@ export function Settings({ state }) {
         pathField('Plano de fundo geral', s.background, 'pick:image', p => set('background', p)),
         s.background ? button('Remover fundo', () => set('background', '')) : null,
         h('div', { class: 'row' },
-          button('Importar tema do Studio (tela inicial)', () => call('theme:import', { id: '' })),
+          button('Importar tema .rhtheme (tela inicial)', () => call('theme:import', { id: '' })),
           state.homeTheme ? button('Remover tema importado', () => call('theme:clearHome')) : null),
         h('div', { class: 'row' },
           button('Importar tela do Designer', () => call('design:import', { id: '' })),

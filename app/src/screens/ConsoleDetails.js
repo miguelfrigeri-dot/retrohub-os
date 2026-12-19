@@ -89,7 +89,7 @@ export function editTheme(c) {
     file('hover', 'Som ao passar o mouse', 'pick:sound'),
     file('select', 'Som ao selecionar', 'pick:sound'));
   m.foot.append(
-    button('Importar do Studio', async () => { if (await call('theme:import', { id: c.id })) m.close(); }),
+    button('Importar tema (.rhtheme)', async () => { if (await call('theme:import', { id: c.id })) m.close(); }),
     button('Restaurar tema original', async () => { if (await call('console:update', { id: c.id, patch: { theme: null } })) m.close(); }),
     button('Salvar tema', async () => { if (await call('console:update', { id: c.id, patch: { theme: patch } })) m.close(); }, 'primary'));
 }
