@@ -129,7 +129,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
     c && !c.emulator.path ? h('p', { class: 'notice' }, 'Nenhum emulador configurado. ', button('Configurar agora', () => configure(c))) : null,
     dg ? renderDesign(dg, {
       console: c, reserve: 250,
-      list: all.filter(({ g }) => !g.hidden).sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR')).map(({ g }) => ({ label: g.name, img: g.coverUrl, click: () => (dg.onClick === 'launch' ? launch(c, g) : details(c, g, state)) })),
+      list: all.filter(({ g }) => !g.hidden).sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR')).map(({ g }) => ({ label: g.name, img: g.coverUrl, click: () => (dg.onClick === 'launch' ? launch(c, g) : details(c, g, state)), open: () => details(c, g, state), play: () => launch(c, g) })),
       actions: { home: () => go('home'), back: () => go('home') }
     }) : grid);
 

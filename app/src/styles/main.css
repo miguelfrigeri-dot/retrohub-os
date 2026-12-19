@@ -217,3 +217,5 @@ img.ditem, video.ditem { display: block; }
 .overlay.bare .modal { width: min(1400px, 100%); background: none; border: 0; box-shadow: none; max-height: 98vh; }
 .overlay.bare header, .overlay.bare .modal-foot { display: none; }
 .overlay.bare .modal-body { padding: 0; overflow: visible; }
+.dname.np-top { top: 0; bottom: auto; background: linear-gradient(#000c, #0000); }
+.dname.np-center { top: 50%; bottom: auto; transform: translateY(-50%); background: #0008; }
