@@ -26,7 +26,7 @@ function place(def, page, list, from) {
   let next = from;
   const scroll = def.mode === 'scroll';
   for (const g of fillers(items)) {
-    if (g.type === 'slot') { g.cells = next < list.length ? [{ x: g.x, y: g.y, w: g.w, h: g.h, it: list[next++] }] : []; continue; }
+    if (g.type === 'slot') { g.cells = next < list.length ? [{ x: g.x, y: g.y, w: g.w, h: g.h, it: list[next++] }] : g.empty === 'hide' ? [] : [{ x: g.x, y: g.y, w: g.w, h: g.h, it: null }]; continue; }
     let { cols, rows } = g;
     const left = list.length - next;
     if (scroll && def.direction === 'vertical') rows = Math.max(1, Math.ceil(list.length / cols));
@@ -38,8 +38,9 @@ function place(def, page, list, from) {
     const dx = gw - g.w, dy = gh - g.h;
     g.cells = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      if (next >= list.length) break;
-      g.cells.push({ x: g.x + c * (cw + g.gap), y: g.y + r * (ch + g.gap), w: cw, h: ch, it: list[next++] });
+      const free = next >= list.length;
+      if (free && g.empty === 'hide') continue;
+      g.cells.push({ x: g.x + c * (cw + g.gap), y: g.y + r * (ch + g.gap), w: cw, h: ch, it: free ? null : list[next++] });
     }
     if (scroll && dy > 0 && def.direction === 'vertical') { for (const o of items) if (o !== g && o.y >= g.y + g.h) o.y += dy; hh += dy; }
     if (scroll && dx > 0 && def.direction === 'horizontal') { for (const o of items) if (o !== g && o.x >= g.x + g.w) o.x += dx; w += dx; }
@@ -91,6 +92,11 @@ export function renderDesign(def, ctx) {
       } else if (it.type === 'grid' || it.type === 'slot') {
         for (const c of it.cells) {
           const x = c.it;
+          if (!x) { // capa sem jogo
+            canvas.append(h('div', { class: 'dcell dempty', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}` },
+              it.empty === 'image' && it.url ? h('img', { src: it.url, alt: '', style: `object-fit:${it.fit}` }) : null));
+            continue;
+          }
           canvas.append(h('button', { type: 'button', class: 'dcell', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}`, 'aria-label': x.label, onclick: (it.click === 'launch' && x.play) || (it.click === 'details' && x.open) || x.click },
             x.img ? h('img', { src: x.img, alt: '', style: `object-fit:${it.fit}`, onerror: e => e.target.remove() }) : h('span', { class: x.plus ? 'dplus' : 'dletters' }, x.plus ? '+' : x.label.slice(0, 2).toUpperCase()),
             it.names ? h('span', { class: `dname np-${it.namePos || 'bottom'}`, style: `font-size:${it.nameSize || Math.max(12, Math.min(26, c.w / 9))}px` }, x.label) : null));

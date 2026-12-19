@@ -397,6 +397,8 @@ function cellOptions(it, set) {
   const box = el('div', {});
   box.append(chk('Mostrar o nome do jogo', it.names, v => set('names', v)));
   if (it.names) box.append(el('div', { className: 'row' }, fld('Posição do nome', sel_(it.namePos || 'bottom', [['bottom', 'Embaixo'], ['center', 'No meio'], ['top', 'Em cima']], v => set('namePos', v))), fld(`Tamanho do nome${it.nameSize ? '' : ' (auto)'}`, rng(it.nameSize || 0, 0, 80, v => { it.nameSize = v; renderCanvas(); }, () => renderRight()))));
+  box.append(fld('Quando não houver jogo para esta capa', sel_(it.empty || 'hide', [['hide', 'Esconder'], ['frame', 'Mostrar uma moldura vazia'], ['image', 'Mostrar uma imagem']], v => set('empty', v))));
+  if (it.empty === 'image') box.append(el('div', { className: 'row' }, btn(it.asset ? 'Trocar imagem da capa vazia' : '🖼 Escolher imagem da capa vazia', async () => { const [n] = await pickMedia(); if (n && !assets.get(n).video) set('asset', n); else if (n) toast('Use uma imagem ou GIF.'); }), it.asset ? btn('Tirar', () => set('asset', '')) : null));
   if (view.screen === 'games') box.append(fld('Ao clicar neste jogo', sel_(it.click || 'default', [['default', 'O que a tela define (topo)'], ['details', 'Abrir tela de detalhes'], ['launch', 'Jogar direto']], v => set('click', v))));
   return box;
 }
@@ -416,6 +418,7 @@ function multiPanel() {
     el('div', { className: 'row' }, btn('⤒ Topo', () => al('t')), btn('↕ Meio', () => al('m')), btn('⤓ Base', () => al('b'))),
     el('div', { className: 'row' }, btn('Espaçar na horizontal', () => dist('x')), btn('Espaçar na vertical', () => dist('y'))),
     g.some(i => i.type === 'slot' || i.type === 'grid') ? el('div', {}, el('p', { className: 'note', textContent: 'Capas selecionadas:' }),
+      el('div', { className: 'row' }, btn('Capas vazias: esconder', () => apply(() => g.forEach(i => { if ('names' in i) i.empty = 'hide'; }))), btn('Capas vazias: moldura', () => apply(() => g.forEach(i => { if ('names' in i) i.empty = 'frame'; })))),
       el('div', { className: 'row' }, btn('Mostrar nomes', () => apply(() => g.forEach(i => { if ('names' in i) i.names = true; }))), btn('Ocultar nomes', () => apply(() => g.forEach(i => { if ('names' in i) i.names = false; })))),
       view.screen === 'games' ? el('div', { className: 'row' }, btn('Abrir detalhes', () => apply(() => g.forEach(i => { if ('names' in i) i.click = 'details'; }))), btn('Jogar direto', () => apply(() => g.forEach(i => { if ('names' in i) i.click = 'launch'; }))), btn('Padrão da tela', () => apply(() => g.forEach(i => { if ('names' in i) i.click = 'default'; })))) : null) : null,
     el('div', { className: 'row' }, btn('Girar 90°', () => apply(() => { for (const i of g) if (i.type !== 'grid') i.rot = ((((i.rot || 0) + 90) + 180) % 360) - 180; })), btn('Zerar rotação', () => apply(() => { for (const i of g) i.rot = 0; }))),

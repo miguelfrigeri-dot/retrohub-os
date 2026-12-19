@@ -219,3 +219,4 @@ img.ditem, video.ditem { display: block; }
 .overlay.bare .modal-body { padding: 0; overflow: visible; }
 .dname.np-top { top: 0; bottom: auto; background: linear-gradient(#000c, #0000); }
 .dname.np-center { top: 50%; bottom: auto; transform: translateY(-50%); background: #0008; }
+.dempty { cursor: default; pointer-events: none; background: #ffffff1a; border: 2px dashed #ffffff44; box-sizing: border-box; }
