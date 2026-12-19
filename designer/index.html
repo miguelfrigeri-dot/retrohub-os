@@ -246,13 +246,13 @@ function itemEl(it) {
   let inner = '';
   const a = assets.get(it.asset);
   const t = it.type;
-  if (t === 'image' || t === 'video') inner = a ? (a.video ? `<video src="${a.url}" muted loop autoplay playsinline style="object-fit:${it.fit}"></video>` : `<img src="${a.url}" style="object-fit:${it.fit}">`) : '<div class="ph" style="inset:0">Mídia</div>';
-  else if (t === 'text') el.style.cssText += `;${text};white-space:pre-wrap;line-height:1.15`, inner = esc(it.text);
-  else if (t === 'title') el.style.cssText += `;${text}`, inner = esc(it.text || 'Nome do jogo');
-  else if (t === 'description') el.style.cssText += `;${text};align-items:flex-start;white-space:pre-wrap`, inner = esc(it.text || 'Aqui aparece a descrição do jogo (Descrição.txt).');
+  if (t === 'image' || t === 'video') inner = a ? (a.video ? `<video src="${a.url}" muted loop autoplay playsinline style="object-fit:${it.fit};border-radius:${it.radius || 0}px"></video>` : `<img src="${a.url}" style="object-fit:${it.fit};border-radius:${it.radius || 0}px">`) : '<div class="ph" style="inset:0">Mídia</div>';
+  else if (t === 'text') el.style.cssText += `;${text};${boxCss(it)};white-space:pre-wrap;line-height:1.15`, inner = esc(it.text);
+  else if (t === 'title') el.style.cssText += `;${text};${boxCss(it)}`, inner = esc(it.text || 'Nome do jogo');
+  else if (t === 'description') el.style.cssText += `;${text};${boxCss(it)};align-items:flex-start;white-space:pre-wrap`, inner = esc(it.text || 'Aqui aparece a descrição do jogo (Descrição.txt).');
   else if (t === 'button' || t === 'play') { const ba = assets.get(it.asset); el.style.cssText += `;${text};${ba && !ba.video ? `background:url(${ba.url}) center/100% 100% no-repeat` : `background:${it.fill}`};border-radius:${it.radius}px;justify-content:center`; inner = esc(it.text); }
   else if (t === 'cover') inner = `<div class="ph" style="inset:0;border-radius:${it.radius}px">Capa do jogo</div>`;
-  else if (t === 'trailer') inner = '<div class="ph" style="inset:0;background:#000;border-style:solid">▶ Trailer / vídeo do jogo</div>';
+  else if (t === 'trailer') inner = `<div class="ph" style="inset:0;background:#000;border-style:solid;border-radius:${it.radius || 0}px">▶ Trailer / vídeo do jogo</div>`;
   else if (t === 'slot') {
     const n = slotNo.get(it.id);
     inner = `<div class="cell" style="inset:0;border-radius:${it.radius}px;width:100%;height:100%"><div class="ph" style="inset:0;border:0;background:#ffffff1f">${view.screen === 'emulators' ? 'Console' : 'Capa'} ${n}</div>${it.names ? `<span style="${nameCss(it, it.w)}">${SAMPLE[view.screen]?.[(n - 1) % 8] || ''}</span>` : ''}</div>`;
@@ -268,6 +268,7 @@ function itemEl(it) {
   if (['text', 'button', 'play', 'title', 'description'].includes(t)) el.addEventListener('dblclick', () => editText(it, el));
   return el;
 }
+const boxCss = it => `border-radius:${it.radius || 0}px${it.bg ? `;background:${it.bg};padding:0 14px;box-sizing:border-box` : ''}`;
 const nameCss = (it, w) => `font-size:${it.nameSize || clamp(w / 9, 12, 26)}px;${{ top: 'top:0;bottom:auto', center: 'top:50%;bottom:auto;transform:translateY(-50%)' }[it.namePos] || ''}`;
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
@@ -417,6 +418,7 @@ function multiPanel() {
       view.screen === 'games' ? el('div', { className: 'row' }, btn('Abrir detalhes', () => apply(() => g.forEach(i => { if ('names' in i) i.click = 'details'; }))), btn('Jogar direto', () => apply(() => g.forEach(i => { if ('names' in i) i.click = 'launch'; }))), btn('Padrão da tela', () => apply(() => g.forEach(i => { if ('names' in i) i.click = 'default'; })))) : null) : null,
     el('div', { className: 'row' }, btn('Girar 90°', () => apply(() => { for (const i of g) if (i.type !== 'grid') i.rot = ((((i.rot || 0) + 90) + 180) % 360) - 180; })), btn('Zerar rotação', () => apply(() => { for (const i of g) i.rot = 0; }))),
     el('div', { className: 'row' }, btn('Mesmo tamanho do último', () => apply(() => { const m = P().items.find(i => i.id === view.sel); for (const i of g) { i.w = m.w; i.h = m.h; } }))),
+    fld('Cantos arredondados de todos os selecionados', rng(0, 0, 200, v => { for (const i of g) i.radius = v; renderCanvas(); }, () => renderRight())),
     el('div', { className: 'row' }, btn('Duplicar', () => dupSel()), btn('Excluir', () => upd(() => { const p = P(); p.items = p.items.filter(i => !isSel(i.id)); setIds([]); }), 'danger')));
   return box;
 }
@@ -472,6 +474,8 @@ function renderRight() {
     const set = (k, v) => upd(() => { it[k] = v; if (it.type === 'grid') fixGrid(it); });
     if (it.type !== 'grid') R.append(fld(`Rotação: ${it.rot || 0}°`, rng(it.rot || 0, -180, 180, v => { it.rot = v; renderCanvas(); }, () => renderRight())), el('div', { className: 'row' }, btn('Zerar', () => set('rot', 0)), btn('90°', () => set('rot', 90)), btn('180°', () => set('rot', 180)), btn('−90°', () => set('rot', -90))), el('p', { className: 'note', textContent: 'Também dá para girar arrastando a bolinha branca acima do item (Shift: de 15 em 15°).' }));
     else R.append(el('p', { className: 'note', textContent: 'Grades não giram. Use "Separar em capas soltas" para girar cada capa.' }));
+    if (['image', 'video', 'trailer', 'text', 'title', 'description'].includes(it.type)) R.append(fld(`Cantos arredondados: ${it.radius || 0}`, rng(it.radius || 0, 0, 200, v => { it.radius = v; renderCanvas(); }, () => renderRight())));
+    if (['text', 'title', 'description'].includes(it.type)) R.append(el('div', { className: 'row' }, chk('Fundo colorido no texto', !!it.bg, v => set('bg', v ? '#000000' : '')), it.bg ? fld('Cor do fundo', clr(it.bg, v => set('bg', v))) : null));
     R.append(el('div', { className: 'row' }, fld('X', num(it.x, v => set('x', v))), fld('Y', num(it.y, v => set('y', v)))),
       el('div', { className: 'row' }, fld('Largura', num(it.w, v => set('w', Math.max(10, v)))), fld('Altura', num(it.h, v => set('h', Math.max(10, v))))));
     if (it.type === 'image' || it.type === 'video') R.append(btn('Trocar arquivo', async () => { const [n] = await pickMedia(); if (n) set('asset', n); }), el('br'), el('br'), fld('Encaixe', sel_(it.fit, [['contain', 'Mostrar inteira'], ['cover', 'Preencher']], v => set('fit', v))));
@@ -511,7 +515,9 @@ function renderRight() {
   if (view.tab === 'page') {
     R.append(fld('Nome da página', txt(p.name, v => upd(() => { p.name = v; }))), fld('Cor de fundo', clr(p.color, v => upd(() => { p.color = v; }))),
       el('div', { className: 'row' }, btn('Fundo: imagem, GIF ou vídeo', async () => { const [n] = await pickMedia(); if (n) upd(() => { p.asset = n; }); }), p.asset ? btn('Tirar fundo', () => upd(() => { p.asset = ''; })) : null),
-      p.asset ? el('p', { className: 'note', textContent: p.asset.replace('assets/', '') }) : null);
+      p.asset ? el('p', { className: 'note', textContent: p.asset.replace('assets/', '') }) : null,
+      fld('Cantos arredondados de TODOS os itens desta página', rng(0, 0, 200, v => { for (const i of p.items) i.radius = v; renderCanvas(); }, () => renderRight())),
+      el('p', { className: 'note', textContent: 'Mexer na barra aplica o valor a todos os itens da página (inclusive capas e botões). Depois ajuste um por um se quiser.' }));
     if (s.mode === 'pages' && view.screen !== 'details' || (view.screen === 'details' && true)) {
       R.append(el('div', { className: 'row' },
         btn('◀ Mover', () => upd(() => { const i = view.page; if (i > 0) { [s.pages[i - 1], s.pages[i]] = [s.pages[i], s.pages[i - 1]]; view.page--; } })),

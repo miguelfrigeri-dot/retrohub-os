@@ -4,6 +4,7 @@ import { h } from '../app/dom.js';
 const rnd = () => Math.random().toString(36).slice(2, 8);
 const isVideo = u => /\.(mp4|webm)(\?|$)/i.test(u || '');
 const tok = (t, ctx) => (t || '').replace(/\{(nome|console|tamanho)\}/g, (_, k) => ({ nome: ctx.game?.name || '', console: ctx.console?.shortName || '', tamanho: ctx.game ? `${Math.round(ctx.game.size / 1048576)} MB` : '' }[k]));
+const box = it => `border-radius:${it.radius || 0}px${it.bg ? `;background:${it.bg};padding:0 14px;box-sizing:border-box` : ''}`;
 const grids = p => p.items.filter(i => i.type === 'grid');
 const fillers = items => items.filter(i => i.type === 'grid' || i.type === 'slot').sort((a, b) => a.y - b.y || a.x - b.x);
 const capOf = p => p.items.reduce((n, i) => n + (i.type === 'grid' ? i.cols * i.rows : i.type === 'slot' ? 1 : 0), 0);
@@ -75,10 +76,10 @@ export function renderDesign(def, ctx) {
       const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}`;
       const text = `font-size:${it.size}px;color:${it.color};font-weight:${it.bold ? 800 : 400};justify-content:${{ left: 'flex-start', center: 'center', right: 'flex-end' }[it.align] || 'flex-start'};text-align:${it.align}`;
       let node = null;
-      if (it.type === 'image') node = it.url ? h('img', { class: 'ditem', src: it.url, alt: '', style: `${style};object-fit:${it.fit}` }) : null;
-      else if (it.type === 'video') node = it.url ? h('video', { class: 'ditem', src: it.url, autoplay: true, loop: true, muted: true, playsInline: true, style: `${style};object-fit:${it.fit}` }) : null;
-      else if (it.type === 'text' || it.type === 'title') node = h('div', { class: 'ditem dtext', style: `${style};${text}` }, tok(it.type === 'title' ? (it.text || '{nome}') : it.text, ctx));
-      else if (it.type === 'description') node = h('div', { class: 'ditem ddesc', style: `${style};${text}` }, ctx.game?.description || it.text || '');
+      if (it.type === 'image') node = it.url ? h('img', { class: 'ditem', src: it.url, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius || 0}px` }) : null;
+      else if (it.type === 'video') node = it.url ? h('video', { class: 'ditem', src: it.url, autoplay: true, loop: true, muted: true, playsInline: true, style: `${style};object-fit:${it.fit};border-radius:${it.radius || 0}px` }) : null;
+      else if (it.type === 'text' || it.type === 'title') node = h('div', { class: 'ditem dtext', style: `${style};${text};${box(it)}` }, tok(it.type === 'title' ? (it.text || '{nome}') : it.text, ctx));
+      else if (it.type === 'description') node = h('div', { class: 'ditem ddesc', style: `${style};${text};${box(it)}` }, ctx.game?.description || it.text || '');
       else if (it.type === 'button' || it.type === 'play') {
         const img = it.url && !isVideo(it.url);
         node = h('button', { type: 'button', class: 'ditem dbtn', style: `${style};${text};${img ? `background:url("${it.url}") center/100% 100% no-repeat` : `background:${it.fill}`};border-radius:${it.radius}px;justify-content:center`, onclick: () => act(it.action) }, tok(it.text || (it.type === 'play' && !img ? '▶ Jogar' : ''), ctx));
@@ -86,7 +87,7 @@ export function renderDesign(def, ctx) {
         node = ctx.game?.coverUrl ? h('img', { class: 'ditem', src: ctx.game.coverUrl, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius}px` })
           : h('div', { class: 'ditem dletters', style }, (ctx.game?.name || '').slice(0, 2).toUpperCase());
       } else if (it.type === 'trailer') {
-        node = ctx.game?.trailerUrl ? h('video', { class: 'ditem', src: ctx.game.trailerUrl, controls: true, playsInline: true, style: `${style};background:#000;object-fit:contain` }) : null;
+        node = ctx.game?.trailerUrl ? h('video', { class: 'ditem', src: ctx.game.trailerUrl, controls: true, playsInline: true, style: `${style};background:#000;object-fit:contain;border-radius:${it.radius || 0}px` }) : null;
       } else if (it.type === 'grid' || it.type === 'slot') {
         for (const c of it.cells) {
           const x = c.it;
