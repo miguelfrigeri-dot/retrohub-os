@@ -66,6 +66,8 @@ label.top { color: var(--dim); font-size: 13px; } label.top select { margin-left
   <label class="top" id="clickwrap">Ao clicar no jogo: <select id="click"></select></label>
   <span class="spacer"></span>
   <span id="size" class="note" style="margin:0"></span>
+  <button id="undo" title="Desfazer (Ctrl+Z)">↶ Desfazer</button>
+  <button id="redo" title="Refazer (Ctrl+Y)">↷ Refazer</button>
   <button id="open">Abrir .rhtela</button>
   <button id="save" class="primary">Salvar .rhtela</button>
   <input id="file" type="file" accept=".rhtela,.zip" hidden>
@@ -209,7 +211,7 @@ async function openFile(file) {
     doc = { name: j.name || 'Minha tela', console: { ...f.console, ...c, extensions: (c.extensions || []).join(' '), arguments: (c.arguments || ['{rom}']).join('\n'), shortName: c.shortName || '' }, screens: { ...f.screens } };
     for (const k of Object.keys(SCREENS)) if (j.screens?.[k]?.pages?.length) doc.screens[k] = { ...f.screens[k], ...j.screens[k] };
     view = { ...view, page: 0, sel: null, more: new Set() };
-    render(); toast('Arquivo aberto.');
+    render(); undoStack = []; redoStack = []; last = JSON.stringify(doc); history_(); toast('Arquivo aberto.');
   } catch (e) { toast(`Não foi possível abrir: ${e.message}`); }
 }
 
@@ -460,7 +462,7 @@ function renderLeft() {
     L.append(g);
   }
   L.append(el('h3', { textContent: 'Tela' }), btn('↺ Refazer modelo inicial', () => { if (confirm('Apagar tudo desta tela e começar de novo?')) upd(() => { doc.screens[kind] = starter(kind); view.page = 0; setIds([]); }); }),
-    el('p', { className: 'note', textContent: 'Arraste itens e puxe as bolinhas dos cantos. Shift+clique ou um retângulo no fundo selecionam vários. Duplo clique edita o texto. Linhas rosa são guias de alinhamento. Setas movem 1 px (Shift: 10). Ctrl+D duplica.' }), sp);
+    el('p', { className: 'note', textContent: 'Arraste itens e puxe as bolinhas dos cantos. Shift+clique ou um retângulo no fundo selecionam vários. Duplo clique edita o texto. Linhas rosa são guias de alinhamento. Setas movem 1 px (Shift: 10). Ctrl+D duplica. Ctrl+Z desfaz e Ctrl+Y refaz.' }), sp);
 }
 
 function renderRight() {
@@ -570,12 +572,37 @@ function renderTop() {
     el('span', { className: 'spacer' }),
     btn('−', () => { view.zoom = clamp(view.zoom - .1, .3, 2); renderCanvas(); }), btn('Ajustar', () => { view.zoom = 1; renderCanvas(); }), btn('+', () => { view.zoom = clamp(view.zoom + .1, .3, 2); renderCanvas(); }));
 }
-function render() { renderTop(); renderLeft(); renderCanvas(); renderRight(); }
+// ---------- desfazer / refazer ----------
+let undoStack = [], redoStack = [], last = '';
+function record() {
+  const cur = JSON.stringify(doc);
+  if (cur === last) return;
+  undoStack.push(last); if (undoStack.length > 150) undoStack.shift();
+  redoStack = []; last = cur; history_();
+}
+function history_() { $('#undo').disabled = !undoStack.length; $('#redo').disabled = !redoStack.length; }
+function restore(snap) {
+  doc = JSON.parse(snap); last = snap;
+  if (!doc.screens[view.screen]) view.screen = 'games';
+  view.page = Math.min(view.page, S().pages.length - 1);
+  const have = new Set(P().items.map(i => i.id)); setIds(ids().filter(i => have.has(i)));
+  render();
+}
+function undo() { record(); if (!undoStack.length) return toast('Nada para desfazer.'); redoStack.push(last); restore(undoStack.pop()); history_(); }
+function redo() { if (!redoStack.length) return toast('Nada para refazer.'); undoStack.push(last); restore(redoStack.pop()); history_(); }
+$('#undo').onclick = undo; $('#redo').onclick = redo;
+// Toda ação do usuário termina num destes eventos; só vira um passo se algo mudou.
+for (const ev of ['pointerup', 'change', 'keyup', 'dblclick']) addEventListener(ev, () => setTimeout(record, 0), true);
+addEventListener('change', e => { if (e.target.matches?.('input[type=number],input[type=range],input[type=color],input[type=checkbox],select')) setTimeout(() => e.target.blur?.(), 0); }, true);
+function render() { renderTop(); renderLeft(); renderCanvas(); renderRight(); record(); }
 
 function toast(t) { const n = $('#toast'); n.textContent = t; n.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { n.style.display = 'none'; }, 4500); }
 
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+  const mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
+  if (mod && key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
   const g = picked();
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); setIds(P().items.map(i => i.id)); renderCanvas(); renderRight(); return; }
   if (!g.length) return;
@@ -588,7 +615,9 @@ addEventListener('resize', renderCanvas);
 $('#save').onclick = save;
 $('#open').onclick = () => { $('#file').value = ''; $('#file').click(); };
 $('#file').onchange = e => e.target.files[0] && openFile(e.target.files[0]);
+last = JSON.stringify(doc);
 render();
+history_();
 </script>
 </body>
 </html>
