@@ -1,0 +1,36 @@
+name: Gerar imagem Raspberry Pi
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'os-pi/**', 'os/config/includes.chroot/etc/xdg/openbox/**', '.github/workflows/pi.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pi:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compilar o RetroHub para arm64
+        working-directory: app
+        run: |
+          npm ci
+          npx electron-builder --linux dir --arm64 --publish never
+      - name: Montar a imagem
+        run: |
+          sudo apt-get update && sudo apt-get install -y parted xz-utils e2fsprogs
+          sudo ./os-pi/build-pi.sh "$PWD/RetroHubPi.img"
+          sudo xz -T0 -6 RetroHubPi.img
+          sha256sum RetroHubPi.img.xz > RetroHubPi.img.xz.sha256
+      - name: Publicar para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "pi-v1.0.${{ github.run_number }}" RetroHubPi.img.xz RetroHubPi.img.xz.sha256 \
+            --latest=false \
+            --title "RetroHub para Raspberry Pi 1.0.${{ github.run_number }}" \
+            --notes "Imagem para cartão SD (Raspberry Pi 3, 4 e 5, 64 bits). Grave com o Raspberry Pi Imager (Usar personalizado) ou balenaEtcher."
