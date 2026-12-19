@@ -14,20 +14,23 @@ const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const hex = (v, def) => /^#[0-9a-f]{6}$/i.test(v) ? v : def;
 const id = (v, def) => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : def;
 const asset = v => typeof v === 'string' && /^assets\/[\w .()-]{1,100}$/.test(v) && ALL_MEDIA.includes(path.extname(v).toLowerCase()) ? v : '';
-const ACTION = /^(next|prev|home|back|play|page:[\w-]{1,40})$/;
+const ACTION = /^(next|prev|home|back|play|screen|console|game|page:[\w-]{1,40})$/;
+const CUSTOM = /^c_[a-z0-9]{3,12}$/;
 
 function item(i, n, kind) {
-  const types = ['image', 'video', 'text', 'button', ...(kind === 'details' ? ['cover', 'title', 'description', 'trailer', 'play'] : ['grid', 'slot'])];
+  const types = ['image', 'video', 'text', 'button', 'shape', ...(kind === 'custom' ? [] : kind === 'details' ? ['cover', 'title', 'description', 'trailer', 'play'] : ['grid', 'slot'])];
   if (!types.includes(i?.type)) return null;
   const t = i.type;
   const o = { id: id(i.id, `i${n}`), type: t, x: num(i.x, -3000, 9000, 0), y: num(i.y, -3000, 9000, 0), w: num(i.w, 10, 6000, 200), h: num(i.h, 10, 6000, 200) };
   if (t !== 'grid') o.rot = num(i.rot, -360, 360, 0);
+  o.hidden = !!i.hidden; o.locked = !!i.locked;
+  if (t === 'shape') Object.assign(o, { shape: one(i.shape, ['rect', 'ellipse']), fill: hex(i.fill, '#2b7fff'), fill2: hex(i.fill2, ''), angle: num(i.angle, 0, 360, 90), radius: num(i.radius, 0, 400, 0) });
   o.alpha = num(i.alpha, 5, 100, 100); o.bw = num(i.bw, 0, 60, 0); o.bc = hex(i.bc, '#ffffff');
   if (['image', 'video', 'trailer', 'text', 'title', 'description'].includes(t)) o.radius = num(i.radius, 0, 200, 0);
   if (['text', 'title', 'description'].includes(t)) o.bg = hex(i.bg, '');
   if (t === 'image' || t === 'video') Object.assign(o, { asset: asset(i.asset), fit: one(i.fit, ['contain', 'cover']) });
   if (['text', 'button', 'title', 'description', 'play'].includes(t)) Object.assign(o, { text: text(i.text, 2000), size: num(i.size, 8, 300, 28), bold: !!i.bold, color: hex(i.color, '#ffffff'), align: one(i.align, ['left', 'center', 'right']) });
-  if (t === 'button' || t === 'play') Object.assign(o, { asset: asset(i.asset), fill: hex(i.fill, '#2b7fff'), radius: num(i.radius, 0, 200, 12), action: t === 'play' ? 'play' : (ACTION.test(i.action) ? i.action : 'next') });
+  if (t === 'button' || t === 'play') Object.assign(o, { asset: asset(i.asset), fill: hex(i.fill, '#2b7fff'), radius: num(i.radius, 0, 200, 12), action: t === 'play' ? 'play' : (ACTION.test(i.action) ? i.action : 'next'), target: t === 'play' ? '' : text(i.target, 120) });
   if (t === 'cover') Object.assign(o, { fit: one(i.fit, ['cover', 'contain']), radius: num(i.radius, 0, 200, 8) });
   const cellOpts = () => ({ click: one(i.click, ['default', 'details', 'launch']), namePos: one(i.namePos, ['bottom', 'top', 'center']), nameSize: num(i.nameSize, 0, 80, 0), empty: one(i.empty, ['hide', 'frame', 'image']), asset: asset(i.asset), overlay: asset(i.overlay), ef: hex(i.ef, '#ffffff'), ea: num(i.ea, 0, 100, 10) });
   if (t === 'slot') Object.assign(o, cellOpts(), { names: i.names !== false, radius: num(i.radius, 0, 200, 10), fit: one(i.fit, ['cover', 'contain']) });
@@ -39,6 +42,7 @@ function screen(s, kind) {
   if (!s || typeof s !== 'object') return null;
   const mode = kind === 'details' ? 'pages' : one(s.mode, ['pages', 'scroll']);
   return {
+    ...(kind === 'custom' ? { name: text(s.name, 40) || 'Tela' } : {}),
     mode, direction: one(s.direction, ['vertical', 'horizontal']),
     w: num(s.w, 320, 4000, 1280), h: num(s.h, 240, 6000, 720),
     onClick: one(s.onClick, ['details', 'launch']),
@@ -53,6 +57,7 @@ function sanitizeDesign(j) {
   if (!j || j.format !== 'retrohub-design' || j.version !== 1) throw new Error('Arquivo de tela inválido ou de versão não suportada.');
   const screens = {};
   for (const k of SCREENS) { const s = screen(j.screens?.[k], k); if (s?.pages.length) screens[k] = s; }
+  for (const k of Object.keys(j.screens || {}).filter(k => CUSTOM.test(k)).slice(0, 30)) { const s = screen(j.screens[k], 'custom'); if (s?.pages.length) screens[k] = s; }
   const c = j.console;
   const con = c && typeof c === 'object' ? {
     name: text(c.name, 80), shortName: text(c.shortName, 30), extensions: (Array.isArray(c.extensions) ? c.extensions : []).map(x => text(x, 12).toLowerCase()).filter(x => /^\.[a-z0-9]{1,10}$/.test(x)).slice(0, 20),

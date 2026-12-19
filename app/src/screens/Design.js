@@ -59,8 +59,9 @@ export function renderDesign(def, ctx) {
   let index = ctx.start || 0;
   const flip = n => { if (pages.length > 1) { index = (index + n + pages.length) % pages.length; draw(); } };
   const goto = id => { const i = pages.findIndex(p => p.id === id); if (i >= 0) { index = i; draw(); } };
-  const act = a => {
-    if (a === 'next') flip(1); else if (a === 'prev') flip(-1);
+  const act = (a, it) => {
+    if (a === 'screen') ctx.actions?.screen?.(it.target); else if (a === 'console') ctx.actions?.console?.(it.target); else if (a === 'game') ctx.actions?.game?.(it.target);
+    else if (a === 'next') flip(1); else if (a === 'prev') flip(-1);
     else if (a === 'home') ctx.actions?.home?.(); else if (a === 'back') ctx.actions?.back?.(); else if (a === 'play') ctx.actions?.play?.();
     else if (a.startsWith('page:')) goto(a.slice(5));
   };
@@ -76,6 +77,7 @@ export function renderDesign(def, ctx) {
       ? h('video', { class: 'dbg', src: page.url, autoplay: true, loop: true, muted: true, playsInline: true })
       : h('img', { class: 'dbg', src: page.url, alt: '' }));
     for (const it of L.items) {
+      if (it.hidden) continue;
       const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${common(it)}`;
       const text = `font-size:${it.size}px;color:${it.color};font-weight:${it.bold ? 800 : 400};justify-content:${{ left: 'flex-start', center: 'center', right: 'flex-end' }[it.align] || 'flex-start'};text-align:${it.align}`;
       let node = null;
@@ -83,9 +85,10 @@ export function renderDesign(def, ctx) {
       else if (it.type === 'video') node = it.url ? h('video', { class: 'ditem', src: it.url, autoplay: true, loop: true, muted: true, playsInline: true, style: `${style};object-fit:${it.fit};border-radius:${it.radius || 0}px` }) : null;
       else if (it.type === 'text' || it.type === 'title') node = h('div', { class: 'ditem dtext', style: `${style};${text};${box(it)}` }, tok(it.type === 'title' ? (it.text || '{nome}') : it.text, ctx));
       else if (it.type === 'description') node = h('div', { class: 'ditem ddesc', style: `${style};${text};${box(it)}` }, ctx.game?.description || it.text || '');
+      else if (it.type === 'shape') node = h('div', { class: 'ditem', style: `${style};border-radius:${it.shape === 'ellipse' ? '50%' : `${it.radius || 0}px`};background:${it.fill2 ? `linear-gradient(${it.angle}deg,${it.fill},${it.fill2})` : it.fill}` });
       else if (it.type === 'button' || it.type === 'play') {
         const img = it.url && !isVideo(it.url);
-        node = h('button', { type: 'button', class: 'ditem dbtn', style: `${style};${text};${img ? `background:url("${it.url}") center/100% 100% no-repeat` : `background:${it.fill}`};border-radius:${it.radius}px;justify-content:center`, onclick: () => act(it.action) }, tok(it.text || (it.type === 'play' && !img ? '▶ Jogar' : ''), ctx));
+        node = h('button', { type: 'button', class: 'ditem dbtn', style: `${style};${text};${img ? `background:url("${it.url}") center/100% 100% no-repeat` : `background:${it.fill}`};border-radius:${it.radius}px;justify-content:center`, onclick: () => act(it.action, it) }, tok(it.text || (it.type === 'play' && !img ? '▶ Jogar' : ''), ctx));
       } else if (it.type === 'cover') {
         node = ctx.game?.coverUrl ? h('img', { class: 'ditem', src: ctx.game.coverUrl, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius}px` })
           : h('div', { class: 'ditem dletters', style }, (ctx.game?.name || '').slice(0, 2).toUpperCase());

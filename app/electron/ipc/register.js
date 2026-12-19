@@ -410,11 +410,12 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   });
   function applyDesign(id, d) {
     if (!Object.keys(d.screens).length) throw new Error('Este arquivo não tem nenhuma tela.');
-    if (!id) store.data.design = { ...store.data.design, ...d.screens };
+    if (!id) { const keep = Object.fromEntries(Object.entries(store.data.design || {}).filter(([k]) => !k.startsWith('c_'))); store.data.design = { ...keep, ...d.screens }; }
     else {
       const c = store.console(id), { emulators, ...own } = d.screens;
       if (!Object.keys(own).length) throw new Error('Este arquivo só tem a tela de emuladores. Importe-o em Configurações.');
-      c.design = { ...c.design, ...own };
+      const keep = Object.fromEntries(Object.entries(c.design || {}).filter(([k]) => !k.startsWith('c_')));
+      c.design = { ...keep, ...own };
     }
     return saved();
   }

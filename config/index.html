@@ -17,7 +17,17 @@ button.primary { background: var(--accent); color: #06121f; font-weight: 700; bo
 button.on { background: #2b4a68; border-color: var(--accent); }
 button.danger:hover { border-color: #ff5d73; color: #ff8a9a; }
 input[type=color] { padding: 1px; width: 52px; height: 32px; } input[type=number] { width: 90px; }
-main { flex: 1; display: grid; grid-template-columns: 210px 1fr 320px; min-height: 0; }
+main { flex: 1; display: grid; min-height: 0; }
+main { grid-template-columns: 340px 1fr 320px; }
+#left { padding: 0; display: flex; } .rail { width: 64px; flex: none; background: #141a22; border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; }
+.rail button { border: 0; border-radius: 0; background: transparent; padding: 10px 2px; font-size: 11px; display: grid; place-items: center; gap: 2px; color: var(--dim); } .rail button b { font-size: 20px; font-weight: 400; color: var(--text); } .rail button.on { background: #2b4a68; color: #fff; }
+.fly { flex: 1; overflow-y: auto; padding: 12px; min-width: 0; }
+.gal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; } .gal button { padding: 6px; display: grid; gap: 4px; justify-items: center; align-content: center; min-height: 84px; background: #19202a; } .gal small { color: var(--dim); font-size: 11px; }
+.th { width: 100%; height: 58px; display: grid; place-items: center; background: repeating-conic-gradient(#242c38 0 25%, #1c232d 0 50%) 0 0/14px 14px; border-radius: 6px; overflow: hidden; font-size: 28px; } .mth { width: 100%; height: 58px; object-fit: cover; border-radius: 6px; }
+.tpls { display: grid; gap: 8px; } .tpls button { text-align: left; padding: 14px 12px; }
+.lay { display: flex; gap: 3px; align-items: center; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 4px; } .lay.on { border-color: var(--accent); background: #2b4a68; } .lay .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; padding: 4px; } .lay button { padding: 2px 6px; }
+.ftb { position: absolute; z-index: 60; display: flex; gap: 4px; align-items: center; padding: 4px; background: #1a2029; border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 4px 16px #0009; white-space: nowrap; } .ftb button { padding: 3px 8px; } .ftb input[type=color] { width: 34px; height: 28px; }
+
 aside { background: var(--panel); overflow-y: auto; padding: 12px; }
 #left { border-right: 1px solid var(--line); } #right { border-left: 1px solid var(--line); }
 aside h3 { margin: 14px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
@@ -314,6 +324,7 @@ function starter(kind) {
   const grid = (cols, rows) => ({ id: uid('i'), type: 'grid', x: 60, y: 120, w: 1160, h: 500, cols, rows, gap: 24, ratio: .75, names: true, radius: 12, fit: 'cover' });
   const txt = (text, y) => ({ id: uid('i'), type: 'text', text, x: 60, y, w: 900, h: 70, size: 48, bold: true, color: '#ffffff', align: 'left' });
   const p = page(1);
+  if (kind === 'custom') p.items = [txt('Minha tela', 24), { id: uid('i'), type: 'button', text: '◀ Voltar', x: 60, y: 620, w: 240, h: 64, size: 28, bold: true, color: '#ffffff', fill: '#3a4656', radius: 14, align: 'center', action: 'back', target: '' }];
   if (kind === 'emulators') p.items = [txt('Meus consoles', 24), grid(4, 2)];
   if (kind === 'games') p.items = [txt('Jogos de {console}', 24), grid(5, 2), { id: uid('i'), type: 'button', text: 'Próxima ›', x: 1000, y: 640, w: 220, h: 54, size: 26, bold: true, color: '#ffffff', fill: '#2b7fff', radius: 12, align: 'center', action: 'next' }];
   if (kind === 'details') p.items = [
@@ -430,7 +441,7 @@ async function openFile(file) {
     for (const [n, data] of z) if (n.startsWith('assets/')) { const blob = new Blob([data], { type: mimeOf(n) }); assets.set(n, { blob, url: URL.createObjectURL(blob), video: isVideoName(n) }); }
     const f = fresh(), c = j.console || {};
     doc = { name: j.name || 'Minha tela', console: { ...f.console, ...c, extensions: (c.extensions || []).join(' '), arguments: (c.arguments || ['{rom}']).join('\n'), shortName: c.shortName || '' }, screens: { ...f.screens } };
-    for (const k of Object.keys(SCREENS)) if (j.screens?.[k]?.pages?.length) doc.screens[k] = { ...f.screens[k], ...j.screens[k] };
+    for (const k of Object.keys(j.screens || {})) if ((SCREENS[k] || /^c_/.test(k)) && j.screens[k]?.pages?.length) doc.screens[k] = { ...(f.screens[k] || {}), ...j.screens[k] };
     view = { ...view, page: 0, sel: null, more: new Set() };
     render(); undoStack = []; redoStack = []; last = JSON.stringify(doc); history_(); toast('Arquivo aberto.');
   } catch (e) { toast(`Não foi possível abrir: ${e.message}`); }
@@ -461,7 +472,7 @@ function fixGrid(g) {
 const SAMPLE = { emulators: ['NES', 'SNES', 'Nintendo 64', 'GameCube', 'Wii', 'Switch', 'GBA', 'Mega Drive'], games: ['Super Corrida', 'Aventura', 'Luta Total', 'Futebol', 'Golfe', 'Herói', 'Pesca', 'Puzzle'] };
 
 function itemEl(it) {
-  const base = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${it.type === 'grid' ? '' : commonCss(it)}`;
+  const base = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${it.type === 'grid' ? '' : commonCss(it)}${it.hidden ? ';opacity:.22;outline:2px dashed #ffffff66' : ''}`;
   const el = document.createElement('div');
   el.className = 'it' + (isSel(it.id) ? ' sel' : '');
   el.dataset.id = it.id;
@@ -474,6 +485,7 @@ function itemEl(it) {
   else if (t === 'title') el.style.cssText += `;${text};${boxCss(it)}`, inner = esc(it.text || 'Nome do jogo');
   else if (t === 'description') el.style.cssText += `;${text};${boxCss(it)};align-items:flex-start;white-space:pre-wrap`, inner = esc(it.text || 'Aqui aparece a descrição do jogo (Descrição.txt).');
   else if (t === 'button' || t === 'play') { const ba = assets.get(it.asset); el.style.cssText += `;${text};${ba && !ba.video ? `background:url(${ba.url}) center/100% 100% no-repeat` : `background:${it.fill}`};border-radius:${it.radius}px;justify-content:center`; inner = esc(it.text); }
+  else if (t === 'shape') el.style.cssText += `;border-radius:${it.shape === 'ellipse' ? '50%' : (it.radius || 0) + 'px'};background:${it.fill2 ? `linear-gradient(${it.angle}deg,${it.fill},${it.fill2})` : it.fill}`;
   else if (t === 'cover') inner = `<div class="ph" style="inset:0;border-radius:${it.radius}px">Capa do jogo</div>`;
   else if (t === 'trailer') inner = `<div class="ph" style="inset:0;background:#000;border-style:solid;border-radius:${it.radius || 0}px">▶ Trailer / vídeo do jogo</div>`;
   else if (t === 'slot') {
@@ -487,7 +499,7 @@ function itemEl(it) {
     el.style.overflow = 'visible';
   }
   el.style.cssText = base + ';' + el.style.cssText;
-  const single = view.sel === it.id && view.more.size === 0;
+  const single = view.sel === it.id && view.more.size === 0 && !it.locked;
   el.innerHTML = inner + (single ? ['nw', 'ne', 'sw', 'se'].map(h => `<span class="hd" data-h="${h}"></span>`).join('') + (it.type !== 'grid' ? '<span class="rot" data-h="rot" title="Girar (Shift: de 15 em 15°)"></span>' : '') : '');
   el.addEventListener('pointerdown', e => drag(e, it, el));
   if (['text', 'button', 'play', 'title', 'description'].includes(t)) el.addEventListener('dblclick', () => editText(it, el));
@@ -519,6 +531,7 @@ function snapLines(exclude) {
 function drag(e, it, el) {
   if (el.isContentEditable) return;
   e.preventDefault(); e.stopPropagation();
+  if (it.locked && !e.shiftKey) { if (!isSel(it.id)) { setIds([it.id]); view.tab = 'item'; renderCanvas(); renderLeft(); renderRight(); } return; }
   const handle = e.target.dataset?.h;
   if (e.shiftKey && !handle) {
     const list = ids(); setIds(list.includes(it.id) ? list.filter(x => x !== it.id) : [...list, it.id]);
@@ -595,6 +608,7 @@ function renderCanvas() {
     $('#stage').append(gr); $('#stage').style.marginBottom = '60px';
   } else $('#stage').style.marginBottom = '20px';
   for (const g of guides) c.append(Object.assign(document.createElement('div'), { className: 'guide', style: g.x !== undefined ? `left:${g.x}px;top:0;width:${2 / k}px;height:100%` : `top:${g.y}px;left:0;height:${2 / k}px;width:100%` }));
+  renderFloat();
   if (marquee) c.append(Object.assign(document.createElement('div'), { className: 'marq', style: `left:${marquee.x}px;top:${marquee.y}px;width:${marquee.w}px;height:${marquee.h}px` }));
 }
 $('#canvas').addEventListener('pointerdown', e => {
@@ -665,42 +679,212 @@ const upd = fn => { fn(); render(); };
 
 function addItem(it) { it.id = uid('i'); P().items.push(it); setIds([it.id]); view.tab = 'item'; render(); }
 
-function renderLeft() {
-  const kind = view.screen, L = $('#left'), tools = el('div', { className: 'tools' });
-  const add = (t, f) => tools.append(btn(t, f));
-  add('🖼 Imagem, GIF ou vídeo', async () => { for (const n of await pickMedia()) addItem({ type: assets.get(n).video ? 'video' : 'image', asset: n, fit: 'contain', x: 80, y: 80, w: 400, h: 260 }); });
-  add('▣ Usar mídia como fundo da página', async () => { const [n] = await pickMedia(); if (n) upd(() => { P().asset = n; }); });
-  add('T Texto', () => addItem({ type: 'text', text: 'Meu texto', size: 40, bold: true, color: '#ffffff', align: 'left', x: 80, y: 40, w: 520, h: 64 }));
-  add('▭ Botão', () => addItem({ type: 'button', text: 'Botão', size: 26, bold: true, color: '#ffffff', fill: '#2b7fff', radius: 12, align: 'center', action: 'next', x: 900, y: 620, w: 240, h: 56 }));
-  const sp = el('div', {});
-  if (kind !== 'details') {
-    add(kind === 'emulators' ? '◻ Console solto (arraste)' : '◻ Capa solta (arraste)', () => addItem({ type: 'slot', names: true, radius: 12, fit: 'cover', x: 80 + (P().items.length % 8) * 30, y: 120 + (P().items.length % 8) * 30, w: 200, h: 270 }));
-    add('◻◻ Várias capas soltas…', () => {
-      const n = clamp(parseInt(prompt('Quantas capas?', '8'), 10) || 0, 0, 60); if (!n) return;
-      const w = 200, h = 270, gap = 24, per = Math.max(1, Math.floor((S().w - 120) / (w + gap))), made = [];
-      for (let i = 0; i < n; i++) { const it = { id: uid('i'), type: 'slot', names: true, radius: 12, fit: 'cover', x: 60 + (i % per) * (w + gap), y: 120 + Math.floor(i / per) * (h + gap), w, h }; P().items.push(it); made.push(it.id); }
-      setIds(made); view.tab = 'item'; render();
-    });
+// ---------- barra lateral estilo Canva: trilho + painel ----------
+const RAIL = [['modelos', '🎨', 'Modelos'], ['elementos', '◧', 'Elementos'], ['texto', 'T', 'Texto'], ['midia', '⬆', 'Mídia'], ['jogos', '▦', 'Jogos'], ['telas', '☰', 'Telas'], ['camadas', '≣', 'Camadas']];
+const customIds = () => Object.keys(doc.screens).filter(k => /^c_/.test(k));
+const screenName = k => SCREENS[k] || doc.screens[k]?.name || 'Tela';
+const mk = {
+  text: (text, x, y, w, h, size, o = {}) => ({ type: 'text', text, x, y, w, h, size, bold: true, color: '#ffffff', align: 'left', ...o }),
+  btn: (text, x, y, w, h, action, o = {}) => ({ type: 'button', text, x, y, w, h, size: 28, bold: true, color: '#ffffff', fill: '#2b7fff', radius: 14, align: 'center', action, target: '', ...o }),
+  rect: (x, y, w, h, fill, o = {}) => ({ type: 'shape', shape: 'rect', x, y, w, h, fill, fill2: '', angle: 90, radius: 0, ...o }),
+  grid: (x, y, w, h, cols, rows, o = {}) => ({ type: 'grid', x, y, w, h, cols, rows, gap: 24, ratio: .75, names: true, radius: 12, fit: 'cover', ...o })
+};
+const withIds = items => items.map(i => ({ id: uid('i'), ...i }));
+const scr = (items, o = {}) => ({ mode: 'pages', direction: 'vertical', w: 1280, h: 720, pages: [{ ...page(1), color: o.color || '#101830', items: withIds(items) }], ...o.s });
+
+const TEMPLATES = {
+  emulators: [
+    ['Grade clássica', () => scr([mk.text('Meus consoles', 60, 24, 900, 70, 48), mk.grid(60, 120, 1160, 500, 4, 2)])],
+    ['Faixa horizontal', () => scr([mk.text('Meus consoles', 60, 24, 900, 70, 48), mk.grid(60, 150, 1160, 440, 4, 1)], { s: { mode: 'scroll', direction: 'horizontal' } })],
+    ['Menu de canais', () => scr([mk.grid(60, 50, 1160, 540, 4, 3, { gap: 18, radius: 18, bw: 3, bc: '#c3cedc', ef: '#ffffff', ea: 70 }), mk.rect(0, 624, 1280, 96, '#dbe3ee'), mk.btn('‹', 40, 640, 120, 64, 'prev', { fill: '#ffffff', color: '#2b4a68', radius: 32 }), mk.btn('⌂ Início', 540, 640, 200, 64, 'home', { fill: '#ffffff', color: '#2b4a68', radius: 32 }), mk.btn('›', 1120, 640, 120, 64, 'next', { fill: '#ffffff', color: '#2b4a68', radius: 32 })], { color: '#eef2f7' })],
+    ['Lista lateral', () => scr([mk.rect(0, 0, 330, 720, '#000000', { alpha: 55 }), mk.text('RetroHub', 30, 30, 270, 70, 44), mk.btn('⌂ Início', 30, 130, 270, 64, 'home', { fill: '#2b4a68' }), mk.grid(380, 40, 840, 640, 3, 2)], { s: { mode: 'scroll', direction: 'vertical' } })]
+  ],
+  games: [
+    ['Grade 5×2 com páginas', () => starter('games')],
+    ['Rolagem vertical', () => scr([mk.text('Jogos de {console}', 60, 24, 900, 70, 48), mk.grid(60, 120, 1160, 500, 5, 2)], { s: { mode: 'scroll', direction: 'vertical', onClick: 'details' } })],
+    ['Capas grandes', () => scr([mk.text('Jogos de {console}', 60, 24, 900, 70, 48), mk.grid(160, 120, 960, 480, 3, 1, { gap: 40 }), mk.btn('‹', 40, 320, 90, 90, 'prev', { radius: 45, size: 44 }), mk.btn('›', 1150, 320, 90, 90, 'next', { radius: 45, size: 44 }), mk.btn('Voltar', 60, 640, 200, 56, 'home', { fill: '#3a4656' })], { s: { onClick: 'details' } })]
+  ],
+  details: [
+    ['Capa à esquerda', () => starter('details')],
+    ['Trailer grande', () => scr([{ type: 'trailer', x: 60, y: 60, w: 760, h: 428 }, { type: 'cover', x: 860, y: 60, w: 360, h: 480, fit: 'cover', radius: 8 }, { type: 'title', text: '', x: 60, y: 510, w: 760, h: 80, size: 48, bold: true, color: '#ffffff', align: 'left' }, { type: 'play', text: '▶ Jogar', x: 860, y: 560, w: 360, h: 80, size: 36, bold: true, color: '#ffffff', fill: '#2bb673', radius: 14, align: 'center', action: 'play' }, mk.btn('Voltar', 860, 650, 360, 50, 'back', { fill: '#3a4656', bold: false })])],
+    ['Minimalista', () => scr([{ type: 'cover', x: 440, y: 40, w: 400, h: 400, fit: 'cover', radius: 20 }, { type: 'title', text: '', x: 240, y: 460, w: 800, h: 80, size: 52, bold: true, color: '#ffffff', align: 'center' }, { type: 'play', text: '▶ Jogar', x: 490, y: 560, w: 300, h: 80, size: 36, bold: true, color: '#ffffff', fill: '#2b7fff', radius: 40, align: 'center', action: 'play' }, mk.btn('✕', 1180, 24, 76, 76, 'back', { radius: 38, fill: '#000000', alpha: 55 })])]
+  ],
+  custom: [
+    ['Em branco', () => scr([])],
+    ['Menu com botões', () => scr([mk.text('Menu', 440, 60, 400, 90, 72, { align: 'center' }), mk.btn('🎮 Jogos', 440, 200, 400, 90, 'home', { size: 36 }), mk.btn('⚙ Ajustes', 440, 320, 400, 90, 'home', { size: 36, fill: '#3a4656' }), mk.btn('◀ Voltar', 440, 440, 400, 90, 'back', { size: 36, fill: '#3a4656' })])],
+    ['Barra de abas', () => scr([mk.rect(0, 0, 1280, 90, '#000000', { alpha: 60 }), mk.btn('Aba 1', 30, 16, 200, 58, 'screen', { fill: '#2b4a68' }), mk.btn('Aba 2', 250, 16, 200, 58, 'screen', { fill: '#2b4a68' }), mk.btn('Aba 3', 470, 16, 200, 58, 'screen', { fill: '#2b4a68' }), mk.btn('✕ Fechar', 1050, 16, 200, 58, 'back', { fill: '#7a2b2b' }), mk.text('Conteúdo da aba', 60, 140, 1100, 80, 48)])]
+  ]
+};
+const kindOf = k => (SCREENS[k] ? k : 'custom');
+
+const ELEMENTS = {
+  'Formas': [
+    ['Retângulo', () => mk.rect(0, 0, 360, 220, '#2b7fff', { radius: 0 })],
+    ['Cartão', () => mk.rect(0, 0, 360, 220, '#ffffff', { radius: 28, alpha: 16, bw: 2, bc: '#ffffff' })],
+    ['Círculo', () => mk.rect(0, 0, 240, 240, '#ff8a3d', { shape: 'ellipse' })],
+    ['Linha', () => mk.rect(0, 0, 520, 6, '#ffffff', { radius: 3 })],
+    ['Degradê', () => mk.rect(0, 0, 520, 240, '#2b7fff', { fill2: '#b14cff', angle: 135, radius: 20 })],
+    ['Sombra', () => mk.rect(0, 0, 520, 160, '#000000', { fill2: '#00000000'.slice(0, 7), alpha: 60, radius: 0 })]
+  ],
+  'Botões prontos': [
+    ['Azul', () => mk.btn('Botão', 0, 0, 260, 64, 'next')],
+    ['Jogar', () => mk.btn('▶ Jogar', 0, 0, 260, 64, 'next', { fill: '#2bb673' })],
+    ['Sair', () => mk.btn('Sair', 0, 0, 260, 64, 'back', { fill: '#d64545' })],
+    ['Vidro', () => mk.btn('Vidro', 0, 0, 260, 64, 'next', { fill: '#ffffff', alpha: 28, bw: 2, bc: '#ffffff', radius: 32 })],
+    ['Neon', () => mk.btn('Neon', 0, 0, 260, 64, 'next', { fill: '#0a0a1f', color: '#00f0ff', bw: 3, bc: '#00f0ff', radius: 12 })],
+    ['Pixel', () => mk.btn('PIXEL', 0, 0, 260, 64, 'next', { fill: '#222222', radius: 0, bw: 4, bc: '#ffffff' })]
+  ],
+  'Ícones (botões redondos)': [
+    ['⌂ Início', () => mk.btn('⌂', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#000000', alpha: 60, bw: 2, bc: '#ffffff' })],
+    ['◀ Voltar', () => mk.btn('◀', 0, 0, 88, 88, 'back', { size: 40, radius: 44, fill: '#000000', alpha: 60, bw: 2, bc: '#ffffff' })],
+    ['‹ Anterior', () => mk.btn('‹', 0, 0, 88, 88, 'prev', { size: 56, radius: 44, fill: '#000000', alpha: 60, bw: 2, bc: '#ffffff' })],
+    ['› Próxima', () => mk.btn('›', 0, 0, 88, 88, 'next', { size: 56, radius: 44, fill: '#000000', alpha: 60, bw: 2, bc: '#ffffff' })],
+    ['★ Favorito', () => mk.btn('★', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#f5b301', color: '#201400' })],
+    ['⚙ Ajustes', () => mk.btn('⚙', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#3a4656' })],
+    ['✉ E-mail', () => mk.btn('✉', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#3a4656' })],
+    ['⏻ Energia', () => mk.btn('⏻', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#d64545' })]
+  ],
+  'Barras': [
+    ['Barra de cima', () => mk.rect(0, 0, S().w, 96, '#000000', { alpha: 60 })],
+    ['Barra de baixo', () => mk.rect(0, S().h - 96, S().w, 96, '#000000', { alpha: 60 })],
+    ['Barra lateral', () => mk.rect(0, 0, 320, S().h, '#000000', { alpha: 55 })]
+  ]
+};
+const TEXTS = [
+  ['Título grande', () => mk.text('Título', 0, 0, 760, 120, 96)],
+  ['Subtítulo', () => mk.text('Subtítulo', 0, 0, 640, 70, 48)],
+  ['Parágrafo', () => mk.text('Escreva aqui o seu texto. Use {nome}, {console} e {tamanho}.', 0, 0, 640, 140, 28, { bold: false })],
+  ['Legenda', () => mk.text('Legenda', 0, 0, 400, 44, 20, { bold: false, color: '#b8c2d1' })],
+  ['Neon', () => mk.text('NEON', 0, 0, 480, 100, 80, { color: '#00f0ff', align: 'center' })],
+  ['Etiqueta', () => mk.text('NOVO', 0, 0, 180, 50, 26, { bg: '#d64545', radius: 25, align: 'center' })]
+];
+function thumb(it) {
+  const s = el('div', { className: 'th' });
+  const f = Math.min(1, 104 / it.w, 56 / it.h) , w = Math.max(10, it.w * f), h = Math.max(4, it.h * f);
+  const r = (it.radius || 0) * f, op = (it.alpha ?? 100) / 100;
+  let css = `width:${w}px;height:${h}px;border-radius:${it.shape === 'ellipse' ? '50%' : r + 'px'};opacity:${op};`;
+  if (it.type === 'shape') css += `background:${it.fill2 ? `linear-gradient(${it.angle}deg,${it.fill},${it.fill2})` : it.fill};`;
+  if (it.type === 'button') css += `background:${it.fill};color:${it.color};display:grid;place-items:center;font-size:${Math.max(9, Math.min(18, it.size * f))}px;font-weight:700;${it.bw ? `border:${Math.max(1, it.bw * f)}px solid ${it.bc};` : ''}`;
+  if (it.type === 'text') css += `color:${it.color};font-size:${Math.max(8, Math.min(22, it.size * f * 1.2))}px;font-weight:${it.bold ? 800 : 400};display:grid;place-items:center;${it.bg ? `background:${it.bg};` : ''}overflow:hidden;white-space:nowrap;`;
+  s.append(el('div', { style: css, textContent: it.type === 'shape' ? '' : (it.text || '').slice(0, 14) }));
+  return s;
+}
+const center = it => { const k = (P().items.length % 6) * 24; it.x = it.x || Math.round((S().w - it.w) / 2) + k; it.y = it.y || Math.round((S().h - it.h) / 2) + k; return it; };
+const place = make => addItem(center(make()));
+function gallery(list) { return el('div', { className: 'gal' }, list.map(([n, make]) => { const b = el('button', { type: 'button', title: n, onclick: () => place(make) }, thumb(make()), el('small', { textContent: n })); return b; })); }
+
+function layerLabel(i) { return ({ slot: '◻ Capa solta', image: '🖼 Imagem', video: '🎞 Vídeo', text: `T ${i.text || ''}`, button: `▭ ${i.text || 'Botão'}`, grid: '▦ Grade', cover: 'Capa do jogo', title: 'Nome do jogo', description: 'Descrição', trailer: 'Trailer', play: '▶ Jogar', shape: i.shape === 'ellipse' ? '● Círculo' : '■ Forma' })[i.type].slice(0, 26); }
+function layersPanel() {
+  const p = P(), box = el('div', {});
+  box.append(el('p', { className: 'note', textContent: 'Em cima da lista = na frente. Clique para selecionar. 👁 esconde (não aparece no RetroHub), 🔒 trava a posição.' }));
+  for (const i of [...p.items].reverse()) {
+    const row = el('div', { className: 'lay' + (isSel(i.id) ? ' on' : '') },
+      el('span', { className: 'n', textContent: layerLabel(i), onclick: () => { setIds([i.id]); view.tab = 'item'; renderCanvas(); renderLeft(); renderRight(); } }),
+      btn(i.hidden ? '🚫' : '👁', () => upd(() => { i.hidden = !i.hidden; })), btn(i.locked ? '🔒' : '🔓', () => upd(() => { i.locked = !i.locked; })),
+      btn('↑', () => upd(() => { const a = p.items, k = a.indexOf(i); if (k < a.length - 1) [a[k], a[k + 1]] = [a[k + 1], a[k]]; })),
+      btn('↓', () => upd(() => { const a = p.items, k = a.indexOf(i); if (k > 0) [a[k], a[k - 1]] = [a[k - 1], a[k]]; })));
+    box.append(row);
   }
-  L.replaceChildren(el('h3', { textContent: 'Itens' }), tools);
-  if (kind !== 'details') {
-    L.append(el('h3', { textContent: kind === 'emulators' ? 'Consoles' : 'Jogos' }),
-      el('p', { className: 'note', textContent: 'Nada aqui guarda jogos: o RetroHub coloca as capas ao abrir. Capas soltas são preenchidas na ordem de leitura (de cima para baixo, da esquerda para a direita), como mostram os números.' }),
-      btn(kind === 'emulators' ? '▦ Grade de consoles' : '▦ Grade de jogos', () => { const g = { type: 'grid', cols: 4, rows: 2, gap: 24, ratio: .75, names: true, radius: 12, fit: 'cover', x: 60, y: 120, w: 1160, h: 480 }; fixGrid(g); addItem(g); }));
-  } else {
-    L.append(el('h3', { textContent: 'Do jogo' }), el('p', { className: 'note', textContent: 'Preenchidos pelo RetroHub com o jogo aberto.' }));
-    const g = el('div', { className: 'tools' });
-    g.append(btn('Capa', () => addItem({ type: 'cover', fit: 'cover', radius: 8, x: 60, y: 60, w: 360, h: 480 })),
-      btn('Nome do jogo', () => addItem({ type: 'title', text: '', size: 56, bold: true, color: '#ffffff', align: 'left', x: 460, y: 60, w: 760, h: 80 })),
-      btn('Descrição', () => addItem({ type: 'description', text: '', size: 26, bold: false, color: '#ffffff', align: 'left', x: 460, y: 160, w: 760, h: 200 })),
-      btn('Trailer / minivídeo', () => addItem({ type: 'trailer', x: 460, y: 380, w: 400, h: 225 })),
-      btn('Botão Jogar', () => addItem({ type: 'play', text: '▶ Jogar', size: 34, bold: true, color: '#ffffff', fill: '#2b7fff', radius: 12, align: 'center', x: 900, y: 540, w: 320, h: 80 })));
-    L.append(g);
-  }
-  L.append(el('h3', { textContent: 'Tela' }), btn('↺ Refazer modelo inicial', () => { if (confirm('Apagar tudo desta tela e começar de novo?')) upd(() => { doc.screens[kind] = starter(kind); view.page = 0; setIds([]); }); }),
-    el('p', { className: 'note', textContent: 'Arraste itens e puxe as bolinhas dos cantos. Shift+clique ou um retângulo no fundo selecionam vários. Duplo clique edita o texto. Linhas rosa são guias de alinhamento. Setas movem 1 px (Shift: 10). Ctrl+D duplica. Ctrl+Z desfaz e Ctrl+Y refaz.' }), sp);
+  if (!p.items.length) box.append(el('p', { className: 'note', textContent: 'Esta página está vazia.' }));
+  return box;
+}
+function newScreen(from) {
+  const id = 'c_' + Math.random().toString(36).slice(2, 8), n = customIds().length + 1;
+  doc.screens[id] = from ? { ...structuredClone(from), name: `${from.name || 'Tela'} (cópia)` } : { ...starter('custom'), name: `Tela ${n}` };
+  view.screen = id; view.page = 0; setIds([]); view.tab = 'screen'; render();
 }
 
+function renderLeft() {
+  const kind = view.screen, L = $('#left'), prev = L.querySelector('.fly')?.scrollTop || 0, rail = view.rail ||= 'elementos';
+  const R = el('div', { className: 'rail' }, RAIL.map(([k, ic, t]) => el('button', { type: 'button', className: rail === k ? 'on' : '', title: t, onclick: () => { view.rail = k; renderLeft(); } }, el('b', { textContent: ic }), el('span', { textContent: t }))));
+  const F = el('div', { className: 'fly' });
+  const h3 = t => F.append(el('h3', { textContent: t }));
+  const note = t => F.append(el('p', { className: 'note', textContent: t }));
+  if (rail === 'modelos') {
+    h3(`Modelos para ${screenName(kind)}`); note('Clique para aplicar nesta tela (troca o conteúdo atual; dá para desfazer com Ctrl+Z).');
+    F.append(el('div', { className: 'tpls' }, TEMPLATES[kindOf(kind)].map(([n, make]) => btn(n, () => {
+      if (S().pages.some(q => q.items.length) && !confirm(`Aplicar o modelo "${n}"? O conteúdo atual desta tela será trocado.`)) return;
+      upd(() => { const t = make(), keep = S(); doc.screens[kind] = { ...keep, ...t, ...(keep.name ? { name: keep.name } : {}), onClick: t.onClick || keep.onClick || 'details' }; view.page = 0; setIds([]); });
+    }))));
+  } else if (rail === 'elementos') {
+    for (const [g, list] of Object.entries(ELEMENTS)) { h3(g); F.append(gallery(list)); }
+    note('Depois de colocar, mude cores, tamanho e ação no painel da direita. Botões servem para trocar de tela, abrir um console ou um jogo.');
+  } else if (rail === 'texto') {
+    h3('Texto'); F.append(gallery(TEXTS)); note('Duplo clique no texto para escrever direto na tela.');
+  } else if (rail === 'midia') {
+    h3('Enviar'); F.append(el('div', { className: 'tools' },
+      btn('⬆ Imagem, GIF ou vídeo', async () => { for (const n of await pickMedia()) addItem({ type: assets.get(n).video ? 'video' : 'image', asset: n, fit: 'contain', x: 80, y: 80, w: 400, h: 260 }); }, 'primary'),
+      btn('▣ Usar como fundo da página', async () => { const [n] = await pickMedia(); if (n) upd(() => { P().asset = n; }); })));
+    h3('Já enviadas'); const g = el('div', { className: 'gal' });
+    for (const [n, a] of assets) g.append(el('button', { type: 'button', title: n.replace('assets/', ''), onclick: () => addItem({ type: a.video ? 'video' : 'image', asset: n, fit: 'contain', x: 80, y: 80, w: 400, h: 260 }) }, a.video ? el('div', { className: 'th', textContent: '🎞' }) : el('img', { src: a.url, className: 'mth' }), el('small', { textContent: n.replace('assets/', '').slice(0, 16) })));
+    F.append(assets.size ? g : el('p', { className: 'note', textContent: 'Nada enviado ainda.' }));
+  } else if (rail === 'jogos') {
+    if (kind === 'details') {
+      h3('Do jogo'); note('Preenchidos pelo RetroHub com o jogo aberto.');
+      const g = el('div', { className: 'tools' });
+      g.append(btn('Capa', () => addItem({ type: 'cover', fit: 'cover', radius: 8, x: 60, y: 60, w: 360, h: 480 })),
+        btn('Nome do jogo', () => addItem({ type: 'title', text: '', size: 56, bold: true, color: '#ffffff', align: 'left', x: 460, y: 60, w: 760, h: 80 })),
+        btn('Descrição', () => addItem({ type: 'description', text: '', size: 26, bold: false, color: '#ffffff', align: 'left', x: 460, y: 160, w: 760, h: 200 })),
+        btn('Trailer / minivídeo', () => addItem({ type: 'trailer', x: 460, y: 380, w: 400, h: 225 })),
+        btn('Botão Jogar', () => addItem({ type: 'play', text: '▶ Jogar', size: 34, bold: true, color: '#ffffff', fill: '#2b7fff', radius: 12, align: 'center', x: 900, y: 540, w: 320, h: 80 })));
+      F.append(g);
+    } else if (kind === 'custom' || !SCREENS[kind]) {
+      h3('Jogos em telas livres'); note('Telas criadas por você não têm grade automática. Use um botão que abre um jogo ou um console:');
+      F.append(el('div', { className: 'tools' }, btn('🎮 Botão: abrir um jogo', () => place(() => mk.btn('Meu jogo', 0, 0, 320, 80, 'game', { target: 'Console|Nome do jogo', size: 32 }))), btn('🕹 Botão: abrir um console', () => place(() => mk.btn('Meu console', 0, 0, 320, 80, 'console', { target: 'Nome do console', size: 32 })))));
+    } else {
+      h3(kind === 'emulators' ? 'Consoles' : 'Jogos'); note('Nada aqui guarda jogos: o RetroHub coloca as capas ao abrir. Capas soltas são preenchidas na ordem de leitura (de cima para baixo, da esquerda para a direita).');
+      const g = el('div', { className: 'tools' });
+      g.append(btn(kind === 'emulators' ? '▦ Grade de consoles' : '▦ Grade de jogos', () => { const x = { type: 'grid', cols: 4, rows: 2, gap: 24, ratio: .75, names: true, radius: 12, fit: 'cover', x: 60, y: 120, w: 1160, h: 480 }; fixGrid(x); addItem(x); }, 'primary'),
+        btn(kind === 'emulators' ? '◻ Console solto (arraste)' : '◻ Capa solta (arraste)', () => addItem({ type: 'slot', names: true, radius: 12, fit: 'cover', x: 80 + (P().items.length % 8) * 30, y: 120 + (P().items.length % 8) * 30, w: 200, h: 270 })),
+        btn('◻◻ Várias capas soltas…', () => {
+          const n = clamp(parseInt(prompt('Quantas capas?', '8'), 10) || 0, 0, 60); if (!n) return;
+          const w = 200, h = 270, gap = 24, per = Math.max(1, Math.floor((S().w - 120) / (w + gap))), made = [];
+          for (let i = 0; i < n; i++) { const it = { id: uid('i'), type: 'slot', names: true, radius: 12, fit: 'cover', x: 60 + (i % per) * (w + gap), y: 120 + Math.floor(i / per) * (h + gap), w, h }; P().items.push(it); made.push(it.id); }
+          setIds(made); view.tab = 'item'; render();
+        }));
+      F.append(g);
+    }
+  } else if (rail === 'telas') {
+    h3('Suas telas'); const list = el('div', { className: 'tools' });
+    for (const k of [...Object.keys(SCREENS), ...customIds()]) list.append(btn(screenName(k) + (SCREENS[k] ? '' : '  ✎'), () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : ''));
+    F.append(list, el('div', { className: 'tools', style: 'margin-top:10px' }, btn('+ Nova tela', () => newScreen(), 'primary'), !SCREENS[kind] ? btn('⧉ Duplicar esta tela', () => newScreen(S())) : null));
+    note('Telas novas são livres: crie quantas quiser (menus, abas, painéis). Para chegar nelas, ponha um botão com a ação "Ir para outra tela" na tela de Emuladores, Jogos ou em outra tela sua.');
+  } else if (rail === 'camadas') { h3('Camadas'); F.append(layersPanel()); }
+  F.append(el('hr', { style: 'border:0;border-top:1px solid var(--line);margin:14px 0' }), btn('↺ Refazer modelo inicial', () => { if (confirm('Apagar tudo desta tela e começar de novo?')) upd(() => { doc.screens[kind] = SCREENS[kind] ? starter(kind) : { ...starter('custom'), name: S().name }; view.page = 0; setIds([]); }); }),
+    el('p', { className: 'note', textContent: 'Atalhos: arrastar move; Shift+clique ou retângulo seleciona vários; duplo clique edita o texto; setas movem (Shift: 10); Ctrl+C/V copia e cola; Ctrl+D duplica; Ctrl+Z/Y desfaz/refaz; [ e ] mudam a camada; Ctrl+roda do mouse dá zoom.', style: 'margin-top:10px' }));
+  L.replaceChildren(R, F);
+  F.scrollTop = prev;
+}
+
+// barra flutuante sobre o item selecionado
+function renderFloat() {
+  $('#stage').querySelector('.ftb')?.remove();
+  const it = sel(); if (!it) return;
+  const k = scale(), p = P(), set = (a, v) => upd(() => { it[a] = v; });
+  const t = el('div', { className: 'ftb', style: `left:${Math.max(0, it.x * k)}px;top:${Math.max(0, it.y * k - 46)}px` });
+  const colorKey = it.type === 'shape' || it.type === 'button' || it.type === 'play' ? 'fill' : ['text', 'title', 'description'].includes(it.type) ? 'color' : null;
+  if (colorKey) t.append(el('input', { type: 'color', value: it[colorKey], title: 'Cor', onchange: e => set(colorKey, e.target.value) }));
+  if (it.size) t.append(btn('A−', () => set('size', Math.max(8, it.size - 4))), btn('A+', () => set('size', it.size + 4)));
+  t.append(el('input', { type: 'range', min: 5, max: 100, value: it.alpha ?? 100, title: 'Opacidade', style: 'width:70px', onchange: e => set('alpha', +e.target.value) }));
+  t.append(btn('↑', () => upd(() => { p.items.splice(p.items.indexOf(it), 1); p.items.push(it); })), btn('↓', () => upd(() => { p.items.splice(p.items.indexOf(it), 1); p.items.unshift(it); })),
+    btn('⧉', dupSel), btn(it.locked ? '🔒' : '🔓', () => set('locked', !it.locked)), btn('🗑', () => upd(() => { p.items.splice(p.items.indexOf(it), 1); setIds([]); }), 'danger'));
+  $('#stage').append(t);
+}
+
+function actionPanel(R, it, set, s) {
+  const opts = [['next', 'Próxima página'], ['prev', 'Página anterior'], ['home', 'Voltar ao início'], ['back', 'Fechar / voltar'], ...s.pages.map(q => [`page:${q.id}`, `Ir para a página: ${q.name}`]), ['screen', 'Ir para outra tela…'], ['console', 'Abrir um console…'], ['game', 'Abrir e jogar um jogo…']];
+  R.append(fld('O que faz', sel_(it.action, opts, v => upd(() => { it.action = v; it.target = ''; }))));
+  if (it.action === 'screen') {
+    const list = customIds().map(k => [k, doc.screens[k].name]);
+    R.append(fld('Qual tela', sel_(it.target, [['', '(escolha)'], ...list], v => set('target', v))), list.length ? null : el('p', { className: 'note', textContent: 'Você ainda não criou telas. Use "+ Nova tela" no topo.' }));
+  }
+  if (it.action === 'console') R.append(fld('Nome do console (igual ao que aparece no RetroHub)', txt(it.target || '', v => set('target', v))));
+  if (it.action === 'game') {
+    const [cn, ...r] = (it.target || '').split('|');
+    R.append(fld('Nome do console', txt(cn || '', v => set('target', `${v}|${r.join('|')}`))), fld('Nome do jogo', txt(r.join('|'), v => set('target', `${cn || ''}|${v}`))),
+      el('p', { className: 'note', textContent: 'O RetroHub procura o jogo pelo nome e abre direto, sem passar pela lista.' }));
+  }
+}
 function renderRight() {
   const R = $('#right'), s = S(), p = P(), it = sel();
   const tabs = el('div', { className: 'tabs' }, [['item', 'Item'], ['page', 'Página'], ['screen', 'Tela']].map(([k, l]) => btn(l, () => { view.tab = k; renderRight(); }, view.tab === k ? 'on' : '')));
@@ -708,14 +892,18 @@ function renderRight() {
   if (view.tab === 'item') {
     if (!it && ids().length > 1) return R.append(multiPanel());
     if (!it) return R.append(el('p', { className: 'note', textContent: 'Nenhum item selecionado. Clique num item da tela, ou desenhe um retângulo no fundo para selecionar vários.' }));
-    R.append(el('h3', { textContent: ({ slot: 'Capa solta', image: 'Imagem', video: 'Vídeo', text: 'Texto', button: 'Botão', grid: 'Grade', cover: 'Capa', title: 'Nome do jogo', description: 'Descrição', trailer: 'Trailer', play: 'Botão Jogar' })[it.type] }));
+    R.append(el('h3', { textContent: ({ slot: 'Capa solta', image: 'Imagem', video: 'Vídeo', text: 'Texto', button: 'Botão', grid: 'Grade', cover: 'Capa', title: 'Nome do jogo', description: 'Descrição', trailer: 'Trailer', play: 'Botão Jogar', shape: 'Forma' })[it.type] }));
     const set = (k, v) => upd(() => { it[k] = v; if (it.type === 'grid') fixGrid(it); });
     if (it.type !== 'grid') R.append(fld(`Rotação: ${it.rot || 0}°`, rng(it.rot || 0, -180, 180, v => { it.rot = v; renderCanvas(); }, () => renderRight())), el('div', { className: 'row' }, btn('Zerar', () => set('rot', 0)), btn('90°', () => set('rot', 90)), btn('180°', () => set('rot', 180)), btn('−90°', () => set('rot', -90))), el('p', { className: 'note', textContent: 'Também dá para girar arrastando a bolinha branca acima do item (Shift: de 15 em 15°).' }));
     else R.append(el('p', { className: 'note', textContent: 'Grades não giram. Use "Separar em capas soltas" para girar cada capa.' }));
     R.append(fld(`Transparência: ${100 - (it.alpha ?? 100)}%`, rng(100 - (it.alpha ?? 100), 0, 95, v => { it.alpha = 100 - v; renderCanvas(); }, () => renderRight())),
       el('div', { className: 'row' }, fld(`Contorno: ${it.bw || 0}px`, rng(it.bw || 0, 0, 40, v => { it.bw = v; renderCanvas(); }, () => renderRight())), fld('Cor do contorno', clr(it.bc || '#ffffff', v => set('bc', v)))));
-    if (['image', 'video', 'trailer', 'text', 'title', 'description'].includes(it.type)) R.append(fld(`Cantos arredondados: ${it.radius || 0}`, rng(it.radius || 0, 0, 200, v => { it.radius = v; renderCanvas(); }, () => renderRight())));
+    if (['image', 'video', 'trailer', 'text', 'title', 'description', 'shape'].includes(it.type) && !(it.type === 'shape' && it.shape === 'ellipse')) R.append(fld(`Cantos arredondados: ${it.radius || 0}`, rng(it.radius || 0, 0, 200, v => { it.radius = v; renderCanvas(); }, () => renderRight())));
     if (['text', 'title', 'description'].includes(it.type)) R.append(el('div', { className: 'row' }, chk('Fundo colorido no texto', !!it.bg, v => set('bg', v ? '#000000' : '')), it.bg ? fld('Cor do fundo', clr(it.bg, v => set('bg', v))) : null));
+    if (it.type === 'shape') R.append(fld('Forma', sel_(it.shape, [['rect', 'Retângulo'], ['ellipse', 'Círculo / elipse']], v => set('shape', v))),
+      el('div', { className: 'row' }, fld('Cor', clr(it.fill, v => set('fill', v))), it.fill2 ? fld('Cor 2', clr(it.fill2, v => set('fill2', v))) : null), chk('Degradê', !!it.fill2, v => set('fill2', v ? '#ffffff' : '')),
+      it.fill2 ? fld(`Ângulo do degradê: ${it.angle}°`, rng(it.angle ?? 90, 0, 360, v => { it.angle = v; renderCanvas(); }, () => renderRight())) : null);
+    R.append(el('div', { className: 'row' }, chk('Esconder (não aparece no RetroHub)', !!it.hidden, v => set('hidden', v)), chk('Travar posição', !!it.locked, v => set('locked', v))));
     R.append(el('div', { className: 'row' }, fld('X', num(it.x, v => set('x', v))), fld('Y', num(it.y, v => set('y', v)))),
       el('div', { className: 'row' }, fld('Largura', num(it.w, v => set('w', Math.max(10, v)))), fld('Altura', num(it.h, v => set('h', Math.max(10, v))))));
     if (it.type === 'image' || it.type === 'video') R.append(btn('Trocar arquivo', async () => { const [n] = await pickMedia(); if (n) set('asset', n); }), el('br'), el('br'), fld('Encaixe', sel_(it.fit, [['contain', 'Mostrar inteira'], ['cover', 'Preencher']], v => set('fit', v))));
@@ -729,7 +917,7 @@ function renderRight() {
       R.append(el('div', { className: 'row' }, fld('Cor do botão', clr(it.fill, v => set('fill', v))), fld('Cantos', num(it.radius, v => set('radius', v)))),
         el('div', { className: 'row' }, btn(it.asset ? 'Trocar imagem do botão' : '🖼 Usar imagem no botão', async () => { const [n] = await pickMedia(); if (n && !assets.get(n).video) set('asset', n); else if (n) toast('Use uma imagem ou GIF no botão.'); }), it.asset ? btn('Tirar imagem', () => set('asset', '')) : null),
         el('p', { className: 'note', textContent: 'Com imagem, o botão mostra a imagem esticada no tamanho dele. O texto é opcional (apague-o para ficar só a imagem).' }));
-      if (it.type === 'button') R.append(fld('O que faz', sel_(it.action, [['next', 'Próxima página'], ['prev', 'Página anterior'], ['home', 'Voltar ao início'], ['back', 'Fechar (nos detalhes)'], ...s.pages.map(q => [`page:${q.id}`, `Ir para: ${q.name}`])], v => set('action', v))));
+      if (it.type === 'button') actionPanel(R, it, set, s);
     }
     if (it.type === 'slot') R.append(el('p', { className: 'note', textContent: `Esta capa recebe o jogo nº ${slotNo.get(it.id)} (ordem de leitura). Se houver mais jogos do que capas, o RetroHub cria páginas iguais (só no modo "botão para a próxima tela").` }),
       el('div', { className: 'row' }, fld('Cantos', rng(it.radius, 0, 80, v => { it.radius = v; renderCanvas(); }, () => renderRight())), fld('Imagem', sel_(it.fit, [['cover', 'Preencher'], ['contain', 'Mostrar inteira']], v => set('fit', v)))), cellOptions(it, set));
@@ -766,7 +954,9 @@ function renderRight() {
     }
   }
   if (view.tab === 'screen') {
-    R.append(el('h3', { textContent: SCREENS[view.screen] }));
+    R.append(el('h3', { textContent: screenName(view.screen) }));
+    if (!SCREENS[view.screen]) R.append(fld('Nome da tela', txt(s.name || '', v => upd(() => { s.name = v.trim().slice(0, 40) || 'Tela'; }))),
+      el('div', { className: 'row' }, btn('⧉ Duplicar', () => newScreen(s)), btn('Excluir tela', () => { if (confirm(`Excluir a tela "${s.name}"? Botões que levam a ela deixam de funcionar.`)) upd(() => { delete doc.screens[view.screen]; view.screen = 'games'; view.page = 0; setIds([]); }); }, 'danger')));
     if (view.screen !== 'details') R.append(fld('Como passa de tela', sel_(s.mode === 'pages' ? 'pages' : s.direction, [['pages', 'Botão para a próxima tela'], ['vertical', 'Rolagem vertical'], ['horizontal', 'Rolagem horizontal']], v => setMode(v))));
     R.append(el('p', { className: 'note', textContent: 'Tamanho da tela (em pontos). O RetroHub ajusta ao tamanho da janela.' }),
       el('div', { className: 'row' }, fld('Largura', num(s.w, v => upd(() => { s.w = clamp(v, 320, 4000); }))), fld('Altura', num(s.h, v => upd(() => { s.h = clamp(v, 240, 6000); })))),
@@ -791,7 +981,8 @@ function renderTop() {
   m.value = s0.mode === 'pages' ? 'pages' : s0.direction; m.onchange = () => setMode(m.value);
   const c = $('#click'); c.innerHTML = '<option value="details">Abrir tela de detalhes</option><option value="launch">Jogar direto (sem tela)</option>';
   c.value = s0.onClick; c.onchange = () => { s0.onClick = c.value; render(); };
-  $('#screens').replaceChildren(...Object.entries(SCREENS).map(([k, l]) => btn(l, () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : '')));
+  if (!doc.screens[view.screen]) view.screen = 'games';
+  $('#screens').replaceChildren(...[...Object.keys(SCREENS), ...customIds()].map(k => btn(screenName(k), () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : '')), btn('+ Nova tela', () => newScreen(), 'primary'));
   const total = [...used()].reduce((n, k) => n + (assets.get(k)?.blob.size || 0), 0);
   $('#size').textContent = `Mídias: ${(total / 1048576).toFixed(1)} MB`;
   const s = S();
@@ -834,13 +1025,18 @@ addEventListener('keydown', e => {
   if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
   const g = picked();
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); setIds(P().items.map(i => i.id)); renderCanvas(); renderRight(); return; }
+  if (mod && key === 'v' && clip.length) { e.preventDefault(); upd(() => { const made = clip.map(i => ({ ...structuredClone(i), id: uid('i'), x: i.x + 30, y: i.y + 30 })); P().items.push(...made); clip = made.map(m => structuredClone(m)); setIds(made.map(m => m.id)); }); return; }
   if (!g.length) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); dupSel(); return; }
+  if (mod && key === 'c') { e.preventDefault(); clip = structuredClone(g); toast('Copiado.'); return; }
+  if (key === ']' || key === '[') { e.preventDefault(); upd(() => { const a = P().items; for (const i of key === ']' ? [...g].reverse() : g) { const k = a.indexOf(i), j = k + (key === ']' ? 1 : -1); if (j >= 0 && j < a.length) [a[k], a[j]] = [a[j], a[k]]; } }); return; }
   const d = e.shiftKey ? 10 : 1, mv = { ArrowLeft: ['x', -d], ArrowRight: ['x', d], ArrowUp: ['y', -d], ArrowDown: ['y', d] }[e.key];
   if (mv) { e.preventDefault(); for (const it of g) it[mv[0]] += mv[1]; renderCanvas(); renderRight(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') upd(() => { const p = P(); p.items = p.items.filter(i => !isSel(i.id)); setIds([]); });
 });
+let clip = [];
 addEventListener('resize', renderCanvas);
+$('#stagewrap').addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); view.zoom = clamp(view.zoom + (e.deltaY < 0 ? .1 : -.1), .3, 2); renderCanvas(); }, { passive: false });
 $('#save').onclick = save;
 $('#open').onclick = () => { $('#file').value = ''; $('#file').click(); };
 $('#file').onchange = e => e.target.files[0] && openFile(e.target.files[0]);

@@ -232,8 +232,32 @@ Nos textos use `{nome}`, `{console}` e `{tamanho}`. Vídeos grandes deixam o arq
 ### Aba 1 · Tema
 Clique em **1 · Tema** no topo. Ali você faz temas simples (fundo animado, cores e estilo das capas) e salva um `.rhtheme`, importado no RetroHub em **Tema → Importar tema (.rhtheme)**. Volte para **Telas** para montar as telas livres (`.rhtela`).
 
-### Aba 2 · Organização
-É tudo o que está descrito acima (telas de Emuladores, Jogos e Detalhes). Salve em `.rhtela`, ou leve-a dentro de um pacote.
+### Aba 2 · Organização: o editor estilo Canva
+A barra da esquerda tem sete seções:
+
+| Seção | Para quê |
+|---|---|
+| 🎨 **Modelos** | Telas prontas (grade clássica, faixa horizontal, menu de canais, lista lateral, menu com botões, barra de abas...). Clique e a tela atual é trocada. |
+| ◧ **Elementos** | Formas (retângulo, cartão, círculo, linha, degradê), botões prontos (azul, jogar, sair, vidro, neon, pixel), ícones redondos (início, voltar, próxima...) e barras (cima, baixo, lateral). |
+| **T** Texto | Título, subtítulo, parágrafo, legenda, neon, etiqueta. |
+| ⬆ **Mídia** | Envia imagem, GIF ou vídeo e guarda numa lista para reutilizar. Também define o fundo da página. |
+| ▦ **Jogos** | Grades e capas soltas (tela de Emuladores e de Jogos) ou os itens do jogo (tela de Detalhes). |
+| ☰ **Telas** | Lista e cria telas novas. |
+| ≣ **Camadas** | Todos os itens da página em ordem; esconder (👁), travar (🔒), subir e descer. |
+
+Ao clicar num item aparece uma **barra flutuante** com cor, tamanho do texto, opacidade, camada, duplicar, travar e excluir. O painel da direita tem o resto (posição, rotação, contorno, cantos, ação do botão).
+
+**Atalhos:** setas movem 1 px (Shift: 10) · Ctrl+C / Ctrl+V copia e cola · Ctrl+D duplica · Ctrl+Z / Ctrl+Y desfaz e refaz · `[` e `]` mudam a camada · Ctrl+A seleciona tudo · Ctrl + roda do mouse dá zoom.
+
+### Telas novas e botões que levam a elas
+Clique em **+ Nova tela** (no topo) quantas vezes quiser: menus, abas, painéis. Cada tela nova pode ter várias páginas, fundo próprio e quaisquer itens (menos grades de jogos).
+
+Para chegar numa tela nova, selecione um botão e, em **O que faz**, escolha:
+- **Ir para outra tela…** e escolha a tela (ela abre por cima; o botão com ação *Fechar / voltar* volta à anterior);
+- **Abrir um console…** e escreva o nome do console, igual ao do RetroHub;
+- **Abrir e jogar um jogo…** e escreva o nome do console e do jogo: o RetroHub abre o jogo direto.
+
+Os botões também podem ter imagem. Isso vale em qualquer tela, inclusive na de Emuladores.
 
 ### Aba 3 · Pacote
 Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos do emulador (e qual deles abre os jogos), a capa e o modelo `.glb`. **Gerar pacote .zip** cria um zip com tudo, mais a tela da aba 2 e um **LEIA-ME.txt**. Arquivos de emulador muito grandes pesam no navegador.

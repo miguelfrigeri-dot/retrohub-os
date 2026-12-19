@@ -3,6 +3,7 @@ import { api, call, store, consoleById } from '../app/store.js';
 import { modal, toast } from '../components/modal.js';
 import { play } from '../components/sounds.js';
 import { renderDesign } from './Design.js';
+import { actionsFor } from './Screens.js';
 
 const view = {}; // busca e filtro lembrados por tela
 const scanned = new Set();
@@ -21,12 +22,12 @@ export async function launch(c, g) {
 const plain = new Set(); // consoles que voltaram à lista padrão nesta sessão
 const designOf = (c, state, kind) => c.design?.[kind] || state.design?.[kind];
 
-function details(c, g, state) {
+function details(c, g, state, go) {
   const dd = designOf(c, state, 'details');
   if (dd && !plain.has(c.id)) {
     const m = modal(g.name, { wide: true });
     m.overlay.classList.add('bare');
-    m.body.append(renderDesign(dd, { game: g, console: c, reserve: 40, actions: { back: () => m.close(), play: () => { m.close(); launch(c, g); } } }));
+    m.body.append(renderDesign(dd, { game: g, console: c, reserve: 40, actions: actionsFor(state, go, { back: () => m.close(), play: () => { m.close(); launch(c, g); } }, c) }));
     m.foot.append(button('Fechar', () => m.close()));
     return;
   }
@@ -75,7 +76,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
     if (v.filter === 'recent') list = list.filter(x => lastPlayed.has(x.g.id)).sort((a, b) => lastPlayed.get(b.g.id).localeCompare(lastPlayed.get(a.g.id)));
     else list.sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR') * (v.sort === 'za' ? -1 : 1));
     count.textContent = `${list.length} jogo(s)`;
-    grid.replaceChildren(...list.map(({ g, k }) => h('button', { type: 'button', class: `game${state.settings.showCovers ? '' : ' compact'}${g.missing ? ' missing' : ''}`, onclick: () => details(k, g, state) },
+    grid.replaceChildren(...list.map(({ g, k }) => h('button', { type: 'button', class: `game${state.settings.showCovers ? '' : ' compact'}${g.missing ? ' missing' : ''}`, onclick: () => details(k, g, state, go) },
       state.settings.showCovers ? cover(g) : null,
       h('span', { class: 'name' }, `${state.favorites.includes(g.id) ? '★ ' : ''}${g.name}`),
       c ? null : h('small', {}, k.shortName))));
@@ -129,8 +130,8 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
     c && !c.emulator.path ? h('p', { class: 'notice' }, 'Nenhum emulador configurado. ', button('Configurar agora', () => configure(c))) : null,
     dg ? renderDesign(dg, {
       console: c, reserve: 250,
-      list: all.filter(({ g }) => !g.hidden).sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR')).map(({ g }) => ({ label: g.name, img: g.coverUrl, click: () => (dg.onClick === 'launch' ? launch(c, g) : details(c, g, state)), open: () => details(c, g, state), play: () => launch(c, g) })),
-      actions: { home: () => go('home'), back: () => go('home') }
+      list: all.filter(({ g }) => !g.hidden).sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR')).map(({ g }) => ({ label: g.name, img: g.coverUrl, click: () => (dg.onClick === 'launch' ? launch(c, g) : details(c, g, state, go)), open: () => details(c, g, state, go), play: () => launch(c, g) })),
+      actions: actionsFor(state, go, { back: () => go('home') }, c)
     }) : grid);
 
   if (c) {

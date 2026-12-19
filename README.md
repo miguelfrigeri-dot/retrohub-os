@@ -1,6 +1,6 @@
 # RetroHub OS
 
-🎨 **RetroHub Config**: um arquivo só com quatro abas: Tema, Organização das telas (arrastar, girar, fundos, botões...), Pacote de console (emulador + capa + modelo + telas num .zip) e Inicialização (nome, senha, primeiro emulador). Baixe `RetroHubConfig.html` em Releases e veja o capítulo 4 do Manual.
+🎨 **RetroHub Config**: um arquivo só com quatro abas: Tema, Organização das telas (arrastar, girar, fundos, botões...), Pacote de console (emulador + capa + modelo + telas num .zip) e Inicialização (nome, senha, primeiro emulador). Baixe `RetroHubConfig.html` em Releases, abra no navegador e veja o capítulo 4 do Manual.
 
 Sistema baseado no Debian 13 que liga direto no RetroHub.
 
@@ -23,3 +23,11 @@ Sair de um jogo: **Alt+F4**.
 
 ## Organização
 `app/` RetroHub · `os/` receita do sistema · `.github/workflows/iso.yml` geração da ISO
+
+## Como usar o RetroHub Config (resumo)
+1. Abra `RetroHubConfig.html` (duplo clique, não precisa de internet).
+2. **Aba 2 · Organização:** escolha a tela no topo (Emuladores, Jogos, Detalhes ou uma tela sua com **+ Nova tela**). Pela barra da esquerda escolha um **Modelo** ou arraste **Elementos**, textos e mídias. Clique num item para editar. Botões podem trocar de tela, abrir um console ou abrir um jogo.
+3. **Salvar .rhtela.** No RetroHub: *Configurações → Importar tela (.rhtela)*.
+4. Para entregar tudo junto com o emulador, use a aba **3 · Pacote**. Para a primeira abertura (nome, senha e primeiro emulador), use a aba **4 · Inicialização**.
+
+Detalhes e atalhos no [Manual](docs/MANUAL.md), capítulo 4.
