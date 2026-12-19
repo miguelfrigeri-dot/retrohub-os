@@ -46,6 +46,9 @@ label.f input:not([type=checkbox]):not([type=color]), label.f select, label.f te
 .it .hd[data-h=nw] { left: -14px; top: -14px; cursor: nwse-resize; } .it .hd[data-h=ne] { right: -14px; top: -14px; left: auto; bottom: auto; cursor: nesw-resize; }
 .it .hd[data-h=sw] { left: -14px; bottom: -14px; right: auto; cursor: nesw-resize; } .it .hd[data-h=se] { right: -14px; bottom: -14px; cursor: nwse-resize; }
 .it .hd { z-index: 50; }
+.it .rot { position: absolute; left: 50%; top: -40px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); cursor: grab; z-index: 50; display: none; }
+.it.sel .rot { display: block; }
+.it.sel .rot::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 15px; margin-left: -1px; background: var(--accent); }
 input[type=range] { width: 100%; padding: 0; }
 .it .ph, .it .cell { pointer-events: none; }
 label.top { color: var(--dim); font-size: 13px; } label.top select { margin-left: 4px; color: var(--text); }
@@ -234,7 +237,7 @@ function fixGrid(g) {
 const SAMPLE = { emulators: ['NES', 'SNES', 'Nintendo 64', 'GameCube', 'Wii', 'Switch', 'GBA', 'Mega Drive'], games: ['Super Corrida', 'Aventura', 'Luta Total', 'Futebol', 'Golfe', 'Herói', 'Pesca', 'Puzzle'] };
 
 function itemEl(it) {
-  const base = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
+  const base = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}`;
   const el = document.createElement('div');
   el.className = 'it' + (isSel(it.id) ? ' sel' : '');
   el.dataset.id = it.id;
@@ -259,7 +262,7 @@ function itemEl(it) {
   }
   el.style.cssText = base + ';' + el.style.cssText;
   const single = view.sel === it.id && view.more.size === 0;
-  el.innerHTML = inner + (single ? ['nw', 'ne', 'sw', 'se'].map(h => `<span class="hd" data-h="${h}"></span>`).join('') : '');
+  el.innerHTML = inner + (single ? ['nw', 'ne', 'sw', 'se'].map(h => `<span class="hd" data-h="${h}"></span>`).join('') + (it.type !== 'grid' ? '<span class="rot" data-h="rot" title="Girar (Shift: de 15 em 15°)"></span>' : '') : '');
   el.addEventListener('pointerdown', e => drag(e, it, el));
   if (['text', 'button', 'play', 'title', 'description'].includes(t)) el.addEventListener('dblclick', () => editText(it, el));
   return el;
@@ -299,7 +302,22 @@ function drag(e, it, el) {
     const dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k;
     if (!moved && Math.abs(dx) + Math.abs(dy) < 3) return;
     moved = true; guides = [];
-    if (handle) {
+    if (handle === 'rot') {
+      const r = $('#canvas').getBoundingClientRect(), o = origin[0];
+      const cx = r.left + (o.x + o.w / 2) * k, cy = r.top + (o.y + o.h / 2) * k;
+      let a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90; a = ((a + 180) % 360 + 360) % 360 - 180;
+      const q = Math.round(a / 90) * 90;
+      a = ev.shiftKey ? Math.round(a / 15) * 15 : Math.abs(a - q) < 4 ? q : a;
+      it.rot = Math.round(a);
+    } else if (handle && (it.rot || 0) !== 0) {
+      const o = origin[0], th = it.rot * Math.PI / 180, cos = Math.cos(th), sin = Math.sin(th);
+      const lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos; // movimento nos eixos do próprio item
+      let dl = 0, dr = 0, dt = 0, db = 0;
+      if (handle.includes('e')) dr = lx; if (handle.includes('w')) dl = lx; if (handle.includes('s')) db = ly; if (handle.includes('n')) dt = ly;
+      const w2 = Math.max(10, o.w - dl + dr), h2 = Math.max(10, o.h - dt + db);
+      const cxl = (dl + dr) / 2, cyl = (dt + db) / 2, cx = o.x + o.w / 2 + cxl * cos - cyl * sin, cy = o.y + o.h / 2 + cxl * sin + cyl * cos;
+      Object.assign(it, { w: Math.round(w2), h: Math.round(h2), x: Math.round(cx - w2 / 2), y: Math.round(cy - h2 / 2) });
+    } else if (handle) {
       const o = origin[0]; let l = o.x, t = o.y, r = o.x + o.w, b = o.y + o.h;
       if (handle.includes('e')) { r += dx; const d = near(xs, r); if (d !== null) { r += d; guides.push({ x: r }); } }
       if (handle.includes('w')) { l += dx; const d = near(xs, l); if (d !== null) { l += d; guides.push({ x: l }); } }
@@ -385,6 +403,7 @@ function multiPanel() {
     el('div', { className: 'row' }, btn('⇤ Esquerda', () => al('l')), btn('↔ Centro', () => al('c')), btn('⇥ Direita', () => al('r'))),
     el('div', { className: 'row' }, btn('⤒ Topo', () => al('t')), btn('↕ Meio', () => al('m')), btn('⤓ Base', () => al('b'))),
     el('div', { className: 'row' }, btn('Espaçar na horizontal', () => dist('x')), btn('Espaçar na vertical', () => dist('y'))),
+    el('div', { className: 'row' }, btn('Girar 90°', () => apply(() => { for (const i of g) if (i.type !== 'grid') i.rot = ((((i.rot || 0) + 90) + 180) % 360) - 180; })), btn('Zerar rotação', () => apply(() => { for (const i of g) i.rot = 0; }))),
     el('div', { className: 'row' }, btn('Mesmo tamanho do último', () => apply(() => { const m = P().items.find(i => i.id === view.sel); for (const i of g) { i.w = m.w; i.h = m.h; } }))),
     el('div', { className: 'row' }, btn('Duplicar', () => dupSel()), btn('Excluir', () => upd(() => { const p = P(); p.items = p.items.filter(i => !isSel(i.id)); setIds([]); }), 'danger')));
   return box;
@@ -439,6 +458,8 @@ function renderRight() {
     if (!it) return R.append(el('p', { className: 'note', textContent: 'Nenhum item selecionado. Clique num item da tela, ou desenhe um retângulo no fundo para selecionar vários.' }));
     R.append(el('h3', { textContent: ({ slot: 'Capa solta', image: 'Imagem', video: 'Vídeo', text: 'Texto', button: 'Botão', grid: 'Grade', cover: 'Capa', title: 'Nome do jogo', description: 'Descrição', trailer: 'Trailer', play: 'Botão Jogar' })[it.type] }));
     const set = (k, v) => upd(() => { it[k] = v; if (it.type === 'grid') fixGrid(it); });
+    if (it.type !== 'grid') R.append(fld(`Rotação: ${it.rot || 0}°`, rng(it.rot || 0, -180, 180, v => { it.rot = v; renderCanvas(); }, () => renderRight())), el('div', { className: 'row' }, btn('Zerar', () => set('rot', 0)), btn('90°', () => set('rot', 90)), btn('180°', () => set('rot', 180)), btn('−90°', () => set('rot', -90))), el('p', { className: 'note', textContent: 'Também dá para girar arrastando a bolinha branca acima do item (Shift: de 15 em 15°).' }));
+    else R.append(el('p', { className: 'note', textContent: 'Grades não giram. Use "Separar em capas soltas" para girar cada capa.' }));
     R.append(el('div', { className: 'row' }, fld('X', num(it.x, v => set('x', v))), fld('Y', num(it.y, v => set('y', v)))),
       el('div', { className: 'row' }, fld('Largura', num(it.w, v => set('w', Math.max(10, v)))), fld('Altura', num(it.h, v => set('h', Math.max(10, v))))));
     if (it.type === 'image' || it.type === 'video') R.append(btn('Trocar arquivo', async () => { const [n] = await pickMedia(); if (n) set('asset', n); }), el('br'), el('br'), fld('Encaixe', sel_(it.fit, [['contain', 'Mostrar inteira'], ['cover', 'Preencher']], v => set('fit', v))));

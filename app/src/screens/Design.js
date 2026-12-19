@@ -72,7 +72,7 @@ export function renderDesign(def, ctx) {
       ? h('video', { class: 'dbg', src: page.url, autoplay: true, loop: true, muted: true, playsInline: true })
       : h('img', { class: 'dbg', src: page.url, alt: '' }));
     for (const it of L.items) {
-      const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
+      const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}`;
       const text = `font-size:${it.size}px;color:${it.color};font-weight:${it.bold ? 800 : 400};justify-content:${{ left: 'flex-start', center: 'center', right: 'flex-end' }[it.align] || 'flex-start'};text-align:${it.align}`;
       let node = null;
       if (it.type === 'image') node = it.url ? h('img', { class: 'ditem', src: it.url, alt: '', style: `${style};object-fit:${it.fit}` }) : null;
@@ -90,7 +90,7 @@ export function renderDesign(def, ctx) {
       } else if (it.type === 'grid' || it.type === 'slot') {
         for (const c of it.cells) {
           const x = c.it;
-          canvas.append(h('button', { type: 'button', class: 'dcell', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px`, 'aria-label': x.label, onclick: x.click },
+          canvas.append(h('button', { type: 'button', class: 'dcell', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}`, 'aria-label': x.label, onclick: x.click },
             x.img ? h('img', { src: x.img, alt: '', style: `object-fit:${it.fit}`, onerror: e => e.target.remove() }) : h('span', { class: x.plus ? 'dplus' : 'dletters' }, x.plus ? '+' : x.label.slice(0, 2).toUpperCase()),
             it.names ? h('span', { class: 'dname', style: `font-size:${Math.max(12, Math.min(26, c.w / 9))}px` }, x.label) : null));
         }

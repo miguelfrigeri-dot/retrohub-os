@@ -21,6 +21,7 @@ function item(i, n, kind) {
   if (!types.includes(i?.type)) return null;
   const t = i.type;
   const o = { id: id(i.id, `i${n}`), type: t, x: num(i.x, -3000, 9000, 0), y: num(i.y, -3000, 9000, 0), w: num(i.w, 10, 6000, 200), h: num(i.h, 10, 6000, 200) };
+  if (t !== 'grid') o.rot = num(i.rot, -360, 360, 0);
   if (t === 'image' || t === 'video') Object.assign(o, { asset: asset(i.asset), fit: one(i.fit, ['contain', 'cover']) });
   if (['text', 'button', 'title', 'description', 'play'].includes(t)) Object.assign(o, { text: text(i.text, 2000), size: num(i.size, 8, 300, 28), bold: !!i.bold, color: hex(i.color, '#ffffff'), align: one(i.align, ['left', 'center', 'right']) });
   if (t === 'button' || t === 'play') Object.assign(o, { asset: asset(i.asset), fill: hex(i.fill, '#2b7fff'), radius: num(i.radius, 0, 100, 12), action: t === 'play' ? 'play' : (ACTION.test(i.action) ? i.action : 'next') });
