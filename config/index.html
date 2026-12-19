@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RetroHub Designer</title>
+<title>RetroHub Config</title>
 <style>
 :root { --bg: #11151c; --panel: #1a2029; --line: #2c3644; --text: #e8edf4; --dim: #8d99aa; --accent: #3da9fc; color-scheme: dark; }
 * { box-sizing: border-box; }
@@ -58,14 +58,15 @@ label.top { color: var(--dim); font-size: 13px; } label.top select { margin-left
 #toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #223; border: 1px solid var(--accent); border-radius: 8px; padding: 8px 16px; display: none; z-index: 9; }
 .appsw { display: inline-flex; gap: 4px; } .appsw button { padding: 5px 12px; }
 #studioBox { display: none; flex: 1; min-height: 0; } #studioFrame { width: 100%; height: 100%; border: 0; background: #0d1226; }
-body.tema .dz, body.tema main, body.tema .pages { display: none !important; } body.tema #studioBox { display: block; }
+body:not([data-m=org]) .dz, body:not([data-m=org]) main, body:not([data-m=org]) .pages { display: none !important; } body[data-m=tema] #studioBox { display: block; }
+#formBox { display: none; overflow: auto; padding: 22px; } body[data-m=pack] #formBox, body[data-m=init] #formBox { display: block; flex: 1; } #formBox .card { max-width: 720px; margin: 0 auto; } #formBox h2 { margin: 0 0 6px; } #formBox .note { opacity: .75; } #formBox .f { display: grid; gap: 4px; margin: 10px 0; } #formBox ul { margin: 6px 0; padding-left: 18px; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } aside { max-height: 40vh; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>RetroHub <b>Designer</b></h1>
-  <span class="appsw"><button id="goTelas" class="on">Telas</button><button id="goTema">Tema (fundo, cores, capas)</button></span>
+  <h1>RetroHub <b>Config</b></h1>
+  <span class="appsw"><button id="goTema" data-m="tema">1 · Tema</button><button id="goOrg" data-m="org" class="on">2 · Organização</button><button id="goPack" data-m="pack">3 · Pacote</button><button id="goInit" data-m="init">4 · Inicialização</button></span>
   <div id="screens" class="dz"></div>
   <label class="top dz" id="modewrap">Passar de tela: <select id="mode"></select></label>
   <label class="top dz" id="clickwrap">Ao clicar no jogo: <select id="click"></select></label>
@@ -84,6 +85,7 @@ body.tema .dz, body.tema main, body.tema .pages { display: none !important; } bo
   <aside id="right"></aside>
 </main>
 <div class="pages" id="pages"></div>
+<div id="formBox"></div>
 <div id="studioBox"><iframe id="studioFrame" title="Tema"></iframe></div>
 <div id="toast"></div>
 <script type="text/html" id="studioSrc"><!doctype html>
@@ -140,7 +142,7 @@ main { position: relative; overflow: hidden; }
 </head>
 <body>
 <aside>
-  <h1>RetroHub <b>Studio</b></h1>
+  <h1><b>Tema</b> do console</h1>
   <p>Monte o visual, salve e importe no RetroHub.</p>
   <h2>Projeto</h2>
   <label>O que personalizar
@@ -406,14 +408,17 @@ function exportJson() {
     screens: doc.screens
   };
 }
-async function save() {
+async function rhtelaFiles() {
   const files = [{ name: 'tela.json', data: new TextEncoder().encode(JSON.stringify(exportJson())) }];
   for (const n of used()) { const a = assets.get(n); if (a) files.push({ name: n, data: new Uint8Array(await a.blob.arrayBuffer()) }); }
-  const blob = makeZip(files), a = document.createElement('a');
+  return files;
+}
+async function save() {
+  const blob = makeZip(await rhtelaFiles()), a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `${(doc.console.name || doc.name || 'tela').replace(/[^\w .()-]/g, '_')}.rhtela`;
   a.click();
-  toast(`Salvo (${(blob.size / 1048576).toFixed(1)} MB). Copie para o pendrive ou ponha dentro do .zip do console.`);
+  toast(`Salvo (${(blob.size / 1048576).toFixed(1)} MB). Para levar junto com o emulador, use a aba 3 · Pacote.`);
 }
 async function openFile(file) {
   try {
@@ -698,7 +703,7 @@ function renderLeft() {
 
 function renderRight() {
   const R = $('#right'), s = S(), p = P(), it = sel();
-  const tabs = el('div', { className: 'tabs' }, [['item', 'Item'], ['page', 'Página'], ['screen', 'Tela'], ['pack', 'Console']].map(([k, l]) => btn(l, () => { view.tab = k; renderRight(); }, view.tab === k ? 'on' : '')));
+  const tabs = el('div', { className: 'tabs' }, [['item', 'Item'], ['page', 'Página'], ['screen', 'Tela']].map(([k, l]) => btn(l, () => { view.tab = k; renderRight(); }, view.tab === k ? 'on' : '')));
   R.replaceChildren(tabs);
   if (view.tab === 'item') {
     if (!it && ids().length > 1) return R.append(multiPanel());
@@ -768,16 +773,6 @@ function renderRight() {
       el('div', { className: 'row' }, btn('16:9 (1280×720)', () => upd(() => { s.w = 1280; s.h = 720; })), btn('4:3 (1024×768)', () => upd(() => { s.w = 1024; s.h = 768; }))));
     if (view.screen !== 'details') R.append(fld('Ao clicar', sel_(s.onClick, [['details', 'Abrir os detalhes'], ['launch', 'Jogar direto']], v => upd(() => { s.onClick = v; }))));
     R.append(el('p', { className: 'note', textContent: view.screen === 'games' ? 'Em "Detalhes do jogo" você monta a tela que abre ao clicar num jogo.' : '' }));
-  }
-  if (view.tab === 'pack') {
-    const c = doc.console;
-    R.append(el('p', { className: 'note', textContent: 'Opcional. Só preencha se este arquivo for ficar dentro do .zip de um console (ex.: Yuzu.zip com Switch.rhtela, Capa.png e 3D.glb).' }),
-      fld('Nome do arquivo/tela', txt(doc.name, v => { doc.name = v; })),
-      fld('Nome do console', txt(c.name, v => { c.name = v; })), fld('Nome curto', txt(c.shortName, v => { c.shortName = v; })),
-      fld('Extensões dos jogos', txt(c.extensions, v => { c.extensions = v; })),
-      fld('Emulador dentro do .zip (caminho)', txt(c.executable, v => { c.executable = v; })),
-      fld('Argumentos (um por linha)', txt(c.arguments, v => { c.arguments = v; }, true)),
-      el('div', { className: 'row' }, fld('Capa do console', txt(c.cover, v => { c.cover = v; })), fld('Modelo 3D', txt(c.model, v => { c.model = v; }))));
   }
 }
 
@@ -854,15 +849,113 @@ render();
 history_();
 
 // ---------- modo Tema (antigo Studio) ----------
-function showApp(tema) {
-  document.body.classList.toggle('tema', tema);
-  $('#goTelas').classList.toggle('on', !tema); $('#goTema').classList.toggle('on', tema);
-  const f = $('#studioFrame');
-  if (tema && !f.srcdoc) f.srcdoc = $('#studioSrc').textContent.replace(/<\\\/script>/g, '<' + '/script>');
-  if (!tema) { try { render(); } catch {} }
+// ---------- 3 · Pacote: console completo (emulador + capa + modelo + tela) ----------
+const pack = { files: [], exe: '', cover: null, model: null };
+const LEIA_PACOTE = name => `LEIA-ME — pacote do console "${name}"
+
+COMO INSTALAR
+1. Copie este .zip para um pendrive (ou deixe no computador).
+2. Abra o RetroHub e entre com a sua senha.
+3. Vá em "Emuladores" e clique em "Pacote .zip". Escolha este arquivo.
+4. O console aparece na tela inicial com a capa, o modelo 3D e a organização de telas que vieram aqui.
+5. Entre no console, clique em "Pasta de ROMs" e escolha onde estão os seus jogos.
+
+JOGOS (ROMs)
+- Cada jogo pode ser um arquivo solto na pasta de ROMs, ou uma pasta/.zip com o nome do jogo contendo:
+  o arquivo do jogo, Capa.png, Descrição.txt e (opcional) Trailer.mp4.
+- Para instalar um jogo .zip: abra o console e clique em "+ Jogo (.zip)".
+
+IMPORTANTE
+- Este pacote não traz jogos nem BIOS. Use apenas jogos e BIOS que você tem direito de usar.
+- Confira a origem do emulador antes de abrir. Nenhum emulador vem configurado no RetroHub: o que está aqui foi escolhido por quem montou o pacote.
+- Manual completo: https://github.com/miguelfrigeri-dot/retrohub-os (arquivo LEIA-ME.md na página de Releases).
+`;
+const safeName = (n, f = 'arquivo') => (n || f).replace(/[^\w .()-]/g, '_');
+const bytes = async f => new Uint8Array(await f.arrayBuffer());
+function buildPack() {
+  const c = doc.console, B = $('#formBox');
+  const exeSel = el('select', { onchange: e => { pack.exe = e.target.value; c.executable = pack.exe; } }, el('option', { value: '', textContent: '(escolha o arquivo que abre os jogos)' }), ...pack.files.map(f => el('option', { value: f.name, textContent: f.name, selected: f.name === pack.exe })));
+  const pick = (accept, multiple, on) => el('input', { type: 'file', accept, multiple, onchange: e => { on([...e.target.files]); buildPack(); } });
+  const list = pack.files.length ? el('ul', {}, ...pack.files.map(f => el('li', { textContent: `${f.name} (${(f.size / 1048576).toFixed(1)} MB)` }))) : el('p', { className: 'note', textContent: 'Nenhum arquivo de emulador ainda.' });
+  B.replaceChildren(el('div', { className: 'card' },
+    el('h2', { textContent: 'Pacote do console' }),
+    el('p', { className: 'note', textContent: 'Junta tudo num .zip: o emulador, a capa, o modelo 3D e a organização feita na aba 2. Dentro do RetroHub: Emuladores → Pacote .zip. Nenhum emulador vem pronto: você escolhe o seu aqui.' }),
+    fld('Nome do console', txt(c.name, v => { c.name = v; })),
+    el('div', { className: 'row' }, fld('Nome curto', txt(c.shortName, v => { c.shortName = v; })), fld('Extensões dos jogos (ex.: .nes .sfc)', txt(c.extensions, v => { c.extensions = v; }))),
+    fld('Argumentos do emulador (um por linha; {rom} = o jogo)', txt(c.arguments, v => { c.arguments = v; }, true)),
+    el('h3', { textContent: 'Emulador' }),
+    el('p', { className: 'note', textContent: 'Escolha o executável e, se o emulador precisar, as outras DLLs/arquivos dele (selecione todos juntos). Arquivos muito grandes ficam pesados aqui no navegador.' }),
+    fld('Arquivos do emulador', pick('', true, fs => { pack.files = fs; if (!fs.some(f => f.name === pack.exe)) pack.exe = fs.length === 1 ? fs[0].name : ''; c.executable = pack.exe; })), list,
+    fld('Qual deles abre os jogos?', exeSel),
+    el('h3', { textContent: 'Visual' }),
+    fld(`Capa do console ${pack.cover ? '— ' + pack.cover.name : ''}`, pick('image/*', false, fs => { pack.cover = fs[0] || null; })),
+    fld(`Modelo 3D (.glb) ${pack.model ? '— ' + pack.model.name : ''}`, pick('.glb', false, fs => { pack.model = fs[0] || null; })),
+    el('p', { className: 'note', textContent: 'A tela (organização de emuladores/jogos/detalhes) vem da aba 2 · Organização, do jeito que está agora.' }),
+    el('div', { className: 'row' }, btn('Gerar pacote .zip', makePack, 'primary'))));
 }
-$('#goTelas').onclick = () => showApp(false);
-$('#goTema').onclick = () => showApp(true);
+async function makePack() {
+  const c = doc.console;
+  if (!c.name.trim()) return toast('Dê um nome ao console.');
+  if (pack.files.length && !pack.exe) return toast('Escolha qual arquivo abre os jogos.');
+  const dir = safeName(c.name.trim());
+  const files = [];
+  for (const f of pack.files) files.push({ name: `${dir}/${safeName(f.name)}`, data: await bytes(f) });
+  if (pack.cover) { const ext = (pack.cover.name.split('.').pop() || 'png').toLowerCase(); c.cover = `Capa.${ext}`; files.push({ name: `${dir}/${c.cover}`, data: await bytes(pack.cover) }); } else c.cover = '';
+  if (pack.model) { c.model = '3D.glb'; files.push({ name: `${dir}/3D.glb`, data: await bytes(pack.model) }); } else c.model = '';
+  c.executable = pack.exe ? safeName(pack.exe) : '';
+  const tela = makeZip(await rhtelaFiles());
+  files.push({ name: `${dir}/${dir}.rhtela`, data: new Uint8Array(await tela.arrayBuffer()) });
+  files.push({ name: `${dir}/LEIA-ME.txt`, data: new TextEncoder().encode(LEIA_PACOTE(c.name.trim())) });
+  const blob = makeZip(files), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `${dir}.zip`; a.click();
+  toast(`Pacote gerado (${(blob.size / 1048576).toFixed(1)} MB). O LEIA-ME vai dentro dele.`);
+}
+
+// ---------- 4 · Inicialização: nome, senha e primeiro emulador (.rhinit) ----------
+const init = { name: '', p1: '', p2: '', cname: '', cshort: '', ext: '', exe: '', args: '{rom}', roms: '' };
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+function buildInit() {
+  const B = $('#formBox'), t = (k, area, type) => { const n = el(area ? 'textarea' : 'input', { value: init[k], rows: 2, oninput: e => { init[k] = e.target.value; } }); if (!area) n.type = type || 'text'; return n; };
+  B.replaceChildren(el('div', { className: 'card' },
+    el('h2', { textContent: 'Inicialização' }),
+    el('p', { className: 'note', textContent: 'Cria o arquivo .rhinit que o RetroHub pede na primeira vez que abre: seu nome, sua senha (sem ela ninguém joga nem edita nada) e, se quiser, o primeiro emulador já configurado. Você também pode fazer tudo isso direto no RetroHub, sem este arquivo.' }),
+    fld('Seu nome', t('name')), el('div', { className: 'row' }, fld('Senha (mínimo 4)', t('p1', false, 'password')), fld('Repita a senha', t('p2', false, 'password'))),
+    el('h3', { textContent: 'Primeiro emulador (opcional)' }),
+    el('p', { className: 'note', textContent: 'O caminho é o do emulador no computador onde o RetroHub vai rodar (ex.: /usr/games/mgba-qt ou C:\\Emuladores\\mgba.exe). Deixe em branco para configurar depois.' }),
+    el('div', { className: 'row' }, fld('Nome do console', t('cname')), fld('Nome curto', t('cshort'))),
+    fld('Extensões dos jogos (ex.: .gba)', t('ext')), fld('Caminho do emulador', t('exe')),
+    fld('Argumentos (um por linha)', t('args', true)), fld('Pasta das ROMs (opcional)', t('roms')),
+    el('p', { className: 'note', textContent: 'O arquivo guarda só uma impressão digital da senha, nunca a senha. Mesmo assim, use uma senha boa e apague o .rhinit depois de usar.' }),
+    el('div', { className: 'row' }, btn('Gerar .rhinit', makeInit, 'primary'))));
+}
+async function makeInit() {
+  if (!init.name.trim()) return toast('Informe seu nome.');
+  if (init.p1.length < 4) return toast('A senha precisa ter pelo menos 4 caracteres.');
+  if (init.p1 !== init.p2) return toast('As senhas não são iguais.');
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 150000;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(init.p1), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+  const list = s => s.split(/[\s,;]+/).filter(Boolean).map(x => (x.startsWith('.') ? x : '.' + x).toLowerCase());
+  const out = { format: 'retrohub-init', version: 1, account: { name: init.name.trim(), salt: b64(salt), iter, hash: b64(bits) } };
+  if (init.cname.trim()) out.console = { name: init.cname.trim(), shortName: init.cshort.trim(), extensions: list(init.ext), executable: init.exe.trim(), arguments: init.args.split('\n').map(x => x.trim()).filter(Boolean), romDir: init.roms.trim() };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+  a.download = 'inicio.rhinit'; a.click();
+  toast('Arquivo gerado. Copie para o pendrive e use "Tenho um arquivo .rhinit" na primeira vez que abrir o RetroHub.');
+}
+
+function showApp(m) {
+  document.body.dataset.m = m;
+  for (const b of document.querySelectorAll('.appsw button')) b.classList.toggle('on', b.dataset.m === m);
+  const f = $('#studioFrame');
+  if (m === 'tema' && !f.srcdoc) f.srcdoc = $('#studioSrc').textContent.replace(/<\\\/script>/g, '<' + '/script>');
+  if (m === 'org') { try { render(); } catch {} }
+  if (m === 'pack') buildPack();
+  if (m === 'init') buildInit();
+}
+for (const b of document.querySelectorAll('.appsw button')) b.onclick = () => showApp(b.dataset.m);
+showApp('org');
+
 </script>
 </body>
 </html>

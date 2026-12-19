@@ -48,17 +48,8 @@ libnotify4
 xdg-utils
 fonts-dejavu
 fonts-noto-color-emoji
-# Emuladores de código aberto
-nestopia
-mednafen
-mupen64plus-video-rice
-mupen64plus-ui-console
-mupen64plus-audio-sdl
-mupen64plus-input-sdl
-mupen64plus-rsp-hle
-mupen64plus-video-glide64mk2
-dolphin-emu
-mgba-qt
+# Nenhum emulador vem no sistema: você instala os seus (veja o LEIA-ME).
+
 # Instalador
 calamares
 calamares-settings-debian

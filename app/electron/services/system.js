@@ -55,33 +55,4 @@ const openInstaller = () => {
 };
 const power = action => run('systemctl', [action === 'reboot' ? 'reboot' : 'poweroff']);
 
-/** Emuladores que já vêm no RetroHub OS, por console de demonstração. */
-const EMULATORS = {
-  'demo-nes': { path: '/usr/games/nestopia', arguments: ['{rom}'], fullscreenArgs: ['-f'], dir: 'NES' },
-  'demo-snes': { path: '/usr/games/mednafen', arguments: ['{rom}'], fullscreenArgs: ['-video.fs', '1'], dir: 'SNES' },
-  'demo-n64': { path: '/usr/games/mupen64plus', arguments: ['{rom}'], fullscreenArgs: ['--fullscreen'], dir: 'Nintendo 64' },
-  'demo-gamecube': { path: '/usr/games/dolphin-emu', arguments: ['-b', '-e', '{rom}'], fullscreenArgs: ['-C', 'Dolphin.Display.Fullscreen=True'], dir: 'GameCube' },
-  'demo-wii': { path: '/usr/games/dolphin-emu', arguments: ['-b', '-e', '{rom}'], fullscreenArgs: ['-C', 'Dolphin.Display.Fullscreen=True'], dir: 'Wii' },
-  'demo-gba': { path: '/usr/games/mgba-qt', arguments: ['{rom}'], fullscreenArgs: ['-f'], dir: 'Game Boy Advance' }
-};
-
-/** Primeira inicialização: liga cada console ao emulador instalado e cria as pastas de ROMs. */
-function configureConsoles(store) {
-  if (store.data.osConfigured) return;
-  const base = path.join(os.homedir(), 'ROMs');
-  // Não há emulador de PlayStation 2 no sistema; o cartão de exemplo sai.
-  store.data.consoles = store.data.consoles.filter(c => c.id !== 'demo-ps2');
-  for (const c of store.data.consoles) {
-    const e = EMULATORS[c.id];
-    if (!e) continue;
-    const dir = path.join(base, e.dir);
-    fs.mkdirSync(dir, { recursive: true });
-    Object.assign(c, { demo: false, description: '', source: 'RetroHub OS' });
-    Object.assign(c.emulator, { path: e.path, arguments: e.arguments, fullscreenArgs: e.fullscreenArgs, fullscreen: true });
-    c.roms.directory = dir;
-  }
-  store.data.osConfigured = true;
-  store.save();
-}
-
-module.exports = { isOS, status, wifiList, wifiConnect, setVolume, openFiles, openInstaller, power, configureConsoles, fields, EMULATORS };
+module.exports = { isOS, status, wifiList, wifiConnect, setVolume, openFiles, openInstaller, power, fields };

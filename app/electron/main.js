@@ -53,7 +53,6 @@ else app.whenReady().then(() => {
   });
 
   const asOS = system.isOS();
-  if (asOS) system.configureConsoles(store);
   register({ store, consolesDir, userDir, fileUrl, previews });
   Menu.setApplicationMenu(null);
 

@@ -10,6 +10,7 @@ import { Manage, configure, editTheme } from '../screens/ConsoleDetails.js';
 import { Settings } from '../screens/Settings.js';
 import { System } from '../screens/System.js';
 import { install } from '../screens/PackageInstaller.js';
+import { gate, lock } from '../screens/Auth.js';
 
 const NAV = [['home', '⌂ Início'], ['library', '☰ Biblioteca'], ['history', '↺ Histórico'], ['favorites', '★ Favoritos'], ['manage', '▦ Emuladores'], ['settings', '⚙ Configurações']];
 let route = 'home', shown = '';
@@ -47,19 +48,22 @@ function render() {
 
 async function start() {
   store.state = await api.invoke('state:get');
+  const firstTime = !!store.state.setup;
+  if (store.state.setup || store.state.locked) store.state = await gate(store.state);
   const { os } = store.state;
   if (os) NAV.push(['system', '◉ Sistema']);
   document.getElementById('nav').append(...NAV.map(([r, label]) => h('button', { type: 'button', 'data-route': r, onclick: () => go(r) }, label)));
   // Como sistema operacional não há janela para minimizar ou fechar.
-  document.getElementById('controls').append(button('⚙', () => go('settings'), 'flat'), ...(os
+  document.getElementById('controls').append(button('🔒', lock, 'flat'), button('⚙', () => go('settings'), 'flat'), ...(os
     ? [button('◉', () => go('system'), 'flat')]
     : [button('—', () => call('window:minimize'), 'flat'), button('▢', () => call('window:maximize'), 'flat'), button('✕', () => call('window:close'), 'flat close')]));
 
   store.render = render;
   document.getElementById('version').textContent = `RetroHub${os ? ' OS' : ''} v${store.state.version}`;
-  route = store.state.lastScreen || 'home';
+  route = firstTime ? 'manage' : (store.state.lastScreen || 'home');
   render();
   if (store.state.warning) toast(store.state.warning, 'error');
+  if (firstTime && !store.state.consoles.length) toast('Agora configure o seu primeiro emulador.');
 
   setupInput({
     back: () => { const m = topModal(); if (m) m.close(); else if (route !== 'home') go('home'); },

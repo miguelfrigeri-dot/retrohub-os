@@ -64,16 +64,17 @@ test('argumentos não passam pelo shell e preservam espaços', async () => {
 test('sistema: lê a saída do nmcli e configura os consoles', () => {
   const system = require('../electron/services/system');
   assert.deepEqual(system.fields('*:80:WPA2:Casa\\:2'), ['*', '80', 'WPA2', 'Casa:2']);
-  const { Storage } = require('../electron/services/storage');
-  const home = tmp(), old = process.env.HOME;
-  process.env.HOME = home;
-  try {
-    const store = new Storage(tmp());
-    system.configureConsoles(store);
-    assert.ok(!store.data.consoles.some(c => c.id === 'demo-ps2'));
-    assert.equal(store.console('demo-nes').emulator.path, '/usr/games/nestopia');
-    assert.ok(fs.existsSync(path.join(home, 'ROMs', 'Wii')));
-  } finally { process.env.HOME = old; }
+});
+test('conta: senha confere e arquivo inválido é recusado', () => {
+  const auth = require('../electron/services/auth');
+  const a = auth.create(' Miguel ', 'segredo');
+  assert.equal(a.name, 'Miguel');
+  assert.ok(auth.check(a, 'segredo'));
+  assert.ok(!auth.check(a, 'errada'));
+  assert.deepEqual(auth.validate(a), a);
+  assert.throws(() => auth.create('x', '12'), /4 caracteres/);
+  assert.throws(() => auth.validate({ ...a, iter: 5 }), /inválido/);
+  assert.throws(() => auth.validate({ ...a, hash: 'AA==' }), /inválido/);
 });
 test('tema do Studio: aceita imagens válidas e recusa o resto', () => {
   const { parseThemeFile } = require('../electron/services/theme-file');

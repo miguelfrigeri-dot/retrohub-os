@@ -1,8 +1,5 @@
 name: Gerar imagem Raspberry Pi
 on:
-  push:
-    branches: [main]
-    paths: ['app/**', 'os-pi/**', 'os/config/includes.chroot/etc/xdg/openbox/**', '.github/workflows/pi.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,10 +1,10 @@
 # RetroHub OS
 
-🎨 **RetroHub Designer**: app para montar as telas de emuladores, jogos e detalhes do jogo (arrastar, girar, fundos, botões, capas vazias etc.) e salvar em `.rhtela`. Baixe `RetroHubDesigner.html` em Releases (ele também faz os temas, na aba "Tema") e veja o capítulo 4 do Manual.
+🎨 **RetroHub Config**: um arquivo só com quatro abas: Tema, Organização das telas (arrastar, girar, fundos, botões...), Pacote de console (emulador + capa + modelo + telas num .zip) e Inicialização (nome, senha, primeiro emulador). Baixe `RetroHubConfig.html` em Releases e veja o capítulo 4 do Manual.
 
 Sistema baseado no Debian 13 que liga direto no RetroHub.
 
-📖 **[Manual completo](docs/MANUAL.md)**: instalação, telas, emuladores, ROMs, o RetroHub Designer (telas e temas).
+📖 **[Manual completo](docs/MANUAL.md)**: instalação, telas, emuladores, ROMs, o RetroHub Config.
 
 ## Baixar e instalar
 1. Abra **Releases** (lado direito desta página) e baixe `RetroHubOS.iso`.
@@ -16,9 +16,8 @@ Sistema baseado no Debian 13 que liga direto no RetroHub.
 ## Jogos
 Copie para a pasta `ROMs` (**Sistema → Abrir arquivos**). Nenhum jogo ou BIOS está incluído.
 
-## Emuladores incluídos
-Nestopia (NES), Mednafen (SNES), Mupen64Plus (Nintendo 64), Dolphin (GameCube e Wii), mGBA (Game Boy Advance).
-PlayStation 2 não está incluído.
+## Emuladores
+Nenhum emulador vem incluído nem configurado: você instala os seus (veja o `LEIA-ME.md`, que acompanha cada download). Na primeira vez o RetroHub pede um nome e uma senha.
 
 Sair de um jogo: **Alt+F4**.
 

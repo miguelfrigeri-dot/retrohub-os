@@ -2,6 +2,7 @@ import { h, button } from '../app/dom.js';
 import { call } from '../app/store.js';
 import { field, pathField } from './ConsoleDetails.js';
 import { toast } from '../components/modal.js';
+import { changePassword, lock } from './Auth.js';
 
 export function Settings({ state }) {
   const s = state.settings;
@@ -33,8 +34,11 @@ export function Settings({ state }) {
           button('Importar tema .rhtheme (tela inicial)', () => call('theme:import', { id: '' })),
           state.homeTheme ? button('Remover tema importado', () => call('theme:clearHome')) : null),
         h('div', { class: 'row' },
-          button('Importar tela do Designer', () => call('design:import', { id: '' })),
+          button('Importar tela (.rhtela)', () => call('design:import', { id: '' })),
           state.design ? button('Voltar às telas padrão', () => call('design:clear', { id: '' })) : null)),
+      group('Conta',
+        h('p', { class: 'note' }, `Conta: ${state.account?.name || ''}. Sem a senha ninguém joga nem edita.`),
+        h('div', { class: 'row' }, button('Trocar senha', changePassword), button('Trancar agora', lock))),
       group('Animações',
         check('rotation', 'Rotação 3D'),
         range('rotationSpeed', 'Velocidade da rotação', .3, 2.5, .1),

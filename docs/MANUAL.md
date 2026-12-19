@@ -3,7 +3,7 @@
 1. [Instalação](#1-instalação)
 2. [Utilidades: o que há em cada tela](#2-utilidades)
 3. [Emuladores, ROMs e personalização](#3-emuladores-e-roms)
-4. [RetroHub Designer](#4-retrohub-designer)
+4. [RetroHub Config](#4-retrohub-config)
 
 ---
 
@@ -117,22 +117,26 @@ Ao clicar em um jogo: **Jogar**, **Favoritar**, **Escolher capa**, **Abrir local
 | Trocar de seção | | L1 / R1 |
 | Sair do jogo | Alt+F4 | (use o teclado) |
 
+### 2.7 Conta e senha
+Na primeira vez que o RetroHub abre, aparece a tela **Bem-vindo**: você cria seu **nome** e sua **senha**. Depois disso, toda vez que abrir, é preciso digitar a senha: sem ela ninguém joga, edita ou importa nada. Em seguida você configura o seu primeiro emulador (capítulo 3).
+
+- **Já tem um arquivo `.rhinit`?** Use **Tenho um arquivo .rhinit**. Ele é feito na aba **4 · Inicialização** do RetroHub Config e já traz nome, senha e o primeiro emulador.
+- **Trancar agora:** botão 🔒 no topo ou **Configurações → Conta**. **Trocar senha:** também em Configurações → Conta.
+- **Esqueci a senha:** não existe recuperação. Para zerar, apague o arquivo `retrohub.json` da pasta de configurações (`.config/RetroHub`, use **Sistema → Abrir arquivos** e mostre arquivos ocultos). Isso apaga os consoles configurados, não as suas ROMs.
+
 ---
 
 ## 3. Emuladores e ROMs
 
-### 3.1 O que já vem instalado
+### 3.1 Nenhum emulador vem pronto
+O RetroHub OS e o aplicativo **não trazem emuladores** nem consoles configurados. Você escolhe os seus:
 
-| Console | Emulador | Extensões | Pasta em `ROMs` |
-|---|---|---|---|
-| NES | Nestopia | .nes | NES |
-| SNES | Mednafen | .sfc .smc | SNES |
-| Nintendo 64 | Mupen64Plus | .z64 .n64 .v64 | Nintendo 64 |
-| GameCube | Dolphin | .iso .rvz .gcm .ciso | GameCube |
-| Wii | Dolphin | .wbfs .iso .rvz .wad | Wii |
-| Game Boy Advance | mGBA | .gba | Game Boy Advance |
+1. **Pacote de console (.zip):** feito na aba **3 · Pacote** do RetroHub Config, com o emulador, a capa, o modelo 3D e a organização das telas. Na tela inicial: **+ Adicionar emulador → Pacote .zip** (capítulo 3.9).
+2. **Emulador que você já tem:** na tela inicial, **+ Adicionar emulador**, crie o console e escolha o executável do emulador e a pasta de ROMs (capítulo 3.4).
 
-Nenhum jogo ou BIOS vem junto. Use cópias que você tem o direito de usar. Arquivos `.zip` não são lidos: extraia antes. PlayStation 2 não vem incluído.
+No RetroHub OS o emulador precisa ser para **Linux 64 bits** (um AppImage ou uma pasta com o programa). Cada pacote traz o seu **LEIA-ME.txt** com os passos.
+
+Nenhum jogo ou BIOS vem junto. Use cópias que você tem o direito de usar. Arquivos `.zip` soltos de jogo não são lidos, exceto pelo botão **+ Jogo (.zip)** (capítulo 3.8).
 
 ### 3.2 Colocar jogos
 1. Conecte o pendrive com os jogos.
@@ -143,9 +147,7 @@ Nenhum jogo ou BIOS vem junto. Use cópias que você tem o direito de usar. Arqu
 Também dá para usar **+ Adicionar jogos** ou **Pasta de ROMs** para escolher outro local.
 
 ### 3.3 Configurar o controle dentro dos jogos
-- **Nestopia, Dolphin e mGBA:** abra o console → **Emulador → Abrir emulador (controles)**, ajuste nos menus e feche com Alt+F4.
-- **SNES (Mednafen):** com um jogo aberto, aperte **Alt+Shift+1** e siga as instruções.
-- **Nintendo 64 (Mupen64Plus):** não tem tela de ajustes. Controles comuns costumam ser detectados sozinhos.
+Abra o console → **Emulador → Abrir emulador (controles)**, ajuste nos menus do próprio emulador e feche com Alt+F4. Cada emulador tem o seu jeito: veja a documentação dele.
 
 ### 3.4 Editar um emulador
 Abra o console → **Emulador**:
@@ -170,13 +172,13 @@ Use **Testar emulador** para conferir e **Salvar**.
 
 O programa precisa ser **para Linux** (`.exe` não funciona). Copie-o para o disco antes de usar. Para um AppImage, nas propriedades do arquivo, em Permissões, permita a execução. Nem todo programa Linux roda sem instalar outras peças.
 
-### 3.6 Personalizar sem o Designer
+### 3.6 Personalizar sem o Config
 Abra o console → **Tema**: imagem de fundo, cores, transparência, bordas, sombras, fonte, transição, sons, fundo animado e estilo das capas. **Restaurar tema original** desfaz tudo.
 
 ### 3.7 Telas personalizadas
-As telas (início, lista de jogos e detalhes do jogo) são feitas no **RetroHub Designer** (capítulo 4) e importadas no RetroHub. Sem importar nada, vale o visual padrão.
+As telas (início, lista de jogos e detalhes do jogo) são feitas no **RetroHub Config** (capítulo 4, aba 2) e importadas no RetroHub. Sem importar nada, vale o visual padrão.
 
-- **Tela de emuladores (geral):** Configurações → Aparência → **Importar tela do Designer**. **Voltar às telas padrão** remove.
+- **Tela de emuladores (geral):** Configurações → Aparência → **Importar tela (.rhtela)**. **Voltar às telas padrão** remove.
 - **Telas de um console (jogos e detalhes):** abra o console → **Importar tela**. **Remover tela** desfaz. **Usar lista padrão** troca só por esta sessão.
 - Um arquivo importado em Configurações com telas de jogos e detalhes vale para todos os consoles que não tenham tela própria.
 
@@ -193,22 +195,21 @@ Dentro do console, **+ Jogo (.zip)** extrai um zip para a pasta de ROMs (numa pa
 Também funciona colocar os arquivos soltos na pasta de ROMs, com o mesmo nome do jogo (`Jogo.png`, `Jogo.txt`, `Jogo.mp4`). Uma capa escolhida à mão no RetroHub tem prioridade.
 
 ### 3.9 Pacote de console em .zip
-Em **+ Adicionar emulador → Pacote .zip**. Exemplo, `Yuzu.zip`:
+Em **+ Adicionar emulador → Pacote .zip**. O jeito mais fácil é gerar o pacote na aba **3 · Pacote** do RetroHub Config. Exemplo, `Yuzu.zip`:
 
 | Arquivo | Para quê |
 |---|---|
 | a pasta do emulador | o programa (precisa ser para Linux no RetroHub OS) |
-| `Switch.rhtela` | gerado no Designer: nome, extensões, caminho do emulador e as telas do console |
+| `Switch.rhtela` | nome, extensões, caminho do emulador e as telas do console |
 | `Capa.png` | a capa do console na tela de emuladores |
 | `3D.glb` | o modelo 3D (opcional) |
-
-No Designer, a aba **Console** guarda o nome, as extensões e o caminho do emulador dentro do zip (ex.: `Yuzu/yuzu`).
+| `LEIA-ME.txt` | como instalar, sempre incluído |
 
 ---
 
-## 4. RetroHub Designer
+## 4. RetroHub Config
 
-Editor separado (um arquivo `.html`, funciona sem internet) para montar as telas como num Canva. Baixe `RetroHubDesigner.html` em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest) e abra no Chrome, Edge ou Firefox, em outro computador (o RetroHub OS não tem navegador).
+Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · Tema** (visual do console), **2 · Organização** (as telas, como num Canva), **3 · Pacote** (junta emulador, capa, modelo e telas num .zip) e **4 · Inicialização** (nome, senha e primeiro emulador). Baixe `RetroHubConfig.html` em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest) e abra no Chrome, Edge ou Firefox, em outro computador (o RetroHub OS não tem navegador).
 
 **Três telas:** **Emuladores** (a grade de consoles), **Jogos** (a grade de jogos de um console) e **Detalhes do jogo** (abre ao clicar num jogo).
 
@@ -217,7 +218,7 @@ Editor separado (um arquivo `.html`, funciona sem internet) para montar as telas
 2. **Jogos sem grade:** **Capa solta** e **Várias capas soltas** criam capas que você arrasta para qualquer lugar e redimensiona, inclusive em curva, escada ou sobrepostas. O RetroHub preenche na ordem de leitura (de cima para baixo, da esquerda para a direita), como mostram os números nas capas. A **Grade** continua disponível e pode ser desfeita com **Separar em capas soltas**.
 3. **Mexer com o mouse:** arraste para mover, puxe as bolinhas dos quatro cantos para o tamanho, **Shift+clique** ou um retângulo no fundo selecionam vários (e aparecem botões de alinhar e espaçar). **Duplo clique** edita o texto. **Transparência e contorno:** todo item tem a barra **Transparência** e o **Contorno** (espessura e cor); com vários selecionados, valem para todos. **Imagem por cima da capa:** nas capas (soltas ou de grade) dá para pôr um PNG com transparência sobre a capa do jogo, como moldura de cartucho ou selo. **Capas vazias:** quando há menos jogos do que capas, cada capa (solta ou de grade) pode **esconder** o espaço (padrão), **mostrar uma moldura vazia** ou **mostrar uma imagem** sua. Capas vazias não podem ser clicadas. Elas têm cor, opacidade, contorno, cantos e imagem por cima próprios; o botão **Ver capas vazias** (embaixo) mostra como ficam. **Ctrl+Z** desfaz e **Ctrl+Y** (ou Ctrl+Shift+Z) refaz, até 150 passos; também há os botões **Desfazer** e **Refazer** no topo. Abrir outro arquivo zera o histórico. **Cantos arredondados:** todo item tem a barra **Cantos arredondados** (texto e nome ganham também a opção de fundo colorido, para o canto aparecer). Na aba **Página**, a barra de cima arredonda **todos** os itens da página de uma vez; com vários selecionados, só os selecionados. **Opções de cada capa (solta ou grade):** mostrar ou ocultar o nome, posição do nome (embaixo, no meio, em cima), tamanho do nome e **Ao clicar neste jogo** (abrir a tela de detalhes, jogar direto, ou o padrão da tela). Com várias capas selecionadas, os botões do painel aplicam isso a todas de uma vez. **Girar:** puxe a bolinha branca acima do item (Shift: de 15 em 15°; perto de 0°, 90° e 180° ela encaixa) ou use a barra **Rotação** no painel. Grades não giram: use **Separar em capas soltas**. Linhas rosa ajudam a alinhar. Setas movem 1 pixel (Shift, 10), Ctrl+D duplica, Delete apaga. Os números do painel são opcionais.
 4. Painel da direita: **Item** (posição, cores, ação do botão), **Página** (nome, cor e fundo em imagem, GIF ou vídeo), **Tela** e **Console**.
-**No topo do Designer** ficam sempre à vista: **Passar de tela** (botão para a próxima tela, rolagem vertical ou rolagem horizontal) e, na tela de jogos, **Ao clicar no jogo** (abrir a tela de detalhes ou jogar direto, sem tela nenhuma). No modo rolagem aparece uma faixa azul embaixo (ou ao lado) da tela: arraste para aumentá-la. **Botões com imagem:** selecione o botão e use **Usar imagem no botão** (PNG, JPG, WEBP ou GIF); o texto vira opcional.
+**No topo da aba 2** ficam sempre à vista: **Passar de tela** (botão para a próxima tela, rolagem vertical ou rolagem horizontal) e, na tela de jogos, **Ao clicar no jogo** (abrir a tela de detalhes ou jogar direto, sem tela nenhuma). No modo rolagem aparece uma faixa azul embaixo (ou ao lado) da tela: arraste para aumentá-la. **Botões com imagem:** selecione o botão e use **Usar imagem no botão** (PNG, JPG, WEBP ou GIF); o texto vira opcional.
 
 5. **Tela → Como passa de tela:**
    - **Botão para a próxima tela:** várias páginas, com botões de página. Se houver mais jogos do que cabem, o RetroHub repete a última página.
@@ -228,5 +229,14 @@ Editor separado (um arquivo `.html`, funciona sem internet) para montar as telas
 
 Nos textos use `{nome}`, `{console}` e `{tamanho}`. Vídeos grandes deixam o arquivo grande. Prefira `.mp4` (H.264) ou `.webm`.
 
-### Aba Tema (antigo Studio)
-No próprio `RetroHubDesigner.html`, clique em **Tema (fundo, cores, capas)** no topo. Ali você faz temas simples (fundo animado, cores e estilo das capas) e salva um `.rhtheme`, importado no RetroHub em **Tema → Importar tema (.rhtheme)**. Volte para **Telas** para montar as telas livres (`.rhtela`).
+### Aba 1 · Tema
+Clique em **1 · Tema** no topo. Ali você faz temas simples (fundo animado, cores e estilo das capas) e salva um `.rhtheme`, importado no RetroHub em **Tema → Importar tema (.rhtheme)**. Volte para **Telas** para montar as telas livres (`.rhtela`).
+
+### Aba 2 · Organização
+É tudo o que está descrito acima (telas de Emuladores, Jogos e Detalhes). Salve em `.rhtela`, ou leve-a dentro de um pacote.
+
+### Aba 3 · Pacote
+Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos do emulador (e qual deles abre os jogos), a capa e o modelo `.glb`. **Gerar pacote .zip** cria um zip com tudo, mais a tela da aba 2 e um **LEIA-ME.txt**. Arquivos de emulador muito grandes pesam no navegador.
+
+### Aba 4 · Inicialização
+Preencha seu nome, a senha e, se quiser, o primeiro emulador (caminho no computador de destino). **Gerar .rhinit** cria `inicio.rhinit`. Na primeira vez que o RetroHub abrir, use **Tenho um arquivo .rhinit**. O arquivo guarda só uma impressão digital da senha, nunca a senha, mas apague-o depois de usar.

@@ -12,6 +12,7 @@ const system = require('../services/system');
 const { parseThemeFile, nameKey } = require('../services/theme-file');
 const zipper = require('../services/zip');
 const design = require('../services/design');
+const auth = require('../services/auth');
 const { fresh, Storage, DEFAULT_SETTINGS, DEMOS } = require('../services/storage');
 
 module.exports = function register({ store, consolesDir, userDir, fileUrl, previews }) {
@@ -25,8 +26,13 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   let installAbort = null;
   const win = e => BrowserWindow.fromWebContents(e.sender);
 
+  // Com conta criada, nada funciona antes de digitar a senha (jogar, editar, importar...).
+  let unlocked = false;
+  const locked = () => !!store.data.account && !unlocked;
+  const OPEN = new Set(['state:get', 'auth:login', 'auth:setup', 'auth:importInit', 'system:power', 'system:volume', 'window:close']);
   const handle = (channel, fn) => ipcMain.handle(channel, async (e, payload) => {
     if (!e.senderFrame.url.startsWith('rh://app/')) return { ok: false, error: 'Origem não permitida.' };
+    if (locked() && !OPEN.has(channel)) return { ok: false, error: 'Digite a senha para continuar.' };
     try { return { ok: true, value: await fn(payload ?? {}, e) }; }
     catch (err) { return { ok: false, error: err.message }; }
   });
@@ -66,6 +72,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   };
   const state = () => {
     const d = store.data;
+    if (locked() || !d.account) return { locked: locked(), setup: !d.account, account: { name: d.account?.name || '' }, consoles: [], games: {}, settings: d.settings, os: system.isOS(), version: app.getVersion(), platform: process.platform };
     const games = {};
     for (const [id, list] of Object.entries(d.games)) {
       const c = d.consoles.find(x => x.id === id);
@@ -74,7 +81,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     return {
       ...d, games, design: decorateDesign(d.design), consoles: d.consoles.map(decorateConsole), warning: store.warning,
       backgroundUrl: (d.settings.background || d.homeTheme?.background) ? fileUrl(d.settings.background || d.homeTheme.background) : '',
-      version: app.getVersion(), platform: process.platform, os: system.isOS()
+      version: app.getVersion(), platform: process.platform, os: system.isOS(), account: { name: d.account.name }
     };
   };
   const saved = () => { store.save(); return state(); };
@@ -87,6 +94,52 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   }
 
   handle('state:get', () => state());
+
+  // ---- Conta e inicialização ----
+  handle('auth:setup', ({ name, password }) => {
+    if (store.data.account) throw new Error('Já existe uma conta.');
+    store.data.account = auth.create(name, password);
+    unlocked = true;
+    return saved();
+  });
+  handle('auth:login', ({ password }) => {
+    const a = store.data.account;
+    if (!a) throw new Error('Crie a conta primeiro.');
+    if (Date.now() < (handle.until || 0)) throw new Error('Aguarde alguns segundos e tente de novo.');
+    if (!auth.check(a, password)) { handle.until = Date.now() + 1500; throw new Error('Senha incorreta.'); }
+    unlocked = true;
+    return state();
+  });
+  handle('auth:logout', () => { unlocked = false; return state(); });
+  handle('auth:change', ({ current, password }) => {
+    if (!auth.check(store.data.account, current)) throw new Error('A senha atual está incorreta.');
+    store.data.account = auth.create(store.data.account.name, password);
+    return saved();
+  });
+  handle('auth:importInit', async (_p, e) => {
+    if (store.data.account) throw new Error('Já existe uma conta. Para usar outro arquivo, zere as configurações.');
+    const [file] = await pick(e, { properties: ['openFile'], title: 'Escolha o arquivo de inicialização', filters: [{ name: 'Inicialização RetroHub', extensions: ['rhinit'] }] });
+    if (!file) return state();
+    const j = JSON.parse(await fsp.readFile(file, 'utf8'));
+    if (j?.format !== 'retrohub-init') throw new Error('Este não é um arquivo de inicialização do RetroHub.');
+    const account = auth.validate(j.account);
+    const k = j.console;
+    let c = null;
+    if (k && k.name) {
+      c = DEMOS()[0];
+      const args = packs.checkArgs(Array.isArray(k.arguments) && k.arguments.length ? k.arguments : ['{rom}']);
+      Object.assign(c, { id: `manual-${crypto.randomBytes(5).toString('hex')}`, name: String(k.name).trim().slice(0, 80), shortName: String(k.shortName || k.name).trim().slice(0, 30), demo: false, description: '', source: path.basename(file), preset: 'default', shape: 'gamepad' });
+      c.emulator.extensions = packs.checkExtensions(k.extensions || []);
+      c.emulator.arguments = args;
+      if (k.executable) { c.emulator.path = String(k.executable); c.emulator.mode = 'external'; }
+      if (k.romDir) c.roms.directory = String(k.romDir);
+      if (k.executable && !await confirm(e, `Configurar o emulador "${c.name}"?`, `Programa que poderá ser executado:\n${c.emulator.path} ${args.join(' ')}`, 'Configurar')) return state();
+    }
+    store.data.account = account;
+    unlocked = true;
+    if (c) store.data.consoles.push(c);
+    return saved();
+  });
   handle('screen:set', ({ screen }) => { store.data.lastScreen = String(screen).slice(0, 80); store.save(); });
 
   handle('settings:set', ({ patch }) => {
@@ -118,6 +171,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     }
     const exes = data.consoles.filter(c => c.emulator.path).map(c => `${c.shortName}: ${c.emulator.path} ${c.emulator.arguments.join(' ')}`);
     if (!await confirm(e, 'Substituir todas as configurações por este backup?', exes.length ? `Programas que poderão ser executados:\n${exes.join('\n')}` : 'Nenhum emulador configurado no backup.', 'Importar')) return state();
+    data.account = store.data.account;
     store.data = data;
     return saved();
   });

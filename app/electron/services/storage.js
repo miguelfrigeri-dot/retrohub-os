@@ -29,7 +29,7 @@ const DEMOS = () => [
   demo('demo-gba', 'Game Boy Advance', 'Game Boy Advance', ['.gba'], 'gameboy', 'gba')
 ];
 
-const fresh = () => ({ version: 1, settings: { ...DEFAULT_SETTINGS }, consoles: DEMOS(), games: {}, favorites: [], history: [], lastScreen: 'home' });
+const fresh = () => ({ version: 1, settings: { ...DEFAULT_SETTINGS }, consoles: [], games: {}, favorites: [], history: [], lastScreen: 'home' });
 
 class Storage {
   constructor(dir) {

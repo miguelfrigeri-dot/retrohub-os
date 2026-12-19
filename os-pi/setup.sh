@@ -11,11 +11,7 @@ apt-get install -y --no-install-recommends \
   libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libxtst6 libnotify4 libfuse2t64 xdg-utils \
   fonts-dejavu fonts-noto-color-emoji mesa-utils sudo
 
-# Emuladores: cada um separado, para um que não exista nesta arquitetura não derrubar o resto.
-for p in nestopia mednafen mupen64plus-ui-console mupen64plus-video-rice mupen64plus-audio-sdl \
-         mupen64plus-input-sdl mupen64plus-rsp-hle mgba-qt dolphin-emu; do
-  apt-get install -y --no-install-recommends "$p" || echo "AVISO: $p não está disponível para o Raspberry Pi"
-done
+# Nenhum emulador vem na imagem (igual ao RetroHub OS).
 
 # Usuário "retro", entra sozinho, sem senha (não aceita login remoto sem senha).
 id retro >/dev/null 2>&1 || useradd -m -s /bin/bash retro

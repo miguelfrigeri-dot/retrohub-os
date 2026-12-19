@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 // Lista fechada: a interface só consegue chamar estas operações.
 const CHANNELS = [
-  'state:get', 'settings:set', 'settings:reset', 'settings:export', 'settings:import', 'screen:set',
+  'state:get', 'auth:setup', 'auth:login', 'auth:logout', 'auth:change', 'auth:importInit', 'settings:set', 'settings:reset', 'settings:export', 'settings:import', 'screen:set',
   'drives:list', 'packs:find', 'packs:pickFolder', 'packs:preview', 'packs:install', 'packs:cancel', 'packs:createManual',
   'console:update', 'console:remove', 'console:test', 'console:open',
   'pick:executable', 'pick:folder', 'pick:image', 'pick:sound', 'pick:model',
