@@ -679,6 +679,40 @@ const upd = fn => { fn(); render(); };
 
 function addItem(it) { it.id = uid('i'); P().items.push(it); setIds([it.id]); view.tab = 'item'; render(); }
 
+// ---------- imagens prontas (desenhadas aqui mesmo, sem direitos autorais) ----------
+const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+const grad = (id, a, b, ang = 90) => `<linearGradient id="${id}" gradientTransform="rotate(${ang - 90} .5 .5)"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const stars = n => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 197 + 53) % 1280}" cy="${(i * 331 + 29) % 720}" r="${1 + (i % 3)}" fill="#fff" opacity="${.4 + (i % 5) / 10}"/>`).join('');
+const BACKS = [
+  ['Noite azul', svg(1280, 720, `<defs>${grad('g', '#0b1230', '#1f3b7a')}</defs><rect width="1280" height="720" fill="url(#g)"/>${stars(70)}`)],
+  ['Pôr do sol', svg(1280, 720, `<defs>${grad('g', '#2a0a4a', '#ff7a3d')}</defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="640" cy="470" r="150" fill="#ffd36a"/><rect y="470" width="1280" height="250" fill="#1a0b2e"/>`)],
+  ['Grade retrô', svg(1280, 720, `<defs>${grad('g', '#12002b', '#3b0a6b')}</defs><rect width="1280" height="720" fill="url(#g)"/>${Array.from({ length: 16 }, (_, i) => `<line x1="0" x2="1280" y1="${360 + i * i * 1.5}" y2="${360 + i * i * 1.5}" stroke="#ff3da6" stroke-opacity=".6"/>`).join('')}${Array.from({ length: 25 }, (_, i) => `<line x1="640" y1="360" x2="${(i - 12) * 220 + 640}" y2="720" stroke="#ff3da6" stroke-opacity=".5"/>`).join('')}`)],
+  ['Pixels', svg(1280, 720, `<rect width="1280" height="720" fill="#14213d"/>${Array.from({ length: 160 }, (_, i) => `<rect x="${(i * 97) % 1280 - (i * 97) % 40}" y="${(i * 61) % 720 - (i * 61) % 40}" width="40" height="40" fill="#fff" opacity="${.03 + (i % 4) / 40}"/>`).join('')}`)],
+  ['Verde floresta', svg(1280, 720, `<defs>${grad('g', '#06281a', '#1f7a4d')}</defs><rect width="1280" height="720" fill="url(#g)"/>`)],
+  ['Claro suave', svg(1280, 720, `<defs>${grad('g', '#f4f7fb', '#cfd9e6')}</defs><rect width="1280" height="720" fill="url(#g)"/>`)]
+];
+const STICK = [
+  ['Estrela', svg(256, 256, '<polygon points="128,14 160,92 244,98 180,152 200,236 128,190 56,236 76,152 12,98 96,92" fill="#ffc83d" stroke="#b37a00" stroke-width="8" stroke-linejoin="round"/>')],
+  ['Coração', svg(256, 256, '<path d="M128 228 C20 150 24 60 90 56 C112 55 124 70 128 82 C132 70 144 55 166 56 C232 60 236 150 128 228Z" fill="#ff4d6d" stroke="#a3193a" stroke-width="8"/>')],
+  ['Controle', svg(256, 256, '<rect x="20" y="78" width="216" height="110" rx="55" fill="#3a4656" stroke="#aab6c6" stroke-width="8"/><rect x="62" y="116" width="52" height="16" fill="#fff"/><rect x="80" y="98" width="16" height="52" fill="#fff"/><circle cx="170" cy="112" r="12" fill="#ff4d6d"/><circle cx="198" cy="138" r="12" fill="#3da9fc"/>')],
+  ['Seta', svg(256, 256, '<polygon points="30,98 150,98 150,50 236,128 150,206 150,158 30,158" fill="#3da9fc" stroke="#12507f" stroke-width="8" stroke-linejoin="round"/>')],
+  ['Raio', svg(256, 256, '<polygon points="150,10 50,140 120,140 98,246 206,106 134,106" fill="#ffe14d" stroke="#a37d00" stroke-width="8" stroke-linejoin="round"/>')],
+  ['Moldura', svg(256, 256, '<rect x="14" y="14" width="228" height="228" rx="28" fill="none" stroke="#ffffff" stroke-width="10"/><rect x="30" y="30" width="196" height="196" rx="16" fill="none" stroke="#3da9fc" stroke-width="4"/>')]
+];
+function svgToPng(markup, w, h) {
+  return new Promise((ok, no) => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); c.toBlob(b => ok(b), 'image/png'); };
+    im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+  });
+}
+async function useReady(name, markup, w, h, asBack) {
+  const blob = await svgToPng(markup, w, h), file = new File([blob], `${name}.png`, { type: 'image/png' }), n = await addMedia(file);
+  if (!n) return;
+  if (asBack) upd(() => { P().asset = n; }); else addItem({ type: 'image', asset: n, fit: 'contain', x: 80, y: 80, w: w > 400 ? 400 : w, h: w > 400 ? 225 : h });
+}
+const readyGal = (list, w, h, asBack) => el('div', { className: 'gal' }, list.map(([n, m]) => el('button', { type: 'button', title: n, onclick: () => useReady(n, m, w, h, asBack) }, el('img', { className: 'mth', src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m), style: 'object-fit:contain;background:#222b37' }), el('small', { textContent: n }))));
+
 // ---------- barra lateral estilo Canva: trilho + painel ----------
 const RAIL = [['modelos', '🎨', 'Modelos'], ['elementos', '◧', 'Elementos'], ['texto', 'T', 'Texto'], ['midia', '⬆', 'Mídia'], ['jogos', '▦', 'Jogos'], ['telas', '☰', 'Telas'], ['camadas', '≣', 'Camadas']];
 const customIds = () => Object.keys(doc.screens).filter(k => /^c_/.test(k));
@@ -815,6 +849,7 @@ function renderLeft() {
     h3('Enviar'); F.append(el('div', { className: 'tools' },
       btn('⬆ Imagem, GIF ou vídeo', async () => { for (const n of await pickMedia()) addItem({ type: assets.get(n).video ? 'video' : 'image', asset: n, fit: 'contain', x: 80, y: 80, w: 400, h: 260 }); }, 'primary'),
       btn('▣ Usar como fundo da página', async () => { const [n] = await pickMedia(); if (n) upd(() => { P().asset = n; }); })));
+    h3('Fundos prontos'); F.append(readyGal(BACKS, 1280, 720, true)); h3('Figuras prontas'); F.append(readyGal(STICK, 256, 256, false));
     h3('Já enviadas'); const g = el('div', { className: 'gal' });
     for (const [n, a] of assets) g.append(el('button', { type: 'button', title: n.replace('assets/', ''), onclick: () => addItem({ type: a.video ? 'video' : 'image', asset: n, fit: 'contain', x: 80, y: 80, w: 400, h: 260 }) }, a.video ? el('div', { className: 'th', textContent: '🎞' }) : el('img', { src: a.url, className: 'mth' }), el('small', { textContent: n.replace('assets/', '').slice(0, 16) })));
     F.append(assets.size ? g : el('p', { className: 'note', textContent: 'Nada enviado ainda.' }));

@@ -240,7 +240,7 @@ A barra da esquerda tem sete seções:
 | 🎨 **Modelos** | Telas prontas (grade clássica, faixa horizontal, menu de canais, lista lateral, menu com botões, barra de abas...). Clique e a tela atual é trocada. |
 | ◧ **Elementos** | Formas (retângulo, cartão, círculo, linha, degradê), botões prontos (azul, jogar, sair, vidro, neon, pixel), ícones redondos (início, voltar, próxima...) e barras (cima, baixo, lateral). |
 | **T** Texto | Título, subtítulo, parágrafo, legenda, neon, etiqueta. |
-| ⬆ **Mídia** | Envia imagem, GIF ou vídeo e guarda numa lista para reutilizar. Também define o fundo da página. |
+| ⬆ **Mídia** | Envia imagem, GIF ou vídeo e guarda numa lista para reutilizar; também define o fundo da página. Traz 6 **fundos prontos** e 6 **figuras prontas** (estrela, coração, controle, seta...), todos desenhados no próprio Config, sem direitos autorais. |
 | ▦ **Jogos** | Grades e capas soltas (tela de Emuladores e de Jogos) ou os itens do jogo (tela de Detalhes). |
 | ☰ **Telas** | Lista e cria telas novas. |
 | ≣ **Camadas** | Todos os itens da página em ordem; esconder (👁), travar (🔒), subir e descer. |
