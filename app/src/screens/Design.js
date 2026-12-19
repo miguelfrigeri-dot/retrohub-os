@@ -5,6 +5,8 @@ const rnd = () => Math.random().toString(36).slice(2, 8);
 const isVideo = u => /\.(mp4|webm)(\?|$)/i.test(u || '');
 const tok = (t, ctx) => (t || '').replace(/\{(nome|console|tamanho)\}/g, (_, k) => ({ nome: ctx.game?.name || '', console: ctx.console?.shortName || '', tamanho: ctx.game ? `${Math.round(ctx.game.size / 1048576)} MB` : '' }[k]));
 const box = it => `border-radius:${it.radius || 0}px${it.bg ? `;background:${it.bg};padding:0 14px;box-sizing:border-box` : ''}`;
+const common = it => `${it.alpha < 100 ? `;opacity:${it.alpha / 100}` : ''}${it.bw ? `;border:${it.bw}px solid ${it.bc};box-sizing:border-box` : ''}`;
+const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a / 100})`;
 const grids = p => p.items.filter(i => i.type === 'grid');
 const fillers = items => items.filter(i => i.type === 'grid' || i.type === 'slot').sort((a, b) => a.y - b.y || a.x - b.x);
 const capOf = p => p.items.reduce((n, i) => n + (i.type === 'grid' ? i.cols * i.rows : i.type === 'slot' ? 1 : 0), 0);
@@ -74,7 +76,7 @@ export function renderDesign(def, ctx) {
       ? h('video', { class: 'dbg', src: page.url, autoplay: true, loop: true, muted: true, playsInline: true })
       : h('img', { class: 'dbg', src: page.url, alt: '' }));
     for (const it of L.items) {
-      const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}`;
+      const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${common(it)}`;
       const text = `font-size:${it.size}px;color:${it.color};font-weight:${it.bold ? 800 : 400};justify-content:${{ left: 'flex-start', center: 'center', right: 'flex-end' }[it.align] || 'flex-start'};text-align:${it.align}`;
       let node = null;
       if (it.type === 'image') node = it.url ? h('img', { class: 'ditem', src: it.url, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius || 0}px` }) : null;
@@ -93,12 +95,14 @@ export function renderDesign(def, ctx) {
         for (const c of it.cells) {
           const x = c.it;
           if (!x) { // capa sem jogo
-            canvas.append(h('div', { class: 'dcell dempty', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}` },
-              it.empty === 'image' && it.url ? h('img', { src: it.url, alt: '', style: `object-fit:${it.fit}` }) : null));
+            canvas.append(h('div', { class: 'dcell dempty', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px;background:${rgba(it.ef, it.ea)}${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${common(it)}` },
+              it.empty === 'image' && it.url ? h('img', { src: it.url, alt: '', style: `object-fit:${it.fit}` }) : null,
+              it.overlayUrl ? h('img', { class: 'doverlay', src: it.overlayUrl, alt: '' }) : null));
             continue;
           }
-          canvas.append(h('button', { type: 'button', class: 'dcell', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}`, 'aria-label': x.label, onclick: (it.click === 'launch' && x.play) || (it.click === 'details' && x.open) || x.click },
+          canvas.append(h('button', { type: 'button', class: 'dcell', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${common(it)}`, 'aria-label': x.label, onclick: (it.click === 'launch' && x.play) || (it.click === 'details' && x.open) || x.click },
             x.img ? h('img', { src: x.img, alt: '', style: `object-fit:${it.fit}`, onerror: e => e.target.remove() }) : h('span', { class: x.plus ? 'dplus' : 'dletters' }, x.plus ? '+' : x.label.slice(0, 2).toUpperCase()),
+            it.overlayUrl ? h('img', { class: 'doverlay', src: it.overlayUrl, alt: '' }) : null,
             it.names ? h('span', { class: `dname np-${it.namePos || 'bottom'}`, style: `font-size:${it.nameSize || Math.max(12, Math.min(26, c.w / 9))}px` }, x.label) : null));
         }
       }

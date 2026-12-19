@@ -220,3 +220,5 @@ img.ditem, video.ditem { display: block; }
 .dname.np-top { top: 0; bottom: auto; background: linear-gradient(#000c, #0000); }
 .dname.np-center { top: 50%; bottom: auto; transform: translateY(-50%); background: #0008; }
 .dempty { cursor: default; pointer-events: none; background: #ffffff1a; border: 2px dashed #ffffff44; box-sizing: border-box; }
+.dcell img.doverlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 2; }
+.dcell .dname { z-index: 3; }

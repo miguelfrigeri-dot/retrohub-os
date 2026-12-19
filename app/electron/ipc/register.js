@@ -56,7 +56,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   const decorateDesign = d => {
     if (!d) return null;
     const url = f => f ? fileUrl(f) : '';
-    return Object.fromEntries(Object.entries(d).map(([k, s]) => [k, { ...s, pages: s.pages.map(p => ({ ...p, url: url(p.asset), items: p.items.map(i => i.asset ? { ...i, url: url(i.asset) } : i) })) }]));
+    return Object.fromEntries(Object.entries(d).map(([k, s]) => [k, { ...s, pages: s.pages.map(p => ({ ...p, url: url(p.asset), items: p.items.map(i => ({ ...i, ...(i.asset ? { url: url(i.asset) } : {}), ...(i.overlay ? { overlayUrl: url(i.overlay) } : {}) })) })) }]));
   };
   const decorateGame = (g, c) => {
     const t = c?.themeOverride?.covers?.[nameKey(g.name)];
