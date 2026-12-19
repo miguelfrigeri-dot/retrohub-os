@@ -1,8 +1,10 @@
 # RetroHub OS
 
+🎨 **RetroHub Designer**: app para montar as telas de emuladores, jogos e detalhes do jogo (arrastar, girar, fundos, botões, capas vazias etc.) e salvar em `.rhtela`. Baixe `RetroHubDesigner.html` em Releases e veja o capítulo 4 do Manual.
+
 Sistema baseado no Debian 13 que liga direto no RetroHub.
 
-📖 **[Manual completo](docs/MANUAL.md)**: instalação, telas, emuladores, ROMs e o RetroHub Studio.
+📖 **[Manual completo](docs/MANUAL.md)**: instalação, telas, emuladores, ROMs, o RetroHub Studio (temas) e o RetroHub Designer (telas).
 
 ## Baixar e instalar
 1. Abra **Releases** (lado direito desta página) e baixe `RetroHubOS.iso`.
