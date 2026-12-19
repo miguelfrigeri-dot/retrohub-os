@@ -33,7 +33,6 @@ cp /etc/resolv.conf "$M/etc/resolv.conf"
 echo "== Copiando o RetroHub"
 rm -rf "$M/opt/retrohub"; mkdir -p "$M/opt"
 cp -a "$APP" "$M/opt/retrohub"
-cp -a "$HERE/rootfs/." "$M/"
 # Mesma sessão do RetroHub OS (openbox + atalhos)
 mkdir -p "$M/etc/xdg/openbox" "$M/etc/polkit-1/rules.d"
 cp "$HERE/../os/config/includes.chroot/etc/xdg/openbox/rc.xml" "$M/etc/xdg/openbox/rc.xml"
