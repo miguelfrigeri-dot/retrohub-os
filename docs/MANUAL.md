@@ -217,6 +217,8 @@ Editor separado (um arquivo `.html`, funciona sem internet) para montar as telas
 2. **Jogos sem grade:** **Capa solta** e **Várias capas soltas** criam capas que você arrasta para qualquer lugar e redimensiona, inclusive em curva, escada ou sobrepostas. O RetroHub preenche na ordem de leitura (de cima para baixo, da esquerda para a direita), como mostram os números nas capas. A **Grade** continua disponível e pode ser desfeita com **Separar em capas soltas**.
 3. **Mexer com o mouse:** arraste para mover, puxe as bolinhas dos quatro cantos para o tamanho, **Shift+clique** ou um retângulo no fundo selecionam vários (e aparecem botões de alinhar e espaçar). **Duplo clique** edita o texto. Linhas rosa ajudam a alinhar. Setas movem 1 pixel (Shift, 10), Ctrl+D duplica, Delete apaga. Os números do painel são opcionais.
 4. Painel da direita: **Item** (posição, cores, ação do botão), **Página** (nome, cor e fundo em imagem, GIF ou vídeo), **Tela** e **Console**.
+**No topo do Designer** ficam sempre à vista: **Passar de tela** (botão para a próxima tela, rolagem vertical ou rolagem horizontal) e, na tela de jogos, **Ao clicar no jogo** (abrir a tela de detalhes ou jogar direto, sem tela nenhuma). No modo rolagem aparece uma faixa azul embaixo (ou ao lado) da tela: arraste para aumentá-la. **Botões com imagem:** selecione o botão e use **Usar imagem no botão** (PNG, JPG, WEBP ou GIF); o texto vira opcional.
+
 5. **Tela → Como passa de tela:**
    - **Botão para a próxima tela:** várias páginas, com botões de página. Se houver mais jogos do que cabem, o RetroHub repete a última página.
    - **Rolagem:** vertical ou horizontal, numa página só. A grade cresce conforme o número de jogos.

@@ -80,7 +80,8 @@ export function renderDesign(def, ctx) {
       else if (it.type === 'text' || it.type === 'title') node = h('div', { class: 'ditem dtext', style: `${style};${text}` }, tok(it.type === 'title' ? (it.text || '{nome}') : it.text, ctx));
       else if (it.type === 'description') node = h('div', { class: 'ditem ddesc', style: `${style};${text}` }, ctx.game?.description || it.text || '');
       else if (it.type === 'button' || it.type === 'play') {
-        node = h('button', { type: 'button', class: 'ditem dbtn', style: `${style};${text};background:${it.fill};border-radius:${it.radius}px;justify-content:center`, onclick: () => act(it.action) }, tok(it.text || (it.type === 'play' ? '▶ Jogar' : ''), ctx));
+        const img = it.url && !isVideo(it.url);
+        node = h('button', { type: 'button', class: 'ditem dbtn', style: `${style};${text};${img ? `background:url("${it.url}") center/100% 100% no-repeat` : `background:${it.fill}`};border-radius:${it.radius}px;justify-content:center`, onclick: () => act(it.action) }, tok(it.text || (it.type === 'play' && !img ? '▶ Jogar' : ''), ctx));
       } else if (it.type === 'cover') {
         node = ctx.game?.coverUrl ? h('img', { class: 'ditem', src: ctx.game.coverUrl, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius}px` })
           : h('div', { class: 'ditem dletters', style }, (ctx.game?.name || '').slice(0, 2).toUpperCase());

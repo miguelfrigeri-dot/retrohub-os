@@ -48,6 +48,8 @@ label.f input:not([type=checkbox]):not([type=color]), label.f select, label.f te
 .it .hd { z-index: 50; }
 input[type=range] { width: 100%; padding: 0; }
 .it .ph, .it .cell { pointer-events: none; }
+label.top { color: var(--dim); font-size: 13px; } label.top select { margin-left: 4px; color: var(--text); }
+#grow { position: absolute; background: #3da9fc33; border: 2px dashed var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; cursor: ns-resize; user-select: none; touch-action: none; }
 #toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #223; border: 1px solid var(--accent); border-radius: 8px; padding: 8px 16px; display: none; z-index: 9; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } aside { max-height: 40vh; } }
 </style>
@@ -56,6 +58,8 @@ input[type=range] { width: 100%; padding: 0; }
 <header>
   <h1>RetroHub <b>Designer</b></h1>
   <div id="screens"></div>
+  <label class="top" id="modewrap">Passar de tela: <select id="mode"></select></label>
+  <label class="top" id="clickwrap">Ao clicar no jogo: <select id="click"></select></label>
   <span class="spacer"></span>
   <span id="size" class="note" style="margin:0"></span>
   <button id="open">Abrir .rhtela</button>
@@ -242,7 +246,7 @@ function itemEl(it) {
   else if (t === 'text') el.style.cssText += `;${text};white-space:pre-wrap;line-height:1.15`, inner = esc(it.text);
   else if (t === 'title') el.style.cssText += `;${text}`, inner = esc(it.text || 'Nome do jogo');
   else if (t === 'description') el.style.cssText += `;${text};align-items:flex-start;white-space:pre-wrap`, inner = esc(it.text || 'Aqui aparece a descrição do jogo (Descrição.txt).');
-  else if (t === 'button' || t === 'play') el.style.cssText += `;${text};background:${it.fill};border-radius:${it.radius}px;justify-content:center`, inner = esc(it.text);
+  else if (t === 'button' || t === 'play') { const ba = assets.get(it.asset); el.style.cssText += `;${text};${ba && !ba.video ? `background:url(${ba.url}) center/100% 100% no-repeat` : `background:${it.fill}`};border-radius:${it.radius}px;justify-content:center`; inner = esc(it.text); }
   else if (t === 'cover') inner = `<div class="ph" style="inset:0;border-radius:${it.radius}px">Capa do jogo</div>`;
   else if (t === 'trailer') inner = '<div class="ph" style="inset:0;background:#000;border-style:solid">▶ Trailer / vídeo do jogo</div>';
   else if (t === 'slot') {
@@ -327,6 +331,19 @@ function renderCanvas() {
   slotNo = new Map(); let n = 1;
   for (const f of fillers(p.items)) { slotNo.set(f.id, n); n += f.type === 'grid' ? f.cols * f.rows : 1; }
   for (const it of p.items) c.append(itemEl(it));
+  $('#grow')?.remove();
+  const s = S();
+  if (s.mode === 'scroll') {
+    const v = s.direction === 'vertical', gr = document.createElement('div');
+    gr.id = 'grow'; gr.textContent = v ? '⇕ arraste para aumentar ou diminuir a tela' : '⇔ arraste';
+    gr.style.cssText = v ? `left:0;top:${h * k + 6}px;width:${w * k}px;height:26px` : `left:${w * k + 6}px;top:0;width:26px;height:${h * k}px;writing-mode:vertical-rl`;
+    gr.onpointerdown = e => {
+      e.preventDefault(); const sx = e.clientX, sy = e.clientY, o = v ? s.h : s.w, kk = scale();
+      const mv = ev => { if (v) s.h = clamp(Math.round(o + (ev.clientY - sy) / kk), 240, 6000); else s.w = clamp(Math.round(o + (ev.clientX - sx) / kk), 320, 4000); renderCanvas(); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', () => { removeEventListener('pointermove', mv); renderRight(); }, { once: true });
+    };
+    $('#stage').append(gr); $('#stage').style.marginBottom = '60px';
+  } else $('#stage').style.marginBottom = '20px';
   for (const g of guides) c.append(Object.assign(document.createElement('div'), { className: 'guide', style: g.x !== undefined ? `left:${g.x}px;top:0;width:${2 / k}px;height:100%` : `top:${g.y}px;left:0;height:${2 / k}px;width:100%` }));
   if (marquee) c.append(Object.assign(document.createElement('div'), { className: 'marq', style: `left:${marquee.x}px;top:${marquee.y}px;width:${marquee.w}px;height:${marquee.h}px` }));
 }
@@ -432,7 +449,9 @@ function renderRight() {
         el('div', { className: 'row' }, fld('Alinhar', sel_(it.align, [['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']], v => set('align', v))), chk('Negrito', it.bold, v => set('bold', v))));
     }
     if (it.type === 'button' || it.type === 'play') {
-      R.append(el('div', { className: 'row' }, fld('Cor do botão', clr(it.fill, v => set('fill', v))), fld('Cantos', num(it.radius, v => set('radius', v)))));
+      R.append(el('div', { className: 'row' }, fld('Cor do botão', clr(it.fill, v => set('fill', v))), fld('Cantos', num(it.radius, v => set('radius', v)))),
+        el('div', { className: 'row' }, btn(it.asset ? 'Trocar imagem do botão' : '🖼 Usar imagem no botão', async () => { const [n] = await pickMedia(); if (n && !assets.get(n).video) set('asset', n); else if (n) toast('Use uma imagem ou GIF no botão.'); }), it.asset ? btn('Tirar imagem', () => set('asset', '')) : null),
+        el('p', { className: 'note', textContent: 'Com imagem, o botão mostra a imagem esticada no tamanho dele. O texto é opcional (apague-o para ficar só a imagem).' }));
       if (it.type === 'button') R.append(fld('O que faz', sel_(it.action, [['next', 'Próxima página'], ['prev', 'Página anterior'], ['home', 'Voltar ao início'], ['back', 'Fechar (nos detalhes)'], ...s.pages.map(q => [`page:${q.id}`, `Ir para: ${q.name}`])], v => set('action', v))));
     }
     if (it.type === 'slot') R.append(el('p', { className: 'note', textContent: `Esta capa recebe o jogo nº ${slotNo.get(it.id)} (ordem de leitura). Se houver mais jogos do que capas, o RetroHub cria páginas iguais (só no modo "botão para a próxima tela").` }),
@@ -469,8 +488,7 @@ function renderRight() {
   }
   if (view.tab === 'screen') {
     R.append(el('h3', { textContent: SCREENS[view.screen] }));
-    if (view.screen !== 'details') R.append(fld('Como passa de tela', sel_(s.mode, [['pages', 'Botão para a próxima tela'], ['scroll', 'Rolagem']], v => upd(() => { s.mode = v; if (v === 'scroll') { s.pages = s.pages.slice(0, 1); view.page = 0; } s.pages.forEach(q => q.items.forEach(i => i.type === 'grid' && fixGrid(i))); }))),
-      s.mode === 'scroll' ? fld('Direção da rolagem', sel_(s.direction, [['vertical', 'Vertical'], ['horizontal', 'Horizontal']], v => upd(() => { s.direction = v; s.pages.forEach(q => q.items.forEach(i => i.type === 'grid' && fixGrid(i))); }))) : null);
+    if (view.screen !== 'details') R.append(fld('Como passa de tela', sel_(s.mode === 'pages' ? 'pages' : s.direction, [['pages', 'Botão para a próxima tela'], ['vertical', 'Rolagem vertical'], ['horizontal', 'Rolagem horizontal']], v => setMode(v))));
     R.append(el('p', { className: 'note', textContent: 'Tamanho da tela (em pontos). O RetroHub ajusta ao tamanho da janela.' }),
       el('div', { className: 'row' }, fld('Largura', num(s.w, v => upd(() => { s.w = clamp(v, 320, 4000); }))), fld('Altura', num(s.h, v => upd(() => { s.h = clamp(v, 240, 6000); })))),
       el('div', { className: 'row' }, btn('16:9 (1280×720)', () => upd(() => { s.w = 1280; s.h = 720; })), btn('4:3 (1024×768)', () => upd(() => { s.w = 1024; s.h = 768; }))));
@@ -489,7 +507,21 @@ function renderRight() {
   }
 }
 
+function setMode(v) {
+  const s = S();
+  s.mode = v === 'pages' ? 'pages' : 'scroll';
+  if (v !== 'pages') { s.direction = v; s.pages = s.pages.slice(0, 1); view.page = 0; }
+  s.pages.forEach(q => q.items.forEach(i => i.type === 'grid' && fixGrid(i)));
+  render();
+}
 function renderTop() {
+  const s0 = S(), det = view.screen === 'details';
+  $('#modewrap').style.display = det ? 'none' : '';
+  $('#clickwrap').style.display = view.screen === 'games' ? '' : 'none';
+  const m = $('#mode'); m.innerHTML = '<option value="pages">Botão para a próxima tela</option><option value="vertical">Rolagem vertical</option><option value="horizontal">Rolagem horizontal</option>';
+  m.value = s0.mode === 'pages' ? 'pages' : s0.direction; m.onchange = () => setMode(m.value);
+  const c = $('#click'); c.innerHTML = '<option value="details">Abrir tela de detalhes</option><option value="launch">Jogar direto (sem tela)</option>';
+  c.value = s0.onClick; c.onchange = () => { s0.onClick = c.value; render(); };
   $('#screens').replaceChildren(...Object.entries(SCREENS).map(([k, l]) => btn(l, () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : '')));
   const total = [...used()].reduce((n, k) => n + (assets.get(k)?.blob.size || 0), 0);
   $('#size').textContent = `Mídias: ${(total / 1048576).toFixed(1)} MB`;
