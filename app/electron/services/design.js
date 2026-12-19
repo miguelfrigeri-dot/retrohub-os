@@ -17,7 +17,7 @@ const asset = v => typeof v === 'string' && /^assets\/[\w .()-]{1,100}$/.test(v)
 const ACTION = /^(next|prev|home|back|play|page:[\w-]{1,40})$/;
 
 function item(i, n, kind) {
-  const types = ['image', 'video', 'text', 'button', ...(kind === 'details' ? ['cover', 'title', 'description', 'trailer', 'play'] : ['grid'])];
+  const types = ['image', 'video', 'text', 'button', ...(kind === 'details' ? ['cover', 'title', 'description', 'trailer', 'play'] : ['grid', 'slot'])];
   if (!types.includes(i?.type)) return null;
   const t = i.type;
   const o = { id: id(i.id, `i${n}`), type: t, x: num(i.x, -3000, 9000, 0), y: num(i.y, -3000, 9000, 0), w: num(i.w, 10, 6000, 200), h: num(i.h, 10, 6000, 200) };
@@ -25,6 +25,7 @@ function item(i, n, kind) {
   if (['text', 'button', 'title', 'description', 'play'].includes(t)) Object.assign(o, { text: text(i.text, 2000), size: num(i.size, 8, 300, 28), bold: !!i.bold, color: hex(i.color, '#ffffff'), align: one(i.align, ['left', 'center', 'right']) });
   if (t === 'button' || t === 'play') Object.assign(o, { fill: hex(i.fill, '#2b7fff'), radius: num(i.radius, 0, 100, 12), action: t === 'play' ? 'play' : (ACTION.test(i.action) ? i.action : 'next') });
   if (t === 'cover') Object.assign(o, { fit: one(i.fit, ['cover', 'contain']), radius: num(i.radius, 0, 100, 8) });
+  if (t === 'slot') Object.assign(o, { names: i.names !== false, radius: num(i.radius, 0, 100, 10), fit: one(i.fit, ['cover', 'contain']) });
   if (t === 'grid') Object.assign(o, { cols: num(i.cols, 1, 20, 4), rows: num(i.rows, 1, 20, 2), gap: num(i.gap, 0, 200, 24), ratio: Math.min(3, Math.max(.3, Number(i.ratio) || .75)), names: i.names !== false, radius: num(i.radius, 0, 100, 10), fit: one(i.fit, ['cover', 'contain']) });
   return o;
 }

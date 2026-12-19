@@ -213,15 +213,16 @@ Editor separado (um arquivo `.html`, funciona sem internet) para montar as telas
 **Três telas:** **Emuladores** (a grade de consoles), **Jogos** (a grade de jogos de um console) e **Detalhes do jogo** (abre ao clicar num jogo).
 
 **Como usar**
-1. Barra da esquerda: **Imagem, GIF ou vídeo**, **Texto**, **Botão** e a **Grade** (ou, nos detalhes, Capa, Nome, Descrição, Trailer e Jogar). A grade **não tem jogos**: o RetroHub coloca as capas ao abrir.
-2. Clique num item para mexer, arraste, e puxe a bolinha para o tamanho. Setas movem 1 pixel (Shift, 10).
-3. Painel da direita: **Item** (posição, cores, ação do botão), **Página** (nome, cor e fundo em imagem, GIF ou vídeo), **Tela** e **Console**.
-4. **Tela → Como passa de tela:**
+1. Barra da esquerda: **Imagem, GIF ou vídeo**, **Texto**, **Botão** e os jogos (ou, nos detalhes, Capa, Nome, Descrição, Trailer e Jogar). Nada ali guarda jogos: o RetroHub coloca as capas ao abrir.
+2. **Jogos sem grade:** **Capa solta** e **Várias capas soltas** criam capas que você arrasta para qualquer lugar e redimensiona, inclusive em curva, escada ou sobrepostas. O RetroHub preenche na ordem de leitura (de cima para baixo, da esquerda para a direita), como mostram os números nas capas. A **Grade** continua disponível e pode ser desfeita com **Separar em capas soltas**.
+3. **Mexer com o mouse:** arraste para mover, puxe as bolinhas dos quatro cantos para o tamanho, **Shift+clique** ou um retângulo no fundo selecionam vários (e aparecem botões de alinhar e espaçar). **Duplo clique** edita o texto. Linhas rosa ajudam a alinhar. Setas movem 1 pixel (Shift, 10), Ctrl+D duplica, Delete apaga. Os números do painel são opcionais.
+4. Painel da direita: **Item** (posição, cores, ação do botão), **Página** (nome, cor e fundo em imagem, GIF ou vídeo), **Tela** e **Console**.
+5. **Tela → Como passa de tela:**
    - **Botão para a próxima tela:** várias páginas, com botões de página. Se houver mais jogos do que cabem, o RetroHub repete a última página.
    - **Rolagem:** vertical ou horizontal, numa página só. A grade cresce conforme o número de jogos.
-5. **Tela → tamanho:** largura e altura, ou 16:9 e 4:3.
-6. **Ao clicar** (Jogos): abrir os detalhes ou jogar direto. Nos detalhes, o botão **Jogar** e o **Voltar** são botões comuns.
-7. **Salvar .rhtela.** Copie para o pendrive e importe no RetroHub (capítulo 3.7), ou coloque dentro do .zip do console (3.9).
+6. **Tela → tamanho:** largura e altura, ou 16:9 e 4:3.
+7. **Ao clicar** (Jogos): abrir os detalhes ou jogar direto. Nos detalhes, o botão **Jogar** e o **Voltar** são botões comuns.
+8. **Salvar .rhtela.** Copie para o pendrive e importe no RetroHub (capítulo 3.7), ou coloque dentro do .zip do console (3.9).
 
 Nos textos use `{nome}`, `{console}` e `{tamanho}`. Vídeos grandes deixam o arquivo grande. Prefira `.mp4` (H.264) ou `.webm`.
 

@@ -5,13 +5,15 @@ const rnd = () => Math.random().toString(36).slice(2, 8);
 const isVideo = u => /\.(mp4|webm)(\?|$)/i.test(u || '');
 const tok = (t, ctx) => (t || '').replace(/\{(nome|console|tamanho)\}/g, (_, k) => ({ nome: ctx.game?.name || '', console: ctx.console?.shortName || '', tamanho: ctx.game ? `${Math.round(ctx.game.size / 1048576)} MB` : '' }[k]));
 const grids = p => p.items.filter(i => i.type === 'grid');
+const fillers = items => items.filter(i => i.type === 'grid' || i.type === 'slot').sort((a, b) => a.y - b.y || a.x - b.x);
+const capOf = p => p.items.reduce((n, i) => n + (i.type === 'grid' ? i.cols * i.rows : i.type === 'slot' ? 1 : 0), 0);
 
 /** Repete a última página com grade até caberem todos os itens. */
 function expand(def, n) {
   const pages = def.pages.slice();
   if (def.mode === 'scroll') return pages.slice(0, 1);
-  const cap = ps => ps.reduce((t, p) => t + grids(p).reduce((a, g) => a + g.cols * g.rows, 0), 0);
-  const model = [...pages].reverse().find(p => grids(p).length);
+  const cap = ps => ps.reduce((t, p) => t + capOf(p), 0);
+  const model = [...pages].reverse().find(p => capOf(p));
   for (let k = 2; model && cap(pages) < n && pages.length < 200; k++)
     pages.push({ ...structuredClone(model), id: `${model.id}-${rnd()}`, name: `${model.name} ${k}` });
   return pages;
@@ -22,7 +24,8 @@ function place(def, page, list, from) {
   const items = structuredClone(page.items);
   let next = from;
   const scroll = def.mode === 'scroll';
-  for (const g of items.filter(i => i.type === 'grid')) {
+  for (const g of fillers(items)) {
+    if (g.type === 'slot') { g.cells = next < list.length ? [{ x: g.x, y: g.y, w: g.w, h: g.h, it: list[next++] }] : []; continue; }
     let { cols, rows } = g;
     const left = list.length - next;
     if (scroll && def.direction === 'vertical') rows = Math.max(1, Math.ceil(list.length / cols));
@@ -62,7 +65,7 @@ export function renderDesign(def, ctx) {
     const page = pages[index];
     // Quantos itens as páginas anteriores usaram.
     let from = 0;
-    for (let i = 0; i < index; i++) from += grids(pages[i]).reduce((a, g) => a + g.cols * g.rows, 0);
+    for (let i = 0; i < index; i++) from += capOf(pages[i]);
     const L = place(def, page, list, from);
     const canvas = h('div', { class: 'dcanvas', style: `width:${L.w}px;height:${L.h}px;background:${page.color}` });
     if (page.url) canvas.append(isVideo(page.url)
@@ -83,7 +86,7 @@ export function renderDesign(def, ctx) {
           : h('div', { class: 'ditem dletters', style }, (ctx.game?.name || '').slice(0, 2).toUpperCase());
       } else if (it.type === 'trailer') {
         node = ctx.game?.trailerUrl ? h('video', { class: 'ditem', src: ctx.game.trailerUrl, controls: true, playsInline: true, style: `${style};background:#000;object-fit:contain` }) : null;
-      } else if (it.type === 'grid') {
+      } else if (it.type === 'grid' || it.type === 'slot') {
         for (const c of it.cells) {
           const x = c.it;
           canvas.append(h('button', { type: 'button', class: 'dcell', style: `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${it.radius}px`, 'aria-label': x.label, onclick: x.click },
