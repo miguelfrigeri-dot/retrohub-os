@@ -33,6 +33,8 @@ udisks2
 udiskie
 gvfs
 pcmanfm
+brightnessctl
+firefox-esr
 ntfs-3g
 exfatprogs
 polkitd

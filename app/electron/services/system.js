@@ -53,6 +53,11 @@ const openInstaller = () => {
   if (!isLive()) throw new Error('O sistema já está instalado.');
   return open('calamares-install-debian');
 };
+const volumeStep = delta => run('wpctl', ['set-volume', '-l', '1.0', '@DEFAULT_AUDIO_SINK@', `${Math.abs(delta)}%${delta < 0 ? '-' : '+'}`]);
+const muteToggle = () => run('wpctl', ['set-mute', '@DEFAULT_AUDIO_SINK@', 'toggle']);
+const brightnessStep = delta => run('brightnessctl', ['set', `${Math.abs(delta)}%${delta < 0 ? '-' : '+'}`]).catch(() => { throw new Error('Não foi possível mudar o brilho neste computador.'); });
+const openLink = url => open('xdg-open', [url]);
+const openProgram = (file, args = []) => open(file, args);
 const power = action => run('systemctl', [action === 'reboot' ? 'reboot' : 'poweroff']);
 
-module.exports = { isOS, status, wifiList, wifiConnect, setVolume, openFiles, openInstaller, power, fields };
+module.exports = { isOS, volumeStep, muteToggle, brightnessStep, openLink, openProgram, status, wifiList, wifiConnect, setVolume, openFiles, openInstaller, power, fields };

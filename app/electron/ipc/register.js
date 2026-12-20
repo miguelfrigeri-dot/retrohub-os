@@ -496,6 +496,45 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     if (!system.isOS()) throw new Error('Disponível apenas no RetroHub OS.');
     return fn(p);
   });
+  // Ações dos botões feitos no Config. Lista fechada: nada fora dela é executado.
+  handle('system:action', async ({ id, arg = '' }, e) => {
+    try { return await sysAction(id, arg, e); } catch (err) { throw new Error(/ENOENT/.test(err.message) ? 'Este computador não tem o programa necessário para essa ação.' : err.message); }
+  });
+  const sysAction = async (id, arg, e) => {
+    const needOS = () => { if (!system.isOS()) throw new Error('Esta ação só funciona no RetroHub OS.'); };
+    const norm = s => String(s || '').trim().toLowerCase();
+    switch (id) {
+      case 'volume-up': needOS(); return system.volumeStep(5);
+      case 'volume-down': needOS(); return system.volumeStep(-5);
+      case 'mute': needOS(); return system.muteToggle();
+      case 'brightness-up': needOS(); return system.brightnessStep(10);
+      case 'brightness-down': needOS(); return system.brightnessStep(-10);
+      case 'files': needOS(); return system.openFiles();
+      case 'power-off': case 'reboot':
+        needOS();
+        if (!await confirm(e, id === 'reboot' ? 'Reiniciar o computador?' : 'Desligar o computador?', 'Salve o que estiver aberto antes.', id === 'reboot' ? 'Reiniciar' : 'Desligar')) return;
+        return system.power(id === 'reboot' ? 'reboot' : 'poweroff');
+      case 'emulator': {
+        const c = store.data.consoles.find(k => norm(k.name) === norm(arg) || norm(k.shortName) === norm(arg));
+        if (!c) throw new Error(`Console "${arg}" não encontrado.`);
+        return runner.openAlone(c, consolesDir);
+      }
+      case 'link': {
+        let u; try { u = new URL(String(arg)); } catch { throw new Error('Endereço inválido.'); }
+        if (!['https:', 'http:', 'mailto:'].includes(u.protocol)) throw new Error('Só endereços http, https e mailto são permitidos.');
+        if (!await confirm(e, 'Abrir este endereço?', u.href.slice(0, 300), 'Abrir')) return;
+        return system.isOS() ? system.openLink(u.href) : shell.openExternal(u.href);
+      }
+      case 'program': {
+        const [file, ...rest] = String(arg).split('|');
+        if (!path.isAbsolute(file) || !fs.existsSync(file)) throw new Error(`Programa não encontrado: ${file}`);
+        const args = packs.checkArgs(rest.join('|').split('\n').map(x => x.trim()).filter(Boolean));
+        if (!await confirm(e, 'Abrir este programa?', `${file} ${args.join(' ')}`.slice(0, 400), 'Abrir')) return;
+        return system.openProgram(file, args);
+      }
+      default: throw new Error('Ação desconhecida.');
+    }
+  };
   osOnly('system:status', () => system.status());
   osOnly('system:wifiList', () => system.wifiList());
   osOnly('system:wifiConnect', p => system.wifiConnect(p));

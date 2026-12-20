@@ -14,7 +14,8 @@ const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const hex = (v, def) => /^#[0-9a-f]{6}$/i.test(v) ? v : def;
 const id = (v, def) => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : def;
 const asset = v => typeof v === 'string' && /^assets\/[\w .()-]{1,100}$/.test(v) && ALL_MEDIA.includes(path.extname(v).toLowerCase()) ? v : '';
-const ACTION = /^(next|prev|home|back|play|screen|console|game|page:[\w-]{1,40})$/;
+const ACTION = /^(next|prev|home|back|play|screen|console|game|os|page:[\w-]{1,40})$/;
+const OSID = /^(volume-up|volume-down|mute|brightness-up|brightness-down|files|power-off|reboot|lock|usb|wifi|settings|library|favorites|history|manage|emulator|link|program)(\|.*)?$/s;
 const CUSTOM = /^c_[a-z0-9]{3,12}$/;
 
 function item(i, n, kind) {
@@ -30,7 +31,7 @@ function item(i, n, kind) {
   if (['text', 'title', 'description'].includes(t)) o.bg = hex(i.bg, '');
   if (t === 'image' || t === 'video') Object.assign(o, { asset: asset(i.asset), fit: one(i.fit, ['contain', 'cover']) });
   if (['text', 'button', 'title', 'description', 'play'].includes(t)) Object.assign(o, { text: text(i.text, 2000), size: num(i.size, 8, 300, 28), bold: !!i.bold, color: hex(i.color, '#ffffff'), align: one(i.align, ['left', 'center', 'right']) });
-  if (t === 'button' || t === 'play') Object.assign(o, { asset: asset(i.asset), fill: hex(i.fill, '#2b7fff'), radius: num(i.radius, 0, 200, 12), action: t === 'play' ? 'play' : (ACTION.test(i.action) ? i.action : 'next'), target: t === 'play' ? '' : text(i.target, 120) });
+  if (t === 'button' || t === 'play') Object.assign(o, { asset: asset(i.asset), fill: hex(i.fill, '#2b7fff'), radius: num(i.radius, 0, 200, 12), action: t === 'play' ? 'play' : (ACTION.test(i.action) ? i.action : 'next'), target: t === 'play' ? '' : (i.action === 'os' ? (OSID.test(String(i.target || '')) ? String(i.target).slice(0, 400) : '') : text(i.target, 120)) });
   if (t === 'cover') Object.assign(o, { fit: one(i.fit, ['cover', 'contain']), radius: num(i.radius, 0, 200, 8) });
   const cellOpts = () => ({ click: one(i.click, ['default', 'details', 'launch']), namePos: one(i.namePos, ['bottom', 'top', 'center']), nameSize: num(i.nameSize, 0, 80, 0), empty: one(i.empty, ['hide', 'frame', 'image']), asset: asset(i.asset), overlay: asset(i.overlay), ef: hex(i.ef, '#ffffff'), ea: num(i.ea, 0, 100, 10) });
   if (t === 'slot') Object.assign(o, cellOpts(), { names: i.names !== false, radius: num(i.radius, 0, 200, 10), fit: one(i.fit, ['cover', 'contain']) });

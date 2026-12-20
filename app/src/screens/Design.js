@@ -60,7 +60,7 @@ export function renderDesign(def, ctx) {
   const flip = n => { if (pages.length > 1) { index = (index + n + pages.length) % pages.length; draw(); } };
   const goto = id => { const i = pages.findIndex(p => p.id === id); if (i >= 0) { index = i; draw(); } };
   const act = (a, it) => {
-    if (a === 'screen') ctx.actions?.screen?.(it.target); else if (a === 'console') ctx.actions?.console?.(it.target); else if (a === 'game') ctx.actions?.game?.(it.target);
+    if (a === 'screen') ctx.actions?.screen?.(it.target); else if (a === 'console') ctx.actions?.console?.(it.target); else if (a === 'game') ctx.actions?.game?.(it.target); else if (a === 'os') ctx.actions?.os?.(it.target);
     else if (a === 'next') flip(1); else if (a === 'prev') flip(-1);
     else if (a === 'home') ctx.actions?.home?.(); else if (a === 'back') ctx.actions?.back?.(); else if (a === 'play') ctx.actions?.play?.();
     else if (a.startsWith('page:')) goto(a.slice(5));

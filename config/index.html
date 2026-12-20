@@ -631,7 +631,7 @@ const btn = (t, f, cls = '') => el('button', { type: 'button', className: cls, t
 const fld = (label, control) => el('label', { className: 'f' }, el('span', { textContent: label }), control);
 const sel_ = (value, opts, on) => { const s = el('select', { onchange: e => on(e.target.value) }, opts.map(([v, l]) => el('option', { value: v, textContent: l }))); s.value = value; return s; };
 const num = (value, on, min, max, step = 1) => el('input', { type: 'number', value, min, max, step, onchange: e => on(Number(e.target.value)) });
-const txt = (value, on, area) => { const n = el(area ? 'textarea' : 'input', { value, rows: 3, onchange: e => on(e.target.value) }); if (area) n.style.resize = 'vertical'; return n; };
+const txt = (value, on, area, ph) => { const n = el(area ? 'textarea' : 'input', { value, rows: 3, placeholder: ph || '', onchange: e => on(e.target.value) }); if (area) n.style.resize = 'vertical'; return n; };
 const clr = (value, on) => el('input', { type: 'color', value, onchange: e => on(e.target.value) });
 const chk = (label, value, on) => el('label', { className: 'f' }, el('input', { type: 'checkbox', checked: value, onchange: e => on(e.target.checked) }), ` ${label}`);
 function cellOptions(it, set) {
@@ -774,9 +774,13 @@ const ELEMENTS = {
     ['‹ Anterior', () => mk.btn('‹', 0, 0, 88, 88, 'prev', { size: 56, radius: 44, fill: '#000000', alpha: 60, bw: 2, bc: '#ffffff' })],
     ['› Próxima', () => mk.btn('›', 0, 0, 88, 88, 'next', { size: 56, radius: 44, fill: '#000000', alpha: 60, bw: 2, bc: '#ffffff' })],
     ['★ Favorito', () => mk.btn('★', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#f5b301', color: '#201400' })],
-    ['⚙ Ajustes', () => mk.btn('⚙', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#3a4656' })],
-    ['✉ E-mail', () => mk.btn('✉', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#3a4656' })],
-    ['⏻ Energia', () => mk.btn('⏻', 0, 0, 88, 88, 'home', { size: 44, radius: 44, fill: '#d64545' })]
+    ['⚙ Ajustes', () => mk.btn('⚙', 0, 0, 88, 88, 'os', { size: 44, radius: 44, fill: '#3a4656', target: 'settings' })],
+    ['✉ E-mail', () => mk.btn('✉', 0, 0, 88, 88, 'os', { size: 44, radius: 44, fill: '#3a4656', target: 'link|https://mail.google.com' })],
+    ['🔊 Volume +', () => mk.btn('+', 0, 0, 88, 88, 'os', { size: 52, radius: 44, fill: '#2b4a68', target: 'volume-up' })],
+    ['🔉 Volume −', () => mk.btn('−', 0, 0, 88, 88, 'os', { size: 52, radius: 44, fill: '#2b4a68', target: 'volume-down' })],
+    ['☀ Brilho +', () => mk.btn('☀', 0, 0, 88, 88, 'os', { size: 44, radius: 44, fill: '#2b4a68', target: 'brightness-up' })],
+    ['📶 Wi-Fi', () => mk.btn('Wi-Fi', 0, 0, 88, 88, 'os', { size: 20, radius: 44, fill: '#2b4a68', target: 'wifi' })],
+    ['⏻ Energia', () => mk.btn('⏻', 0, 0, 88, 88, 'os', { size: 44, radius: 44, fill: '#d64545', target: 'power-off' })]
   ],
   'Barras': [
     ['Barra de cima', () => mk.rect(0, 0, S().w, 96, '#000000', { alpha: 60 })],
@@ -906,12 +910,22 @@ function renderFloat() {
   $('#stage').append(t);
 }
 
+const OS_ACTIONS = [['volume-up', 'Volume +'], ['volume-down', 'Volume −'], ['mute', 'Mudo (liga/desliga)'], ['brightness-up', 'Brilho +'], ['brightness-down', 'Brilho −'], ['wifi', 'Abrir Wi-Fi e Sistema'], ['files', 'Abrir arquivos / pendrive'], ['usb', 'Instalar do pendrive (pacote .zip)'], ['settings', 'Abrir Configurações'], ['library', 'Abrir Biblioteca'], ['favorites', 'Abrir Favoritos'], ['history', 'Abrir Histórico'], ['manage', 'Abrir Emuladores'], ['lock', 'Trancar (pedir senha)'], ['power-off', 'Desligar o computador'], ['reboot', 'Reiniciar o computador'], ['emulator', 'Abrir um emulador (só o programa)…'], ['link', 'Abrir link ou e-mail…'], ['program', 'Abrir outro programa…']];
 function actionPanel(R, it, set, s) {
-  const opts = [['next', 'Próxima página'], ['prev', 'Página anterior'], ['home', 'Voltar ao início'], ['back', 'Fechar / voltar'], ...s.pages.map(q => [`page:${q.id}`, `Ir para a página: ${q.name}`]), ['screen', 'Ir para outra tela…'], ['console', 'Abrir um console…'], ['game', 'Abrir e jogar um jogo…']];
+  const opts = [['next', 'Próxima página'], ['prev', 'Página anterior'], ['home', 'Voltar ao início'], ['back', 'Fechar / voltar'], ...s.pages.map(q => [`page:${q.id}`, `Ir para a página: ${q.name}`]), ['screen', 'Ir para outra tela…'], ['console', 'Abrir um console…'], ['game', 'Abrir e jogar um jogo…'], ['os', 'Ação do sistema…']];
   R.append(fld('O que faz', sel_(it.action, opts, v => upd(() => { it.action = v; it.target = ''; }))));
   if (it.action === 'screen') {
     const list = customIds().map(k => [k, doc.screens[k].name]);
     R.append(fld('Qual tela', sel_(it.target, [['', '(escolha)'], ...list], v => set('target', v))), list.length ? null : el('p', { className: 'note', textContent: 'Você ainda não criou telas. Use "+ Nova tela" no topo.' }));
+  }
+  if (it.action === 'os') {
+    const [oid, ...r] = (it.target || '').split('|'), arg = r.join('|');
+    R.append(fld('Qual ação', sel_(oid || '', [['', '(escolha)'], ...OS_ACTIONS.map(([k, n]) => [k, n])], v => set('target', v))));
+    const sub = (label, ph, hint) => R.append(fld(label, txt(arg, v => set('target', `${oid}|${v}`), false, ph)), el('p', { className: 'note', textContent: hint }));
+    if (oid === 'emulator') sub('Nome do console', 'Nome do console', 'Abre o emulador sozinho (com os menus dele), sem escolher jogo. Serve para mexer em controles e opções.');
+    if (oid === 'link') sub('Endereço', 'https://…  ou  mailto:alguem@exemplo.com', 'Abre no navegador do sistema. Para e-mail, use um site de webmail ou mailto:. Antes de abrir, o RetroHub mostra o endereço e pede confirmação.');
+    if (oid === 'program') sub('Caminho do programa e argumentos', '/caminho/programa|argumento', 'Caminho completo, depois "|" e os argumentos (um por linha). O RetroHub pede confirmação antes de abrir.');
+    if (!oid) R.append(el('p', { className: 'note', textContent: 'Volume, brilho, desligar e arquivos só funcionam no RetroHub OS instalado. Os outros funcionam em qualquer lugar.' }));
   }
   if (it.action === 'console') R.append(fld('Nome do console (igual ao que aparece no RetroHub)', txt(it.target || '', v => set('target', v))));
   if (it.action === 'game') {

@@ -26,6 +26,15 @@ export function actionsFor(state, go, base = {}, from = null) {
       const { launch } = await import('./Library.js');
       launch(c, g);
     },
+    os: async target => {
+      const [id, ...rest] = String(target || '').split('|'), arg = rest.join('|');
+      const routes = { wifi: 'system', settings: 'settings', library: 'library', favorites: 'favorites', history: 'history', manage: 'manage' };
+      if (routes[id]) { closeAll(); return go(routes[id]); }
+      if (id === 'lock') { const { lock } = await import('./Auth.js'); return lock(); }
+      if (id === 'usb') { const { install } = await import('./PackageInstaller.js'); closeAll(); return install(); }
+      if (!id) return toast('Este botão não tem uma ação do sistema escolhida.', 'error');
+      try { await window.retrohub.invoke('system:action', { id, arg }); if (id.startsWith('volume') || id === 'mute' || id.startsWith('brightness')) toast('Feito.'); } catch (e) { toast(e.message, 'error'); }
+    },
     screen: id => {
       const def = find(id);
       if (!def) return toast('Essa tela não existe neste arquivo.', 'error');
