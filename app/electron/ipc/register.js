@@ -13,6 +13,7 @@ const { parseThemeFile, nameKey } = require('../services/theme-file');
 const zipper = require('../services/zip');
 const design = require('../services/design');
 const auth = require('../services/auth');
+const updater = require('../services/update');
 const { fresh, Storage, DEFAULT_SETTINGS, DEMOS } = require('../services/storage');
 
 module.exports = function register({ store, consolesDir, userDir, fileUrl, previews }) {
@@ -541,6 +542,8 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   osOnly('system:volume', p => system.setVolume(p));
   osOnly('system:files', () => system.openFiles());
   osOnly('system:install', () => system.openInstaller());
+  handle('update:check', () => updater.check());
+  handle('update:apply', async () => { const r = await updater.apply(); setTimeout(() => { app.relaunch(); app.exit(0); }, 800); return r; });
   osOnly('system:power', ({ action }) => system.power(action));
 
   handle('window:minimize', (_p, e) => win(e).minimize());

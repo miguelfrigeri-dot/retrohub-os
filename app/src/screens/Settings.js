@@ -39,6 +39,15 @@ export function Settings({ state }) {
       group('Conta',
         h('p', { class: 'note' }, `Conta: ${state.account?.name || ''}. Sem a senha ninguém joga nem edita.`),
         h('div', { class: 'row' }, button('Trocar senha', changePassword), button('Trancar agora', lock))),
+      group('Atualização',
+        h('p', { class: 'note' }, 'Baixa a versão nova do RetroHub pelo GitHub (precisa de internet) e reinicia. Seus jogos, emuladores e senha continuam.'),
+        h('div', { class: 'row' }, button('Procurar atualização', async () => {
+          const u = await call('update:check');
+          if (!u.available) return toast('Você já está na versão mais recente.');
+          if (!u.canApply) return toast(`Há uma versão nova (${u.tag}), mas a atualização automática só funciona no RetroHub OS instalado.`);
+          if (!confirm(`Atualizar para ${u.tag}? O RetroHub vai reiniciar.`)) return;
+          toast('Baixando… não desligue.'); await call('update:apply'); toast('Atualizado. Reiniciando…');
+        }))),
       group('Animações',
         check('rotation', 'Rotação 3D'),
         range('rotationSpeed', 'Velocidade da rotação', .3, 2.5, .1),

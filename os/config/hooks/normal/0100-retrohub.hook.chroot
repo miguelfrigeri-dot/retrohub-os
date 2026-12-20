@@ -5,3 +5,5 @@ chown -R root:root /opt/retrohub
 chmod 4755 /opt/retrohub/chrome-sandbox
 rm -f /usr/share/xsessions/openbox.desktop /usr/share/xsessions/lightdm-xsession.desktop
 systemctl enable NetworkManager lightdm
+chmod 755 /usr/local/bin/retrohub-update
+chmod 440 /etc/sudoers.d/retrohub

@@ -17,9 +17,12 @@ jobs:
       - name: Testar e compilar o RetroHub
         working-directory: app
         run: |
+          echo '{"build": ${{ github.run_number }}}' > version.json
           npm ci
           npm test
           npx electron-builder --linux dir --publish never
+          mkdir -p ../upd && cp dist/linux-unpacked/resources/app.asar ../upd/app.asar && tar -czf ../RetroHubApp.tar.gz -C ../upd app.asar
+          cd .. && sha256sum RetroHubApp.tar.gz > RetroHubApp.tar.gz.sha256
       - name: Montar a ISO (Debian 13)
         run: |
           docker run --rm --privileged -v "$PWD:/src" debian:trixie bash -c '
@@ -33,6 +36,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" RetroHubOS.iso RetroHubConfig.html LEIA-ME.md RetroHubOS.iso.sha256 \
+          gh release create "v1.0.${{ github.run_number }}" RetroHubOS.iso RetroHubConfig.html LEIA-ME.md RetroHubOS.iso.sha256 RetroHubApp.tar.gz RetroHubApp.tar.gz.sha256 \
             --title "RetroHub OS 1.0.${{ github.run_number }}" \
             --notes "Leia o LEIA-ME.md. Grave a ISO num pendrive (8 GB ou mais) com o Rufus ou o balenaEtcher."

@@ -1,0 +1,12 @@
+#!/bin/bash
+# Troca o programa RetroHub (app.asar) por uma versão nova. Chamado pelo próprio RetroHub via sudo.
+set -euo pipefail
+f="${1:-}"
+[ -f "$f" ] || { echo "arquivo não encontrado"; exit 1; }
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+tar -xzf "$f" -C "$tmp" --no-same-owner
+[ -f "$tmp/app.asar" ] || { echo "pacote inválido"; exit 1; }
+dest=/opt/retrohub/resources
+cp -f "$dest/app.asar" "$dest/app.asar.bak" 2>/dev/null || true
+install -m 644 -o root -g root "$tmp/app.asar" "$dest/app.asar.new"
+mv -f "$dest/app.asar.new" "$dest/app.asar"

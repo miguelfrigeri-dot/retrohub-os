@@ -24,7 +24,8 @@
       "electron/**",
       "src/**",
       "assets/**",
-      "package.json"
+      "package.json",
+      "version.json"
     ],
     "extraFiles": [
       {
