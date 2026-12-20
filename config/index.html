@@ -337,7 +337,7 @@ function starter(kind) {
   return { mode: 'pages', direction: 'vertical', w: 1280, h: 720, onClick: 'details', pages: [p] };
 }
 function fresh() {
-  return { name: 'Minha tela', console: { name: '', shortName: '', extensions: '', executable: '', arguments: '{rom}', cover: 'Capa.png', model: '3D.glb' },
+  return { name: 'Minha tela', console: { name: '', shortName: '', extensions: '', executable: '', arguments: '{rom}', cover: 'Capa.png', model: '3D.glb', mrx: 0, mry: 0, mrz: 0, mscale: 1 },
     screens: { emulators: starter('emulators'), games: starter('games'), details: starter('details') } };
 }
 doc = fresh();
@@ -415,7 +415,7 @@ function exportJson() {
   const c = doc.console, list = t => t.split(/[\s,;]+/).filter(Boolean).map(x => (x.startsWith('.') ? x : '.' + x).toLowerCase());
   return {
     format: 'retrohub-design', version: 1, name: doc.name,
-    console: c.name.trim() ? { name: c.name.trim(), shortName: c.shortName.trim(), extensions: list(c.extensions), executable: c.executable.trim(), arguments: c.arguments.split('\n').map(x => x.trim()).filter(Boolean), cover: c.cover, model: c.model } : undefined,
+    console: c.name.trim() ? { name: c.name.trim(), shortName: c.shortName.trim(), extensions: list(c.extensions), executable: c.executable.trim(), arguments: c.arguments.split('\n').map(x => x.trim()).filter(Boolean), cover: c.cover, model: c.model, modelRotation: [+c.mrx || 0, +c.mry || 0, +c.mrz || 0], modelScale: +c.mscale || 1 } : undefined,
     screens: doc.screens
   };
 }
@@ -440,7 +440,7 @@ async function openFile(file) {
     assets.clear();
     for (const [n, data] of z) if (n.startsWith('assets/')) { const blob = new Blob([data], { type: mimeOf(n) }); assets.set(n, { blob, url: URL.createObjectURL(blob), video: isVideoName(n) }); }
     const f = fresh(), c = j.console || {};
-    doc = { name: j.name || 'Minha tela', console: { ...f.console, ...c, extensions: (c.extensions || []).join(' '), arguments: (c.arguments || ['{rom}']).join('\n'), shortName: c.shortName || '' }, screens: { ...f.screens } };
+    doc = { name: j.name || 'Minha tela', console: { ...f.console, ...c, extensions: (c.extensions || []).join(' '), arguments: (c.arguments || ['{rom}']).join('\n'), shortName: c.shortName || '', mrx: c.modelRotation?.[0] || 0, mry: c.modelRotation?.[1] || 0, mrz: c.modelRotation?.[2] || 0, mscale: c.modelScale || 1 }, screens: { ...f.screens } };
     for (const k of Object.keys(j.screens || {})) if ((SCREENS[k] || /^c_/.test(k)) && j.screens[k]?.pages?.length) doc.screens[k] = { ...(f.screens[k] || {}), ...j.screens[k] };
     view = { ...view, page: 0, sel: null, more: new Set() };
     render(); undoStack = []; redoStack = []; last = JSON.stringify(doc); history_(); toast('Arquivo aberto.');
@@ -1121,6 +1121,8 @@ function buildPack() {
     el('h3', { textContent: 'Visual' }),
     fld(`Capa do console ${pack.cover ? '— ' + pack.cover.name : ''}`, pick('image/*', false, fs => { pack.cover = fs[0] || null; })),
     fld(`Modelo 3D (.glb) ${pack.model ? '— ' + pack.model.name : ''}`, pick('.glb', false, fs => { pack.model = fs[0] || null; })),
+    el('p', { className: 'note', textContent: 'Se o modelo aparecer deitado ou virado no RetroHub, gire aqui (graus; 90 costuma resolver). Também dá para ajustar depois no RetroHub, no botão "Modelo 3D" do console.' }),
+    el('div', { className: 'row' }, fld('Girar X', num(c.mrx, v => { c.mrx = v; })), fld('Girar Y', num(c.mry, v => { c.mry = v; })), fld('Girar Z', num(c.mrz, v => { c.mrz = v; })), fld('Tamanho', num(c.mscale, v => { c.mscale = v; }, .1, 10, .1))),
     el('p', { className: 'note', textContent: 'A tela (organização de emuladores/jogos/detalhes) vem da aba 2 · Organização, do jeito que está agora.' }),
     el('div', { className: 'row' }, btn('Gerar pacote .zip', makePack, 'primary'))));
 }

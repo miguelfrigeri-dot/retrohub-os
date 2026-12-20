@@ -262,5 +262,7 @@ Os botões também podem ter imagem. Isso vale em qualquer tela, inclusive na de
 ### Aba 3 · Pacote
 Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos do emulador (e qual deles abre os jogos), a capa e o modelo `.glb`. **Gerar pacote .zip** cria um zip com tudo, mais a tela da aba 2 e um **LEIA-ME.txt**. Arquivos de emulador muito grandes pesam no navegador.
 
+**Modelo 3D deitado ou virado?** Na aba 3 use *Girar X/Y/Z* (90 costuma resolver; um NES em `.glb` costuma precisar de X = −90). Depois de importado, dá para ajustar em qualquer console, no botão **Modelo 3D**.
+
 ### Aba 4 · Inicialização
 Preencha seu nome, a senha e, se quiser, o primeiro emulador (caminho no computador de destino). **Gerar .rhinit** cria `inicio.rhinit`. Na primeira vez que o RetroHub abrir, use **Tenho um arquivo .rhinit**. O arquivo guarda só uma impressão digital da senha, nunca a senha, mas apague-o depois de usar.

@@ -255,6 +255,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     const c = store.console(id);
     const em = patch.emulator || {};
     const next = structuredClone(c);
+    if (patch.model) { const r = (patch.model.rotation || []).slice(0, 3).map(v => Math.min(360, Math.max(-360, Number(v) || 0))); next.model = { ...next.model, rotation: r.length === 3 ? r : [0, 0, 0], scale: Math.min(10, Math.max(.1, Number(patch.model.scale) || 1)) }; }
     if (patch.shortName) next.shortName = String(patch.shortName).slice(0, 30);
     if ('path' in em && em.path !== c.emulator.path) { next.emulator.path = mustApprove(em.path); next.emulator.mode = 'external'; }
     if ('workingDirectory' in em) next.emulator.workingDirectory = mustApprove(em.workingDirectory, c.emulator.workingDirectory);
@@ -478,7 +479,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       }
       const cover = find(k.cover, /^capa\.(png|jpe?g|webp)$/i), model = find(k.model, /\.glb$/i);
       if (cover) c.artwork.cover = c.artwork.icon = cover;
-      if (model) c.model = { path: model, scale: 1, rotation: [0, 0, 0] };
+      if (model) c.model = { path: model, scale: k.modelScale || 1, rotation: k.modelRotation || [0, 0, 0] };
       const { emulators, ...own } = d.screens;
       if (Object.keys(own).length) c.design = own;
       store.data.consoles.push(c);

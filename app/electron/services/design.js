@@ -62,7 +62,8 @@ function sanitizeDesign(j) {
   const con = c && typeof c === 'object' ? {
     name: text(c.name, 80), shortName: text(c.shortName, 30), extensions: (Array.isArray(c.extensions) ? c.extensions : []).map(x => text(x, 12).toLowerCase()).filter(x => /^\.[a-z0-9]{1,10}$/.test(x)).slice(0, 20),
     executable: text(c.executable, 200), arguments: (Array.isArray(c.arguments) ? c.arguments : ['{rom}']).map(x => text(x, 300)).slice(0, 30),
-    cover: text(c.cover, 100), model: text(c.model, 100)
+    cover: text(c.cover, 100), model: text(c.model, 100),
+    modelRotation: (Array.isArray(c.modelRotation) ? c.modelRotation : [0, 0, 0]).slice(0, 3).map(v => num(v, -360, 360, 0)), modelScale: Number.isFinite(c.modelScale) ? Math.min(10, Math.max(.1, c.modelScale)) : 1
   } : null;
   return { name: text(j.name, 80) || 'Tela', console: con, screens };
 }

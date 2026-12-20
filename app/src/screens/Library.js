@@ -4,6 +4,7 @@ import { modal, toast } from '../components/modal.js';
 import { play } from '../components/sounds.js';
 import { renderDesign } from './Design.js';
 import { actionsFor } from './Screens.js';
+import { clearModelCache } from '../components/ModelViewer.js';
 
 const view = {}; // busca e filtro lembrados por tela
 const scanned = new Set();
@@ -17,6 +18,18 @@ export async function launch(c, g) {
   play('select', c);
   const ok = await call('games:launch', { id: c.id, gameId: g.id });
   setTimeout(() => { m.close(); launching = false; }, ok ? 1500 : 0);
+}
+
+function modelAdjust(c) {
+  const m = modal('Modelo 3D'), rot = c.model?.rotation || [0, 0, 0];
+  const num = (v, min, max, step) => h('input', { type: 'number', value: v, min, max, step });
+  const x = num(rot[0], -360, 360, 15), y = num(rot[1], -360, 360, 15), z = num(rot[2], -360, 360, 15), k = num(c.model?.scale || 1, .1, 10, .1);
+  const f = (t, i) => h('label', { class: 'field' }, h('span', {}, t), i);
+  m.body.append(h('p', { class: 'note' }, 'Se o modelo aparece deitado ou virado, gire aqui (em graus, de 90 em 90 costuma resolver). Passe o mouse no cartão do console para conferir.'),
+    f('Girar em X (frente/trás)', x), f('Girar em Y (esquerda/direita)', y), f('Girar em Z (de lado)', z), f('Tamanho (1 = normal)', k));
+  m.foot.append(button('Cancelar', () => m.close()), button('Salvar', async () => {
+    if (await call('console:update', { id: c.id, patch: { model: { rotation: [x.value, y.value, z.value], scale: k.value } } })) { clearModelCache(); m.close(); toast('Modelo atualizado.'); }
+  }, 'primary'));
 }
 
 const plain = new Set(); // consoles que voltaram à lista padrão nesta sessão
@@ -125,6 +138,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
           ? button(plain.has(c.id) ? 'Usar minha tela' : 'Usar lista padrão', () => { plain.has(c.id) ? plain.delete(c.id) : plain.add(c.id); store.render(); }) : null,
         c.design ? button('Remover tela', () => call('design:clear', { id: c.id })) : null,
         button('Emulador', () => configure(c)),
+        c.urls.model ? button('Modelo 3D', () => modelAdjust(c)) : null,
         button('Tema', () => editTheme(c))
       ] : null),
     c && !c.emulator.path ? h('p', { class: 'notice' }, 'Nenhum emulador configurado. ', button('Configurar agora', () => configure(c))) : null,
