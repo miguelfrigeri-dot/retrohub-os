@@ -14,9 +14,33 @@ const text = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
 const hex = (v, def) => /^#[0-9a-f]{6}$/i.test(v) ? v : def;
 const id = (v, def) => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : def;
 const asset = v => typeof v === 'string' && /^assets\/[\w .()-]{1,100}$/.test(v) && ALL_MEDIA.includes(path.extname(v).toLowerCase()) ? v : '';
-const ACTION = /^(next|prev|home|back|play|screen|console|game|os|page:[\w-]{1,40})$/;
+const ACTION = /^(next|prev|home|back|play|screen|console|game|os|blocks|page:[\w-]{1,40})$/;
 const OSID = /^(volume-up|volume-down|mute|brightness-up|brightness-down|files|power-off|reboot|lock|usb|wifi|settings|library|favorites|history|manage|emulator|link|program)(\|.*)?$/s;
 const CUSTOM = /^c_[a-z0-9]{3,12}$/;
+
+const BT = ['screen', 'home', 'back', 'console', 'game', 'os', 'page', 'wait', 'toast', 'show', 'hide', 'toggle', 'text', 'set', 'if', 'repeat'];
+/** Blocos de lógica: lista fechada de tipos, profundidade e quantidade limitadas. */
+function blocks(list, depth = 0, budget = { n: 0 }) {
+  if (!Array.isArray(list) || depth > 4) return [];
+  const out = [];
+  for (const b of list) {
+    if (budget.n >= 80) break;
+    if (!b || !BT.includes(b.t)) continue;
+    budget.n++;
+    const o = { t: b.t };
+    if (['screen', 'console', 'game', 'page'].includes(b.t)) o.target = text(b.target, 300);
+    if (b.t === 'os') o.target = OSID.test(String(b.target || '')) ? String(b.target).slice(0, 400) : '';
+    if (b.t === 'wait') o.sec = Math.min(30, Math.max(0, Number(b.sec) || 1));
+    if (b.t === 'toast') o.text = text(b.text, 200);
+    if (['show', 'hide', 'toggle', 'text'].includes(b.t)) o.item = text(b.item, 60);
+    if (b.t === 'text') o.text = text(b.text, 400);
+    if (b.t === 'set') { o.name = text(b.name, 30); o.value = text(b.value, 100); }
+    if (b.t === 'if') { o.name = text(b.name, 30); o.op = one(b.op, ['=', '!=']); o.value = text(b.value, 100); o.then = blocks(b.then, depth + 1, budget); o.else = blocks(b.else, depth + 1, budget); }
+    if (b.t === 'repeat') { o.n = Math.min(20, Math.max(1, Math.round(Number(b.n)) || 2)); o.body = blocks(b.body, depth + 1, budget); }
+    out.push(o);
+  }
+  return out;
+}
 
 function item(i, n, kind) {
   const types = ['image', 'video', 'text', 'button', 'shape', ...(kind === 'custom' ? [] : kind === 'details' ? ['cover', 'title', 'description', 'trailer', 'play'] : ['grid', 'slot'])];
@@ -25,6 +49,7 @@ function item(i, n, kind) {
   const o = { id: id(i.id, `i${n}`), type: t, x: num(i.x, -3000, 9000, 0), y: num(i.y, -3000, 9000, 0), w: num(i.w, 10, 6000, 200), h: num(i.h, 10, 6000, 200) };
   if (t !== 'grid') o.rot = num(i.rot, -360, 360, 0);
   o.hidden = !!i.hidden; o.locked = !!i.locked;
+  if (t === 'button') o.blocks = blocks(i.blocks);
   if (t === 'shape') Object.assign(o, { shape: one(i.shape, ['rect', 'ellipse']), fill: hex(i.fill, '#2b7fff'), fill2: hex(i.fill2, ''), angle: num(i.angle, 0, 360, 90), radius: num(i.radius, 0, 400, 0) });
   o.alpha = num(i.alpha, 5, 100, 100); o.bw = num(i.bw, 0, 60, 0); o.bc = hex(i.bc, '#ffffff');
   if (['image', 'video', 'trailer', 'text', 'title', 'description'].includes(t)) o.radius = num(i.radius, 0, 200, 0);
@@ -46,7 +71,7 @@ function screen(s, kind) {
     ...(kind === 'custom' ? { name: text(s.name, 40) || 'Tela' } : {}),
     mode, direction: one(s.direction, ['vertical', 'horizontal']),
     w: num(s.w, 320, 4000, 1280), h: num(s.h, 240, 6000, 720),
-    onClick: one(s.onClick, ['details', 'launch']),
+    onClick: one(s.onClick, ['details', 'launch']), onOpen: blocks(s.onOpen),
     pages: (Array.isArray(s.pages) ? s.pages : []).slice(0, mode === 'scroll' ? 1 : 30).map((p, n) => ({
       id: id(p?.id, `p${n + 1}`), name: text(p?.name, 30) || `Página ${n + 1}`, asset: asset(p?.asset), color: hex(p?.color, '#101830'),
       items: (Array.isArray(p?.items) ? p.items : []).slice(0, 300).map((i, k) => item(i, k, kind)).filter(Boolean)

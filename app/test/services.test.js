@@ -97,6 +97,18 @@ test('arquivo de tela aceita só valores conhecidos', () => {
   assert.strictEqual(p.items[1].action, 'next');
   assert.throws(() => sanitizeDesign({ format: 'outro' }));
 });
+test('blocos de lógica: só tipos conhecidos, com limites', () => {
+  const { sanitizeDesign } = require('../electron/services/design');
+  const deep = n => n ? [{ t: 'repeat', n: 99, body: deep(n - 1) }] : [{ t: 'toast', text: 'x' }];
+  const d = sanitizeDesign({ format: 'retrohub-design', version: 1, screens: { c_abc123: { name: 'A', onOpen: [{ t: 'exec', cmd: 'rm' }, { t: 'os', target: 'rm -rf' }, { t: 'wait', sec: 999 }, { t: 'if', name: 'a', op: '??', value: '1', then: deep(9) }], pages: [{ id: 'p', items: [{ type: 'button', action: 'blocks', blocks: [{ t: 'set', name: 'x', value: '1' }] }] }] } } });
+  const s = d.screens.c_abc123;
+  assert.deepStrictEqual(s.onOpen.map(b => b.t), ['os', 'wait', 'if']);
+  assert.strictEqual(s.onOpen[0].target, '');
+  assert.strictEqual(s.onOpen[1].sec, 30);
+  assert.strictEqual(s.onOpen[2].op, '=');
+  assert.strictEqual(s.pages[0].items[0].action, 'blocks');
+  assert.strictEqual(s.pages[0].items[0].blocks[0].name, 'x');
+});
 test('zip: lê e extrai, e recusa nomes perigosos', async () => {
   const zipper = require('../electron/services/zip');
   const os = require('os'), cp = require('child_process'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rhz-'));

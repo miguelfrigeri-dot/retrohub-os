@@ -1,5 +1,11 @@
 // Desenha uma tela criada no RetroHub Designer. Os jogos e consoles entram nas "grades"; o resto é livre.
 import { h } from '../app/dom.js';
+import { toast } from '../components/modal.js';
+
+// Estado de lógica durante a sessão: variáveis e itens mostrados/escondidos/textos trocados por blocos.
+const vars = new Map();
+const rt = { hide: new Map(), text: new Map() };
+const sleep = s => new Promise(r => setTimeout(r, s * 1000));
 
 const rnd = () => Math.random().toString(36).slice(2, 8);
 const isVideo = u => /\.(mp4|webm)(\?|$)/i.test(u || '');
@@ -59,7 +65,25 @@ export function renderDesign(def, ctx) {
   let index = ctx.start || 0;
   const flip = n => { if (pages.length > 1) { index = (index + n + pages.length) % pages.length; draw(); } };
   const goto = id => { const i = pages.findIndex(p => p.id === id); if (i >= 0) { index = i; draw(); } };
-  const act = (a, it) => {
+  const vis = id => { const n = el.querySelector(`[data-iid="${CSS.escape(id)}"]`); if (n) n.style.display = rt.hide.get(id) ? 'none' : ''; };
+  const runBlocks = async (list, budget = { n: 0 }) => {
+    for (const b of list || []) {
+      if (budget.n++ > 400 || !el.isConnected) return;
+      const a = { screen: 'screen', console: 'console', game: 'game', os: 'os' };
+      if (a[b.t]) act(a[b.t], { target: b.target });
+      else if (b.t === 'home') act('home'); else if (b.t === 'back') act('back');
+      else if (b.t === 'page') { if (b.target === 'next') flip(1); else if (b.target === 'prev') flip(-1); else goto(b.target); }
+      else if (b.t === 'wait') await sleep(b.sec);
+      else if (b.t === 'toast') toast(b.text || '');
+      else if (b.t === 'show' || b.t === 'hide' || b.t === 'toggle') { const now = rt.hide.has(b.item) ? rt.hide.get(b.item) : !!el.querySelector(`[data-iid="${CSS.escape(b.item)}"]`)?.style.display; rt.hide.set(b.item, b.t === 'toggle' ? !now : b.t === 'hide'); vis(b.item); }
+      else if (b.t === 'text') { rt.text.set(b.item, b.text); const n = el.querySelector(`[data-iid="${CSS.escape(b.item)}"]`); if (n) n.textContent = tok(b.text, ctx); }
+      else if (b.t === 'set') vars.set(b.name, b.value);
+      else if (b.t === 'if') { const eq = (vars.get(b.name) ?? '') === b.value; await runBlocks((b.op === '!=' ? !eq : eq) ? b.then : b.else, budget); }
+      else if (b.t === 'repeat') for (let i = 0; i < b.n; i++) await runBlocks(b.body, budget);
+    }
+  };
+  const act = (a, it = {}) => {
+    if (a === 'blocks') return void runBlocks(it.blocks);
     if (a === 'screen') ctx.actions?.screen?.(it.target); else if (a === 'console') ctx.actions?.console?.(it.target); else if (a === 'game') ctx.actions?.game?.(it.target); else if (a === 'os') ctx.actions?.os?.(it.target);
     else if (a === 'next') flip(1); else if (a === 'prev') flip(-1);
     else if (a === 'home') ctx.actions?.home?.(); else if (a === 'back') ctx.actions?.back?.(); else if (a === 'play') ctx.actions?.play?.();
@@ -77,8 +101,9 @@ export function renderDesign(def, ctx) {
       ? h('video', { class: 'dbg', src: page.url, autoplay: true, loop: true, muted: true, playsInline: true })
       : h('img', { class: 'dbg', src: page.url, alt: '' }));
     for (const it of L.items) {
-      if (it.hidden) continue;
-      const style = `left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${common(it)}`;
+      const hid = rt.hide.has(it.id) ? rt.hide.get(it.id) : it.hidden;
+      if (hid && !it.blocks && !(def.onOpen?.length) && !['text', 'button', 'image', 'shape', 'video'].includes(it.type)) continue;
+      const style = `${hid ? 'display:none;' : ''}left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px${it.rot ? `;transform:rotate(${it.rot}deg)` : ''}${common(it)}`;
       const text = `font-size:${it.size}px;color:${it.color};font-weight:${it.bold ? 800 : 400};justify-content:${{ left: 'flex-start', center: 'center', right: 'flex-end' }[it.align] || 'flex-start'};text-align:${it.align}`;
       let node = null;
       if (it.type === 'image') node = it.url ? h('img', { class: 'ditem', src: it.url, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius || 0}px` }) : null;
@@ -109,7 +134,7 @@ export function renderDesign(def, ctx) {
             it.names ? h('span', { class: `dname np-${it.namePos || 'bottom'}`, style: `font-size:${it.nameSize || Math.max(12, Math.min(26, c.w / 9))}px` }, x.label) : null));
         }
       }
-      if (node) canvas.append(node);
+      if (node) { node.dataset.iid = it.id; if (rt.text.has(it.id) && (it.type === 'text' || it.type === 'button')) node.textContent = tok(rt.text.get(it.id), ctx); canvas.append(node); }
     }
     const stage = h('div', { class: 'dstage' }, canvas);
     const fit = () => {
@@ -126,5 +151,6 @@ export function renderDesign(def, ctx) {
   }
   el.flip = flip;
   draw();
+  if (def.onOpen?.length) setTimeout(() => runBlocks(def.onOpen), 0);
   return el;
 }

@@ -259,6 +259,15 @@ Para chegar numa tela nova, selecione um botão e, em **O que faz**, escolha:
 
 Os botões também podem ter imagem. Isso vale em qualquer tela, inclusive na de Emuladores.
 
+### Botões que mexem no sistema
+Em **O que faz → Ação do sistema…** o botão pode: aumentar/diminuir volume, ligar/desligar o mudo, aumentar/diminuir brilho, abrir Wi-Fi, abrir arquivos/pendrive, instalar pacote do pendrive, abrir Configurações/Biblioteca/Favoritos/Histórico/Emuladores, trancar, desligar ou reiniciar, abrir **só um emulador** (com os menus dele, para mexer em controles), abrir um **link** ou **e-mail** (`https://…` ou `mailto:…`) e abrir outro programa. Desligar, reiniciar, links e programas sempre pedem confirmação. Volume, brilho, desligar e arquivos só funcionam no RetroHub OS instalado. A ISO traz o Firefox: para e-mail, use o endereço do seu webmail.
+
+### Aba 5 · Lógica (blocos e mapa)
+Programação simples, sem escrever código.
+- **Blocos:** escolha a **tela** e **quando** roda: *Ao abrir a tela* ou *Ao clicar* num botão (marque "Este botão roda os blocos"). Depois adicione blocos, de cima para baixo: ir para tela, voltar, abrir console/jogo, ação do sistema, trocar de página, esperar, mostrar aviso, **mostrar / esconder / alternar um item**, **trocar o texto de um item**, **guardar valor numa variável**, **Se variável for igual (ou diferente) a…, então / senão**, e **repetir**. Itens que começam escondidos (marque *Esconder* no item) podem ser revelados por um bloco *Mostrar item*.
+- **Mapa (nodes):** cada tela é um cartão e cada botão uma linha. **Arraste a bolinha amarela de um botão até outro cartão** para ligá-los (o botão passa a abrir aquela tela, ou o 🏠 Início). As ligações aparecem como linhas. Arraste o título para reorganizar; duplo clique no título abre a tela no editor.
+- Limites de segurança: até 80 blocos por arquivo, 4 níveis de aninhamento, repetir até 20 vezes, esperar até 30 s. Variáveis só existem enquanto o RetroHub está aberto.
+
 ### Aba 3 · Pacote
 Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos do emulador (e qual deles abre os jogos), a capa e o modelo `.glb`. **Gerar pacote .zip** cria um zip com tudo, mais a tela da aba 2 e um **LEIA-ME.txt**. Arquivos de emulador muito grandes pesam no navegador.
 
