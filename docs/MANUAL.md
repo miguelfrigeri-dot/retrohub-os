@@ -120,7 +120,7 @@ Ao clicar em um jogo: **Jogar**, **Favoritar**, **Escolher capa**, **Abrir local
 ### 2.7 Conta e senha
 Na primeira vez que o RetroHub abre, aparece a tela **Bem-vindo**: você cria seu **nome** e sua **senha**. Depois disso, toda vez que abrir, é preciso digitar a senha: sem ela ninguém joga, edita ou importa nada. Em seguida você configura o seu primeiro emulador (capítulo 3).
 
-- **Já tem um arquivo `.rhinit`?** Use **Tenho um arquivo .rhinit**. Ele é feito na aba **4 · Inicialização** do RetroHub Config e já traz nome, senha e o primeiro emulador.
+- **Já tem um arquivo `.rhinit`?** Use **Tenho um arquivo .rhinit**. Ele é feito na aba **3 · Inicialização** do RetroHub Config e já traz nome, senha e o primeiro emulador.
 - **Trancar agora:** botão 🔒 no topo ou **Configurações → Conta**. **Trocar senha:** também em Configurações → Conta.
 - **Esqueci a senha:** não existe recuperação. Para zerar, apague o arquivo `retrohub.json` da pasta de configurações (`.config/RetroHub`, use **Sistema → Abrir arquivos** e mostre arquivos ocultos). Isso apaga os consoles configurados, não as suas ROMs.
 
@@ -131,7 +131,7 @@ Na primeira vez que o RetroHub abre, aparece a tela **Bem-vindo**: você cria se
 ### 3.1 Nenhum emulador vem pronto
 O RetroHub OS e o aplicativo **não trazem emuladores** nem consoles configurados. Você escolhe os seus:
 
-1. **Pacote de console (.zip):** feito na aba **3 · Pacote** do RetroHub Config, com o emulador, a capa, o modelo 3D e a organização das telas. Na tela inicial: **+ Adicionar emulador → Pacote .zip** (capítulo 3.9).
+1. **Pacote de console (.zip):** feito na aba **2 · Pacote** do RetroHub Config, com o emulador, a capa, o modelo 3D e a organização das telas. Na tela inicial: **+ Adicionar emulador → Pacote .zip** (capítulo 3.9).
 2. **Emulador que você já tem:** na tela inicial, **+ Adicionar emulador**, crie o console e escolha o executável do emulador e a pasta de ROMs (capítulo 3.4).
 
 No RetroHub OS o emulador precisa ser para **Linux 64 bits** (um AppImage ou uma pasta com o programa). Cada pacote traz o seu **LEIA-ME.txt** com os passos.
@@ -195,7 +195,7 @@ Dentro do console, **+ Jogo (.zip)** extrai um zip para a pasta de ROMs (numa pa
 Também funciona colocar os arquivos soltos na pasta de ROMs, com o mesmo nome do jogo (`Jogo.png`, `Jogo.txt`, `Jogo.mp4`). Uma capa escolhida à mão no RetroHub tem prioridade.
 
 ### 3.9 Pacote de console em .zip
-Em **+ Adicionar emulador → Pacote .zip**. O jeito mais fácil é gerar o pacote na aba **3 · Pacote** do RetroHub Config. Exemplo, `Yuzu.zip`:
+Em **+ Adicionar emulador → Pacote .zip**. O jeito mais fácil é gerar o pacote na aba **2 · Pacote** do RetroHub Config. Exemplo, `Yuzu.zip`:
 
 | Arquivo | Para quê |
 |---|---|
@@ -209,7 +209,7 @@ Em **+ Adicionar emulador → Pacote .zip**. O jeito mais fácil é gerar o paco
 
 ## 4. RetroHub Config
 
-Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · Tema** (o editor das telas, como num Canva), **2 · Lógica** (blocos e mapa), **3 · Pacote** (junta emulador, capa, modelo e telas num .zip) e **4 · Inicialização** (nome, senha e primeiro emulador). Baixe `RetroHubConfig.html` em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest) e abra no Chrome, Edge ou Firefox, em outro computador (o RetroHub OS não tem navegador).
+Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · Tema** (o editor das telas, como num Canva), **2 · Pacote** (junta emulador, capa, modelo e telas num .zip) e **3 · Inicialização** (nome, senha e primeiro emulador). Baixe `RetroHubConfig.html` em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest) e abra no Chrome, Edge ou Firefox, em outro computador (o RetroHub OS não tem navegador).
 
 **Três telas:** **Emuladores** (a grade de consoles), **Jogos** (a grade de jogos de um console) e **Detalhes do jogo** (abre ao clicar num jogo).
 
@@ -230,7 +230,7 @@ Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · T
 Nos textos use `{nome}`, `{console}` e `{tamanho}`. Vídeos grandes deixam o arquivo grande. Prefira `.mp4` (H.264) ou `.webm`.
 
 ### Aba 1 · Tema: o editor estilo Canva
-É aqui que você faz o tema: telas, fundos, botões e jogos. Quando terminar, clique em **Concluir e continuar →** (no topo): ele leva para a aba 2 e salta qualquer outra coisa. O `.rhtela` salvo daqui é o tema inteiro.
+É aqui que você faz o tema: telas, fundos, botões e jogos. Quando terminar, clique em **Concluir e continuar →** (no topo): ele leva para a aba 2 · Pacote. O `.rhtela` salvo daqui é o tema inteiro.
 A barra da esquerda tem sete seções:
 
 | Seção | Para quê |
@@ -260,16 +260,10 @@ Os botões também podem ter imagem. Isso vale em qualquer tela, inclusive na de
 ### Botões que mexem no sistema
 Em **O que faz → Ação do sistema…** o botão pode: aumentar/diminuir volume, ligar/desligar o mudo, aumentar/diminuir brilho, abrir Wi-Fi, abrir arquivos/pendrive, instalar pacote do pendrive, abrir Configurações/Biblioteca/Favoritos/Histórico/Emuladores, trancar, desligar ou reiniciar, abrir **só um emulador** (com os menus dele, para mexer em controles), abrir um **link** ou **e-mail** (`https://…` ou `mailto:…`) e abrir outro programa. Desligar, reiniciar, links e programas sempre pedem confirmação. Volume, brilho, desligar e arquivos só funcionam no RetroHub OS instalado. A ISO traz o Firefox: para e-mail, use o endereço do seu webmail.
 
-### Aba 2 · Lógica (blocos e mapa)
-Programação simples, sem escrever código.
-- **Blocos:** escolha a **tela** e **quando** roda: *Ao abrir a tela* ou *Ao clicar* num botão (marque "Este botão roda os blocos"). Depois adicione blocos, de cima para baixo: ir para tela, voltar, abrir console/jogo, ação do sistema, trocar de página, esperar, mostrar aviso, **mostrar / esconder / alternar um item**, **trocar o texto de um item**, **guardar valor numa variável**, **Se variável for igual (ou diferente) a…, então / senão**, e **repetir**. Itens que começam escondidos (marque *Esconder* no item) podem ser revelados por um bloco *Mostrar item*.
-- **Mapa (nodes):** cada tela é um cartão e cada botão uma linha. **Arraste a bolinha amarela de um botão até outro cartão** para ligá-los (o botão passa a abrir aquela tela, ou o 🏠 Início). As ligações aparecem como linhas. Arraste o título para reorganizar; duplo clique no título abre a tela no editor.
-- Limites de segurança: até 80 blocos por arquivo, 4 níveis de aninhamento, repetir até 20 vezes, esperar até 30 s. Variáveis só existem enquanto o RetroHub está aberto.
-
-### Aba 3 · Pacote
+### Aba 2 · Pacote
 Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos do emulador (e qual deles abre os jogos), a capa e o modelo `.glb`. **Gerar pacote .zip** cria um zip com tudo, mais a tela da aba 1 e um **LEIA-ME.txt**. Arquivos de emulador muito grandes pesam no navegador.
 
-**Modelo 3D deitado ou virado?** Na aba 3 use *Girar X/Y/Z* (90 costuma resolver; um NES em `.glb` costuma precisar de X = −90). Depois de importado, dá para ajustar em qualquer console, no botão **Modelo 3D**.
+**Modelo 3D deitado ou virado?** Na aba 2 use *Girar X/Y/Z* (90 costuma resolver; um NES em `.glb` costuma precisar de X = −90). Depois de importado, dá para ajustar em qualquer console, no botão **Modelo 3D**.
 
-### Aba 4 · Inicialização
+### Aba 3 · Inicialização
 Preencha seu nome, a senha e, se quiser, o primeiro emulador (caminho no computador de destino). **Gerar .rhinit** cria `inicio.rhinit`. Na primeira vez que o RetroHub abrir, use **Tenho um arquivo .rhinit**. O arquivo guarda só uma impressão digital da senha, nunca a senha, mas apague-o depois de usar.
