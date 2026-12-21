@@ -28,7 +28,16 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   const win = e => BrowserWindow.fromWebContents(e.sender);
 
   // Com conta criada, nada funciona antes de digitar a senha (jogar, editar, importar...).
-  let unlocked = false;
+  // No RetroHub OS, se o programa fechar e reabrir (sem desligar o PC), não pede a senha de novo:
+  // a marca fica em /tmp, que o sistema apaga ao desligar.
+  const mark = path.join(require('os').tmpdir(), '.retrohub-unlocked');
+  const readMark = () => { try { return system.isOS() && !!store.data.account && fs.readFileSync(mark, 'utf8') === store.data.account.hash; } catch { return false; } };
+  let unlocked = readMark();
+  const setUnlocked = v => {
+    unlocked = v;
+    if (!system.isOS()) return;
+    try { if (v && store.data.account) fs.writeFileSync(mark, String(store.data.account.hash), { mode: 0o600 }); else fs.rmSync(mark, { force: true }); } catch { /* sem marca: pede a senha */ }
+  };
   const locked = () => !!store.data.account && !unlocked;
   const OPEN = new Set(['state:get', 'auth:login', 'auth:setup', 'auth:importInit', 'system:power', 'system:volume', 'window:close']);
   const handle = (channel, fn) => ipcMain.handle(channel, async (e, payload) => {
@@ -100,7 +109,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   handle('auth:setup', ({ name, password }) => {
     if (store.data.account) throw new Error('Já existe uma conta.');
     store.data.account = auth.create(name, password);
-    unlocked = true;
+    setUnlocked(true);
     return saved();
   });
   handle('auth:login', ({ password }) => {
@@ -108,13 +117,14 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     if (!a) throw new Error('Crie a conta primeiro.');
     if (Date.now() < (handle.until || 0)) throw new Error('Aguarde alguns segundos e tente de novo.');
     if (!auth.check(a, password)) { handle.until = Date.now() + 1500; throw new Error('Senha incorreta.'); }
-    unlocked = true;
+    setUnlocked(true);
     return state();
   });
-  handle('auth:logout', () => { unlocked = false; return state(); });
+  handle('auth:logout', () => { setUnlocked(false); return state(); });
   handle('auth:change', ({ current, password }) => {
     if (!auth.check(store.data.account, current)) throw new Error('A senha atual está incorreta.');
     store.data.account = auth.create(store.data.account.name, password);
+    setUnlocked(true);
     return saved();
   });
   handle('auth:importInit', async (_p, e) => {
@@ -137,7 +147,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
       if (k.executable && !await confirm(e, `Configurar o emulador "${c.name}"?`, `Programa que poderá ser executado:\n${c.emulator.path} ${args.join(' ')}`, 'Configurar')) return state();
     }
     store.data.account = account;
-    unlocked = true;
+    setUnlocked(true);
     if (c) store.data.consoles.push(c);
     return saved();
   });
