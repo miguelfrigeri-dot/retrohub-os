@@ -15,5 +15,5 @@ lb config \
   --binary-images iso-hybrid \
   --debian-installer none \
   --iso-volume "RETROHUB_OS" \
-  --bootappend-live "boot=live components quiet splash username=retro hostname=retrohub locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo"
+  --bootappend-live "boot=live components quiet splash modprobe.blacklist=pcspkr snd_pcsp.enable=0 username=retro hostname=retrohub locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo"
 lb build
