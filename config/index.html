@@ -77,7 +77,7 @@ body:not([data-m=org]) .dz, body:not([data-m=org]) main, body:not([data-m=org]) 
 <body>
 <header>
   <h1>RetroHub <b>Config</b></h1>
-  <span class="appsw"><button id="goTema" data-m="tema">1 · Tema</button><button id="goOrg" data-m="org" class="on">2 · Organização</button><button id="goPack" data-m="pack">3 · Pacote</button><button id="goInit" data-m="init">4 · Inicialização</button><button id="goLogic" data-m="logic">5 · Lógica</button></span>
+  <span class="appsw"><button id="goOrg" data-m="org" class="on">1 · Tema</button><button id="goLogic" data-m="logic">2 · Lógica</button><button id="goPack" data-m="pack">3 · Pacote</button><button id="goInit" data-m="init">4 · Inicialização</button></span>
   <div id="screens" class="dz"></div>
   <label class="top dz" id="modewrap">Passar de tela: <select id="mode"></select></label>
   <label class="top dz" id="clickwrap">Ao clicar no jogo: <select id="click"></select></label>
@@ -86,7 +86,8 @@ body:not([data-m=org]) .dz, body:not([data-m=org]) main, body:not([data-m=org]) 
   <button class="dz" id="undo" title="Desfazer (Ctrl+Z)">↶ Desfazer</button>
   <button class="dz" id="redo" title="Refazer (Ctrl+Y)">↷ Refazer</button>
   <button class="dz" id="open">Abrir .rhtela</button>
-  <button id="save" class="primary dz">Salvar .rhtela</button>
+  <button id="save" class="dz">Salvar .rhtela</button>
+  <button id="next" class="primary dz">Concluir e continuar →</button>
   <input id="file" type="file" accept=".rhtela,.zip" hidden>
   <input id="media" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" multiple hidden>
 </header>
@@ -913,7 +914,7 @@ function renderFloat() {
 
 const OS_ACTIONS = [['volume-up', 'Volume +'], ['volume-down', 'Volume −'], ['mute', 'Mudo (liga/desliga)'], ['brightness-up', 'Brilho +'], ['brightness-down', 'Brilho −'], ['wifi', 'Abrir Wi-Fi e Sistema'], ['files', 'Abrir arquivos / pendrive'], ['usb', 'Instalar do pendrive (pacote .zip)'], ['settings', 'Abrir Configurações'], ['library', 'Abrir Biblioteca'], ['favorites', 'Abrir Favoritos'], ['history', 'Abrir Histórico'], ['manage', 'Abrir Emuladores'], ['lock', 'Trancar (pedir senha)'], ['power-off', 'Desligar o computador'], ['reboot', 'Reiniciar o computador'], ['emulator', 'Abrir um emulador (só o programa)…'], ['link', 'Abrir link ou e-mail…'], ['program', 'Abrir outro programa…']];
 function actionPanel(R, it, set, s) {
-  const opts = [['next', 'Próxima página'], ['prev', 'Página anterior'], ['blocks', 'Rodar blocos (aba 5 · Lógica)'], ['home', 'Voltar ao início'], ['back', 'Fechar / voltar'], ...s.pages.map(q => [`page:${q.id}`, `Ir para a página: ${q.name}`]), ['screen', 'Ir para outra tela…'], ['console', 'Abrir um console…'], ['game', 'Abrir e jogar um jogo…'], ['os', 'Ação do sistema…']];
+  const opts = [['next', 'Próxima página'], ['prev', 'Página anterior'], ['blocks', 'Rodar blocos (aba 2 · Lógica)'], ['home', 'Voltar ao início'], ['back', 'Fechar / voltar'], ...s.pages.map(q => [`page:${q.id}`, `Ir para a página: ${q.name}`]), ['screen', 'Ir para outra tela…'], ['console', 'Abrir um console…'], ['game', 'Abrir e jogar um jogo…'], ['os', 'Ação do sistema…']];
   R.append(fld('O que faz', sel_(it.action, opts, v => upd(() => { it.action = v; it.target = ''; }))));
   if (it.action === 'screen') {
     const list = customIds().map(k => [k, doc.screens[k].name]);
@@ -928,7 +929,7 @@ function actionPanel(R, it, set, s) {
     if (oid === 'program') sub('Caminho do programa e argumentos', '/caminho/programa|argumento', 'Caminho completo, depois "|" e os argumentos (um por linha). O RetroHub pede confirmação antes de abrir.');
     if (!oid) R.append(el('p', { className: 'note', textContent: 'Volume, brilho, desligar e arquivos só funcionam no RetroHub OS instalado. Os outros funcionam em qualquer lugar.' }));
   }
-  if (it.action === 'blocks') R.append(el('p', { className: 'note', textContent: 'Monte os blocos deste botão na aba 5 · Lógica (escolha esta tela e este botão).' }));
+  if (it.action === 'blocks') R.append(el('p', { className: 'note', textContent: 'Monte os blocos deste botão na aba 2 · Lógica (escolha esta tela e este botão).' }));
   if (it.action === 'console') R.append(fld('Nome do console (igual ao que aparece no RetroHub)', txt(it.target || '', v => set('target', v))));
   if (it.action === 'game') {
     const [cn, ...r] = (it.target || '').split('|');
@@ -1126,7 +1127,7 @@ function buildPack() {
   const list = pack.files.length ? el('ul', {}, ...pack.files.map(f => el('li', { textContent: `${f.name} (${(f.size / 1048576).toFixed(1)} MB)` }))) : el('p', { className: 'note', textContent: 'Nenhum arquivo de emulador ainda.' });
   B.replaceChildren(el('div', { className: 'card' },
     el('h2', { textContent: 'Pacote do console' }),
-    el('p', { className: 'note', textContent: 'Junta tudo num .zip: o emulador, a capa, o modelo 3D e a organização feita na aba 2. Dentro do RetroHub: Emuladores → Pacote .zip. Nenhum emulador vem pronto: você escolhe o seu aqui.' }),
+    el('p', { className: 'note', textContent: 'Junta tudo num .zip: o emulador, a capa, o modelo 3D e a organização feita na aba 1 · Tema. Dentro do RetroHub: Emuladores → Pacote .zip. Nenhum emulador vem pronto: você escolhe o seu aqui.' }),
     fld('Nome do console', txt(c.name, v => { c.name = v; })),
     el('div', { className: 'row' }, fld('Nome curto', txt(c.shortName, v => { c.shortName = v; })), fld('Extensões dos jogos (ex.: .nes .sfc)', txt(c.extensions, v => { c.extensions = v; }))),
     fld('Argumentos do emulador (um por linha; {rom} = o jogo)', txt(c.arguments, v => { c.arguments = v; }, true)),
@@ -1139,7 +1140,7 @@ function buildPack() {
     fld(`Modelo 3D (.glb) ${pack.model ? '— ' + pack.model.name : ''}`, pick('.glb', false, fs => { pack.model = fs[0] || null; })),
     el('p', { className: 'note', textContent: 'Se o modelo aparecer deitado ou virado no RetroHub, gire aqui (graus; 90 costuma resolver). Também dá para ajustar depois no RetroHub, no botão "Modelo 3D" do console.' }),
     el('div', { className: 'row' }, fld('Girar X', num(c.mrx, v => { c.mrx = v; })), fld('Girar Y', num(c.mry, v => { c.mry = v; })), fld('Girar Z', num(c.mrz, v => { c.mrz = v; })), fld('Tamanho', num(c.mscale, v => { c.mscale = v; }, .1, 10, .1))),
-    el('p', { className: 'note', textContent: 'A tela (organização de emuladores/jogos/detalhes) vem da aba 2 · Organização, do jeito que está agora.' }),
+    el('p', { className: 'note', textContent: 'A tela (organização de emuladores/jogos/detalhes) vem da aba 1 · Tema, do jeito que está agora.' }),
     el('div', { className: 'row' }, btn('Gerar pacote .zip', makePack, 'primary'))));
 }
 async function makePack() {
@@ -1304,6 +1305,7 @@ function logicMap(B) {
 
 function buildLogic() {
   const B = $('#formBox'); B.replaceChildren();
+  B.append(el('div', { className: 'row', style: 'justify-content:flex-end' }, btn('Continuar para o Pacote →', () => showApp('pack'), 'primary')));
   const head = el('div', { className: 'row' }, btn('Blocos', () => { lg.mode = 'blocks'; buildLogic(); }, lg.mode === 'blocks' ? 'on' : ''), btn('Mapa (nodes)', () => { lg.mode = 'map'; buildLogic(); }, lg.mode === 'map' ? 'on' : ''));
   B.append(el('h2', { textContent: 'Lógica: blocos e mapa' }), head);
   const body = el('div', { className: 'card' }); B.append(body);
@@ -1322,6 +1324,7 @@ function showApp(m) {
   if (m === 'logic') buildLogic();
 }
 for (const b of document.querySelectorAll('.appsw button')) b.onclick = () => showApp(b.dataset.m);
+$('#next').onclick = () => showApp('logic');
 showApp('org');
 
 </script>

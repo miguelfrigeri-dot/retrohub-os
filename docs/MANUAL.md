@@ -176,7 +176,7 @@ O programa precisa ser **para Linux** (`.exe` não funciona). Copie-o para o dis
 Abra o console → **Tema**: imagem de fundo, cores, transparência, bordas, sombras, fonte, transição, sons, fundo animado e estilo das capas. **Restaurar tema original** desfaz tudo.
 
 ### 3.7 Telas personalizadas
-As telas (início, lista de jogos e detalhes do jogo) são feitas no **RetroHub Config** (capítulo 4, aba 2) e importadas no RetroHub. Sem importar nada, vale o visual padrão.
+As telas (início, lista de jogos e detalhes do jogo) são feitas no **RetroHub Config** (capítulo 4, aba 1 · Tema) e importadas no RetroHub. Sem importar nada, vale o visual padrão.
 
 - **Tela de emuladores (geral):** Configurações → Aparência → **Importar tela (.rhtela)**. **Voltar às telas padrão** remove.
 - **Telas de um console (jogos e detalhes):** abra o console → **Importar tela**. **Remover tela** desfaz. **Usar lista padrão** troca só por esta sessão.
@@ -209,7 +209,7 @@ Em **+ Adicionar emulador → Pacote .zip**. O jeito mais fácil é gerar o paco
 
 ## 4. RetroHub Config
 
-Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · Tema** (visual do console), **2 · Organização** (as telas, como num Canva), **3 · Pacote** (junta emulador, capa, modelo e telas num .zip) e **4 · Inicialização** (nome, senha e primeiro emulador). Baixe `RetroHubConfig.html` em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest) e abra no Chrome, Edge ou Firefox, em outro computador (o RetroHub OS não tem navegador).
+Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · Tema** (o editor das telas, como num Canva), **2 · Lógica** (blocos e mapa), **3 · Pacote** (junta emulador, capa, modelo e telas num .zip) e **4 · Inicialização** (nome, senha e primeiro emulador). Baixe `RetroHubConfig.html` em [Releases](https://github.com/miguelfrigeri-dot/retrohub-os/releases/latest) e abra no Chrome, Edge ou Firefox, em outro computador (o RetroHub OS não tem navegador).
 
 **Três telas:** **Emuladores** (a grade de consoles), **Jogos** (a grade de jogos de um console) e **Detalhes do jogo** (abre ao clicar num jogo).
 
@@ -218,7 +218,7 @@ Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · T
 2. **Jogos sem grade:** **Capa solta** e **Várias capas soltas** criam capas que você arrasta para qualquer lugar e redimensiona, inclusive em curva, escada ou sobrepostas. O RetroHub preenche na ordem de leitura (de cima para baixo, da esquerda para a direita), como mostram os números nas capas. A **Grade** continua disponível e pode ser desfeita com **Separar em capas soltas**.
 3. **Mexer com o mouse:** arraste para mover, puxe as bolinhas dos quatro cantos para o tamanho, **Shift+clique** ou um retângulo no fundo selecionam vários (e aparecem botões de alinhar e espaçar). **Duplo clique** edita o texto. **Transparência e contorno:** todo item tem a barra **Transparência** e o **Contorno** (espessura e cor); com vários selecionados, valem para todos. **Imagem por cima da capa:** nas capas (soltas ou de grade) dá para pôr um PNG com transparência sobre a capa do jogo, como moldura de cartucho ou selo. **Capas vazias:** quando há menos jogos do que capas, cada capa (solta ou de grade) pode **esconder** o espaço (padrão), **mostrar uma moldura vazia** ou **mostrar uma imagem** sua. Capas vazias não podem ser clicadas. Elas têm cor, opacidade, contorno, cantos e imagem por cima próprios; o botão **Ver capas vazias** (embaixo) mostra como ficam. **Ctrl+Z** desfaz e **Ctrl+Y** (ou Ctrl+Shift+Z) refaz, até 150 passos; também há os botões **Desfazer** e **Refazer** no topo. Abrir outro arquivo zera o histórico. **Cantos arredondados:** todo item tem a barra **Cantos arredondados** (texto e nome ganham também a opção de fundo colorido, para o canto aparecer). Na aba **Página**, a barra de cima arredonda **todos** os itens da página de uma vez; com vários selecionados, só os selecionados. **Opções de cada capa (solta ou grade):** mostrar ou ocultar o nome, posição do nome (embaixo, no meio, em cima), tamanho do nome e **Ao clicar neste jogo** (abrir a tela de detalhes, jogar direto, ou o padrão da tela). Com várias capas selecionadas, os botões do painel aplicam isso a todas de uma vez. **Girar:** puxe a bolinha branca acima do item (Shift: de 15 em 15°; perto de 0°, 90° e 180° ela encaixa) ou use a barra **Rotação** no painel. Grades não giram: use **Separar em capas soltas**. Linhas rosa ajudam a alinhar. Setas movem 1 pixel (Shift, 10), Ctrl+D duplica, Delete apaga. Os números do painel são opcionais.
 4. Painel da direita: **Item** (posição, cores, ação do botão), **Página** (nome, cor e fundo em imagem, GIF ou vídeo), **Tela** e **Console**.
-**No topo da aba 2** ficam sempre à vista: **Passar de tela** (botão para a próxima tela, rolagem vertical ou rolagem horizontal) e, na tela de jogos, **Ao clicar no jogo** (abrir a tela de detalhes ou jogar direto, sem tela nenhuma). No modo rolagem aparece uma faixa azul embaixo (ou ao lado) da tela: arraste para aumentá-la. **Botões com imagem:** selecione o botão e use **Usar imagem no botão** (PNG, JPG, WEBP ou GIF); o texto vira opcional.
+**No topo da aba 1** ficam sempre à vista: **Passar de tela** (botão para a próxima tela, rolagem vertical ou rolagem horizontal) e, na tela de jogos, **Ao clicar no jogo** (abrir a tela de detalhes ou jogar direto, sem tela nenhuma). No modo rolagem aparece uma faixa azul embaixo (ou ao lado) da tela: arraste para aumentá-la. **Botões com imagem:** selecione o botão e use **Usar imagem no botão** (PNG, JPG, WEBP ou GIF); o texto vira opcional.
 
 5. **Tela → Como passa de tela:**
    - **Botão para a próxima tela:** várias páginas, com botões de página. Se houver mais jogos do que cabem, o RetroHub repete a última página.
@@ -229,10 +229,8 @@ Um só arquivo `.html` (funciona sem internet) com quatro abas no topo: **1 · T
 
 Nos textos use `{nome}`, `{console}` e `{tamanho}`. Vídeos grandes deixam o arquivo grande. Prefira `.mp4` (H.264) ou `.webm`.
 
-### Aba 1 · Tema
-Clique em **1 · Tema** no topo. Ali você faz temas simples (fundo animado, cores e estilo das capas) e salva um `.rhtheme`, importado no RetroHub em **Tema → Importar tema (.rhtheme)**. Volte para **Telas** para montar as telas livres (`.rhtela`).
-
-### Aba 2 · Organização: o editor estilo Canva
+### Aba 1 · Tema: o editor estilo Canva
+É aqui que você faz o tema: telas, fundos, botões e jogos. Quando terminar, clique em **Concluir e continuar →** (no topo): ele leva para a aba 2 e salta qualquer outra coisa. O `.rhtela` salvo daqui é o tema inteiro.
 A barra da esquerda tem sete seções:
 
 | Seção | Para quê |
@@ -262,14 +260,14 @@ Os botões também podem ter imagem. Isso vale em qualquer tela, inclusive na de
 ### Botões que mexem no sistema
 Em **O que faz → Ação do sistema…** o botão pode: aumentar/diminuir volume, ligar/desligar o mudo, aumentar/diminuir brilho, abrir Wi-Fi, abrir arquivos/pendrive, instalar pacote do pendrive, abrir Configurações/Biblioteca/Favoritos/Histórico/Emuladores, trancar, desligar ou reiniciar, abrir **só um emulador** (com os menus dele, para mexer em controles), abrir um **link** ou **e-mail** (`https://…` ou `mailto:…`) e abrir outro programa. Desligar, reiniciar, links e programas sempre pedem confirmação. Volume, brilho, desligar e arquivos só funcionam no RetroHub OS instalado. A ISO traz o Firefox: para e-mail, use o endereço do seu webmail.
 
-### Aba 5 · Lógica (blocos e mapa)
+### Aba 2 · Lógica (blocos e mapa)
 Programação simples, sem escrever código.
 - **Blocos:** escolha a **tela** e **quando** roda: *Ao abrir a tela* ou *Ao clicar* num botão (marque "Este botão roda os blocos"). Depois adicione blocos, de cima para baixo: ir para tela, voltar, abrir console/jogo, ação do sistema, trocar de página, esperar, mostrar aviso, **mostrar / esconder / alternar um item**, **trocar o texto de um item**, **guardar valor numa variável**, **Se variável for igual (ou diferente) a…, então / senão**, e **repetir**. Itens que começam escondidos (marque *Esconder* no item) podem ser revelados por um bloco *Mostrar item*.
 - **Mapa (nodes):** cada tela é um cartão e cada botão uma linha. **Arraste a bolinha amarela de um botão até outro cartão** para ligá-los (o botão passa a abrir aquela tela, ou o 🏠 Início). As ligações aparecem como linhas. Arraste o título para reorganizar; duplo clique no título abre a tela no editor.
 - Limites de segurança: até 80 blocos por arquivo, 4 níveis de aninhamento, repetir até 20 vezes, esperar até 30 s. Variáveis só existem enquanto o RetroHub está aberto.
 
 ### Aba 3 · Pacote
-Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos do emulador (e qual deles abre os jogos), a capa e o modelo `.glb`. **Gerar pacote .zip** cria um zip com tudo, mais a tela da aba 2 e um **LEIA-ME.txt**. Arquivos de emulador muito grandes pesam no navegador.
+Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos do emulador (e qual deles abre os jogos), a capa e o modelo `.glb`. **Gerar pacote .zip** cria um zip com tudo, mais a tela da aba 1 e um **LEIA-ME.txt**. Arquivos de emulador muito grandes pesam no navegador.
 
 **Modelo 3D deitado ou virado?** Na aba 3 use *Girar X/Y/Z* (90 costuma resolver; um NES em `.glb` costuma precisar de X = −90). Depois de importado, dá para ajustar em qualquer console, no botão **Modelo 3D**.
 
