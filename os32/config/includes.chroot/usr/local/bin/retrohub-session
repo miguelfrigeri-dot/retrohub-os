@@ -1,0 +1,3 @@
+#!/bin/sh
+# Sessão do sistema: gerenciador de janelas mínimo com o RetroHub em tela cheia.
+exec openbox-session

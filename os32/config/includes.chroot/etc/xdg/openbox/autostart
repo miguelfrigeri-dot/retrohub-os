@@ -1,0 +1,6 @@
+xset s off -dpms &
+udiskie --no-tray &
+nm-applet &
+mkdir -p "$HOME/Roms" &
+# Se o menu fechar, ele abre de novo.
+(while true; do /usr/local/bin/retrohub-leve; sleep 2; done) &

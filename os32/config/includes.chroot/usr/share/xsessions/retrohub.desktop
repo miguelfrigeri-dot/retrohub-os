@@ -1,0 +1,4 @@
+[Desktop Entry]
+Name=RetroHub Leve
+Exec=/usr/local/bin/retrohub-session
+Type=Application

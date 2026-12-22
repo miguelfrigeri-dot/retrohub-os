@@ -2,6 +2,7 @@ name: Gerar ISO
 on:
   push:
     branches: [main]
+    paths-ignore: ['os32/**', '.github/workflows/iso32.yml']
   workflow_dispatch:
 permissions:
   contents: write

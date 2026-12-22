@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+chmod 755 /usr/local/bin/retrohub-session /usr/local/bin/retrohub-leve
+rm -f /usr/share/xsessions/openbox.desktop /usr/share/xsessions/lightdm-xsession.desktop
+systemctl enable NetworkManager lightdm
+# Núcleos (emuladores) opcionais: se um nome não existir, segue sem ele.
+apt-get update || true
+for p in libretro-nestopia libretro-snes9x libretro-genesisplusgx libretro-gambatte libretro-mgba libretro-beetle-pce-fast libretro-pcsx-rearmed libretro-fceumm libretro-bsnes-mercury-performance libretro-mame2003-plus; do
+  apt-get install -y "$p" || echo "pacote $p indisponível"
+done

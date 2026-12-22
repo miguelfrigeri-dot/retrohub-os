@@ -1,0 +1,10 @@
+// O usuário do console pode usar Wi-Fi, pendrives e desligar sem senha.
+polkit.addRule(function(action, subject) {
+  if (subject.local && subject.isInGroup("sudo") && (
+      action.id.indexOf("org.freedesktop.NetworkManager.") === 0 ||
+      action.id.indexOf("org.freedesktop.udisks2.filesystem-mount") === 0 ||
+      action.id.indexOf("org.freedesktop.login1.") === 0 ||
+      action.id.indexOf("com.github.calamares.") === 0)) {
+    return polkit.Result.YES;
+  }
+});

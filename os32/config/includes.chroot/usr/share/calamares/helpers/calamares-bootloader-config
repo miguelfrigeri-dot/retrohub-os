@@ -1,0 +1,15 @@
+#!/bin/bash
+# Versão do RetroHub OS: instala o GRUB a partir dos pacotes que já vêm na ISO.
+set -e
+CHROOT=$(mount | grep proc | grep calamares | awk '{print $3}' | sed -e "s#/proc##g")
+
+if [ -d /sys/firmware/efi/efivars ]; then tipo=efi; else tipo=bios; fi
+echo "Instalando o GRUB ($tipo) sem internet..."
+mkdir -p "$CHROOT/tmp/grub"
+cp /opt/grub-offline/$tipo/*.deb "$CHROOT/tmp/grub/"
+# dpkg em vez de apt: o apt tentaria baixar os mesmos pacotes da internet.
+DEBIAN_FRONTEND=noninteractive chroot "$CHROOT" sh -c 'dpkg -i /tmp/grub/*.deb'
+rm -rf "$CHROOT/tmp/grub" "$CHROOT/opt/grub-offline"
+
+sed -i "s/#GRUB_DISABLE_OS_PROBER=false/GRUB_DISABLE_OS_PROBER=false/g" "$CHROOT/etc/default/grub"
+chroot "$CHROOT" /usr/sbin/update-grub

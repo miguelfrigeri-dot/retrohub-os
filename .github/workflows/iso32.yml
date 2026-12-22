@@ -1,0 +1,28 @@
+name: Gerar ISO leve 32 bits
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['os32/**', '.github/workflows/iso32.yml']
+permissions:
+  contents: write
+jobs:
+  iso32:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar a ISO (Debian 12, 32 bits)
+        run: |
+          docker run --rm --privileged -v "$PWD:/src" debian:bookworm bash -c '
+            apt-get update && apt-get install -y live-build ca-certificates &&
+            cp -a /src /build && cd /build/os32 && ./build.sh &&
+            cp ./*.iso /src/RetroHubLeve32.iso'
+          sha256sum RetroHubLeve32.iso > RetroHubLeve32.iso.sha256
+      - name: Publicar para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "leve32-${{ github.run_number }}" RetroHubLeve32.iso RetroHubLeve32.iso.sha256 \
+            --prerelease --title "RetroHub Leve 32 bits (${{ github.run_number }})" \
+            --notes "Versão simples para PCs antigos de 32 bits (1 GB de memória). Grave a ISO num pendrive ou DVD."

@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""RetroHub Leve: menu simples de jogos para PCs antigos (32 bits). Setas/Enter/Esc ou mouse."""
+import json, os, subprocess, glob, tkinter as tk
+
+CORE_DIRS = ["/usr/lib/libretro", "/usr/lib/i386-linux-gnu/libretro", "/usr/lib/x86_64-linux-gnu/libretro"]
+HOME = os.path.expanduser("~")
+
+def core_path(c):
+    for name in [c["core"]] + c.get("alt", []):
+        for d in CORE_DIRS:
+            p = os.path.join(d, name)
+            if os.path.exists(p):
+                return p
+    return None
+
+def roots():
+    r = [os.path.join(HOME, "Roms")]
+    r += glob.glob("/media/*/*/Roms") + glob.glob("/media/*/*/roms")
+    return [x for x in r if os.path.isdir(x)]
+
+def games(c):
+    ext = tuple("." + e for e in c["ext"])
+    out = {}
+    for root in roots():
+        for base in (os.path.join(root, c["name"]), os.path.join(root, c["name"].split(" ")[0])):
+            if os.path.isdir(base):
+                for dp, _dn, fn in os.walk(base):
+                    for f in fn:
+                        if f.lower().endswith(ext):
+                            out[os.path.splitext(f)[0]] = os.path.join(dp, f)
+    return dict(sorted(out.items(), key=lambda kv: kv[0].lower()))
+
+class App:
+    def __init__(self):
+        self.r = tk.Tk(); self.r.attributes("-fullscreen", True); self.r.configure(bg="#10162b")
+        self.r.config(cursor="arrow")
+        cs = json.load(open("/etc/retrohub32/consoles.json"))
+        self.consoles = [dict(c, path=core_path(c)) for c in cs]
+        self.title = tk.Label(self.r, text="RetroHub", fg="#ffffff", bg="#10162b", font=("DejaVu Sans", 34, "bold")); self.title.pack(pady=(30, 4))
+        self.sub = tk.Label(self.r, text="", fg="#9fb4ff", bg="#10162b", font=("DejaVu Sans", 16)); self.sub.pack()
+        self.box = tk.Listbox(self.r, font=("DejaVu Sans", 19), bg="#18213f", fg="#ffffff", selectbackground="#2b7fff", selectforeground="#ffffff", activestyle="none", highlightthickness=0, bd=0)
+        self.box.pack(fill="both", expand=True, padx=80, pady=24)
+        self.hint = tk.Label(self.r, text="", fg="#7f8bb3", bg="#10162b", font=("DejaVu Sans", 14)); self.hint.pack(pady=(0, 16))
+        for k in ("<Return>", "<Double-Button-1>"): self.box.bind(k, lambda e: self.ok())
+        self.r.bind("<Escape>", lambda e: self.back()); self.r.bind("<BackSpace>", lambda e: self.back())
+        self.mode = "home"; self.items = []; self.home()
+        self.box.focus_set(); self.r.mainloop()
+
+    def fill(self, labels, items, sub, hint):
+        self.items = items; self.sub.config(text=sub); self.hint.config(text=hint)
+        self.box.delete(0, "end")
+        for l in labels: self.box.insert("end", "  " + l)
+        if labels: self.box.selection_set(0); self.box.activate(0)
+
+    def home(self):
+        self.mode = "home"; labels = []; items = []
+        for c in self.consoles:
+            n = len(games(c)); ok = "" if c["path"] else "   (emulador não instalado)"
+            labels.append(f"{c['name']}   —   {n} jogo(s){ok}"); items.append(("console", c))
+        for l, a in (("Instalar no HD", "install"), ("Arquivos / pendrive", "files"), ("Wi-Fi", "wifi"), ("Reiniciar", "reboot"), ("Desligar", "off")):
+            labels.append(l); items.append(("act", a))
+        self.fill(labels, items, "Escolha um console", "Setas escolhem · Enter abre · Esc volta. Coloque os jogos em ~/Roms/<console> ou na pasta Roms de um pendrive.")
+
+    def ok(self):
+        s = self.box.curselection()
+        if not s or s[0] >= len(self.items): return
+        kind, v = self.items[s[0]]
+        if kind == "console":
+            if not v["path"]: return self.sub.config(text="Emulador deste console não está na ISO.")
+            self.cur = v; g = games(v)
+            if not g: return self.sub.config(text=f"Nenhum jogo. Ponha em ~/Roms/{v['name']} (ou na pasta Roms do pendrive).")
+            self.mode = "games"; self.fill(list(g), [("rom", p) for p in g.values()], v["name"], "Enter joga · Esc volta")
+        elif kind == "rom":
+            self.r.withdraw(); self.r.update()
+            subprocess.call(["retroarch", "-f", "-L", self.cur["path"], v])
+            self.r.deiconify(); self.r.attributes("-fullscreen", True); self.box.focus_set()
+        elif kind == "act":
+            cmd = {"install": ["calamares-install-debian"], "files": ["pcmanfm"], "wifi": ["nm-connection-editor"], "reboot": ["systemctl", "reboot"], "off": ["systemctl", "poweroff"]}[v]
+            try: subprocess.Popen(cmd)
+            except OSError: self.sub.config(text="Não consegui abrir isso.")
+
+    def back(self):
+        if self.mode == "games": self.home()
+
+App()

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Guarda o GRUB (BIOS antiga) dentro do sistema, para instalar sem internet.
+set -e
+mkdir -p /opt/grub-offline/bios/partial
+apt-get install --download-only -y -o Dir::Cache::Archives=/opt/grub-offline/bios grub-pc
+ls /opt/grub-offline/bios/*.deb >/dev/null
+rm -rf /opt/grub-offline/bios/partial /opt/grub-offline/bios/lock

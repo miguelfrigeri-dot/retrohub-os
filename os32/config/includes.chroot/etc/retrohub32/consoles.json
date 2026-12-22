@@ -1,0 +1,9 @@
+[
+ {"name": "NES", "core": "nestopia_libretro.so", "alt": ["fceumm_libretro.so"], "ext": ["nes", "unf", "unif", "fds"]},
+ {"name": "Super Nintendo", "core": "snes9x_libretro.so", "alt": ["bsnes_mercury_performance_libretro.so"], "ext": ["sfc", "smc", "swc", "fig"]},
+ {"name": "Mega Drive / Master System", "core": "genesis_plus_gx_libretro.so", "alt": [], "ext": ["md", "gen", "smd", "bin", "sms", "gg"]},
+ {"name": "Game Boy / Color", "core": "gambatte_libretro.so", "alt": [], "ext": ["gb", "gbc"]},
+ {"name": "Game Boy Advance", "core": "mgba_libretro.so", "alt": [], "ext": ["gba"]},
+ {"name": "PC Engine", "core": "mednafen_pce_fast_libretro.so", "alt": [], "ext": ["pce"]},
+ {"name": "PlayStation", "core": "pcsx_rearmed_libretro.so", "alt": [], "ext": ["cue", "chd", "pbp", "iso"]}
+]
