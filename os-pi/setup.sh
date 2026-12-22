@@ -4,7 +4,7 @@ set -eo pipefail
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 
 apt-get update
-apt-get install -y --no-install-recommends \
+apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confold \
   xserver-xorg xserver-xorg-input-libinput xinit openbox x11-xserver-utils \
   udisks2 udiskie gvfs pcmanfm exfatprogs ntfs-3g polkitd \
   pipewire-audio wireplumber \
