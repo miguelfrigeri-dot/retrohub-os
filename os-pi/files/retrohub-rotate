@@ -1,0 +1,20 @@
+#!/bin/bash
+# retrohub-rotate toggle  -> gira a tela (reinicia o ambiente gráfico)
+# retrohub-rotate apply   -> ajusta o toque para a tela atual (roda ao abrir a sessão)
+CONF=/boot/firmware/retrohub-tela.conf
+[ -r "$CONF" ] && . "$CONF"
+rot=$(cat /var/lib/retrohub/rot 2>/dev/null); [ -z "$rot" ] && rot=${INICIAR_EM_PE:-0}
+case "$1" in
+  toggle)
+    echo $((1 - rot)) > /var/lib/retrohub/rot
+    sudo -n /usr/local/bin/retrohub-display-gen
+    sleep 1; pkill -x Xorg || pkill -x X ;;
+  apply)
+    [ -e /dev/fb1 ] || exit 0
+    if [ "$rot" = 1 ]; then
+      [ "${SENTIDO:-esquerda}" = direita ] && m="0 1 0 -1 0 1 0 0 1" || m="0 -1 1 1 0 0 0 0 1"
+    else m="1 0 0 0 1 0 0 0 1"; fi
+    xinput list --name-only | grep -Ei 'ads7846|xpt2046|touch|goodix|ft5|stmpe' | while read -r n; do
+      xinput set-prop "$n" "Coordinate Transformation Matrix" $m 2>/dev/null
+    done ;;
+esac

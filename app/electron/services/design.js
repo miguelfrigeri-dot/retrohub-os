@@ -15,7 +15,7 @@ const hex = (v, def) => /^#[0-9a-f]{6}$/i.test(v) ? v : def;
 const id = (v, def) => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : def;
 const asset = v => typeof v === 'string' && /^assets\/[\w .()-]{1,100}$/.test(v) && ALL_MEDIA.includes(path.extname(v).toLowerCase()) ? v : '';
 const ACTION = /^(next|prev|home|back|play|screen|console|game|os|blocks|page:[\w-]{1,40})$/;
-const OSID = /^(volume-up|volume-down|mute|brightness-up|brightness-down|files|power-off|reboot|lock|usb|wifi|settings|library|favorites|history|manage|emulator|link|program)(\|.*)?$/s;
+const OSID = /^(volume-up|volume-down|mute|brightness-up|brightness-down|files|power-off|reboot|lock|usb|wifi|settings|library|favorites|history|manage|terminal|rotate|emulator|link|program)(\|.*)?$/s;
 const CUSTOM = /^c_[a-z0-9]{3,12}$/;
 
 const BT = ['screen', 'home', 'back', 'console', 'game', 'os', 'page', 'wait', 'toast', 'show', 'hide', 'toggle', 'text', 'set', 'if', 'repeat'];

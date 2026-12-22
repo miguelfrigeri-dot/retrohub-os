@@ -22,12 +22,14 @@ export function gate(state) {
     if (state.setup) {
       const name = h('input', { type: 'text', maxLength: 40, autofocus: true });
       const p1 = h('input', { type: 'password' }), p2 = h('input', { type: 'password' });
+      const create = () => { if (p1.value !== p2.value) return fail(new Error('As senhas não são iguais.')); run('auth:setup', { name: name.value, password: p1.value }); };
+      p2.addEventListener('keydown', e => { if (e.key === 'Enter') create(); });
       root.append(card(
         h('h2', {}, 'Bem-vindo ao RetroHub'),
         h('p', {}, 'Crie seu nome e sua senha. Sem a senha ninguém joga nem edita nada. Depois você configura o seu primeiro emulador.'),
         field('Seu nome', name), field('Senha (mínimo 4 caracteres)', p1), field('Repita a senha', p2), msg,
         h('div', { class: 'row' },
-          button('Criar e entrar', () => { if (p1.value !== p2.value) return fail(new Error('As senhas não são iguais.')); run('auth:setup', { name: name.value, password: p1.value }); }, 'primary'),
+          button('Criar e entrar', create, 'primary'),
           button('Tenho um arquivo .rhinit', () => run('auth:importInit'))),
         h('p', { class: 'note' }, 'O arquivo .rhinit é feito no RetroHub Config (aba Inicialização) e já traz nome, senha e o primeiro emulador.')));
     } else {

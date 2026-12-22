@@ -6,6 +6,7 @@ const os = require('os');
 const { execFile, spawn } = require('child_process');
 
 const isOS = () => process.platform === 'linux' && (fs.existsSync('/etc/retrohub-os') || process.env.RETROHUB_OS === '1');
+const isPi = () => process.platform === 'linux' && (fs.existsSync('/etc/retrohub-pi') || process.env.RETROHUB_PI === '1');
 const isLive = () => fs.existsSync('/run/live/medium');
 
 const run = (cmd, args, timeout = 30000) => new Promise((resolve, reject) => {
@@ -60,4 +61,20 @@ const openLink = url => open('xdg-open', [url]);
 const openProgram = (file, args = []) => open(file, args);
 const power = action => run('systemctl', [action === 'reboot' ? 'reboot' : 'poweroff']);
 
-module.exports = { isOS, volumeStep, muteToggle, brightnessStep, openLink, openProgram, status, wifiList, wifiConnect, setVolume, openFiles, openInstaller, power, fields };
+// Terminal do sistema: abre uma janela e só devolve quando ela fecha.
+const TERMINALS = [['xterm', ['-maximized', '-fa', 'DejaVu Sans Mono', '-fs', '12', '-bg', 'black', '-fg', 'white']], ['lxterminal', []], ['x-terminal-emulator', []]];
+function runTerminal() {
+  return new Promise((resolve, reject) => {
+    const tryNext = i => {
+      if (i >= TERMINALS.length) return reject(new Error('Este sistema não tem um terminal instalado.'));
+      const [cmd, args] = TERMINALS[i];
+      const child = spawn(cmd, args, { stdio: 'ignore', cwd: os.homedir() });
+      child.once('error', () => tryNext(i + 1));
+      child.once('exit', () => resolve());
+    };
+    tryNext(0);
+  });
+}
+// Gira a tela entre deitada e em pé (só Raspberry Pi com tela pequena).
+const rotate = () => run('/usr/local/bin/retrohub-rotate', ['toggle']);
+module.exports = { isPi, runTerminal, rotate, isOS, volumeStep, muteToggle, brightnessStep, openLink, openProgram, status, wifiList, wifiConnect, setVolume, openFiles, openInstaller, power, fields };

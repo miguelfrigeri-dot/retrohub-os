@@ -1,5 +1,5 @@
 import { h, button } from '../app/dom.js';
-import { call } from '../app/store.js';
+import { call, store } from '../app/store.js';
 import { modal, toast } from '../components/modal.js';
 import { field } from './ConsoleDetails.js';
 
@@ -52,6 +52,12 @@ export function System() {
       h('section', { class: 'panel' }, h('h2', {}, 'Jogos'),
         h('p', {}, 'Copie seus jogos do pendrive para a pasta ROMs, cada console na sua. Feche a janela de arquivos com Alt+F4.'),
         button('Abrir arquivos', () => call('system:files'))),
+      h('section', { class: 'panel' }, h('h2', {}, 'Terminal'),
+        h('p', {}, 'Abre o terminal do Linux. Ao fechá-lo (comando exit ou fechar a janela), você volta ao RetroHub.'),
+        button('Abrir terminal', () => call('system:action', { id: 'terminal' }))),
+      ...(store.state?.pi ? [h('section', { class: 'panel' }, h('h2', {}, 'Tela'),
+        h('p', {}, 'Gira a tela entre deitada e em pé. O RetroHub reinicia por alguns segundos.'),
+        button('Girar a tela', () => call('system:rotate')))] : []),
       h('section', { class: 'panel' }, h('h2', {}, 'Energia'), h('div', { class: 'row' },
         button('Desligar', () => confirmPower('poweroff', 'Desligar')),
         button('Reiniciar', () => confirmPower('reboot', 'Reiniciar'))), install)));

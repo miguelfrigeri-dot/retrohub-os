@@ -11,6 +11,7 @@ import { Settings } from '../screens/Settings.js';
 import { System } from '../screens/System.js';
 import { install } from '../screens/PackageInstaller.js';
 import { gate, lock } from '../screens/Auth.js';
+import { setupKeyboard } from '../components/vkeyboard.js';
 
 const NAV = [['home', '⌂ Início'], ['library', '☰ Biblioteca'], ['history', '↺ Histórico'], ['favorites', '★ Favoritos'], ['manage', '▦ Emuladores'], ['settings', '⚙ Configurações']];
 let route = 'home', shown = '';
@@ -48,6 +49,13 @@ function render() {
 
 async function start() {
   store.state = await api.invoke('state:get');
+  // Teclado na tela (telas de toque sem teclado) e botão de girar a tela (Raspberry Pi).
+  const vkb = (() => { try { return localStorage.getItem('rh-vkb'); } catch { return null; } })();
+  setupKeyboard(vkb || (store.state.pi ? 'on' : 'auto'));
+  if (store.state.pi) {
+    document.body.classList.add('pi');
+    document.body.append(h('button', { id: 'rotbtn', type: 'button', title: 'Girar a tela', 'aria-label': 'Girar a tela', onclick: () => api.invoke('system:rotate').catch(() => {}) }, '⟳'));
+  }
   const firstTime = !!store.state.setup;
   if (store.state.setup || store.state.locked) store.state = await gate(store.state);
   const { os } = store.state;

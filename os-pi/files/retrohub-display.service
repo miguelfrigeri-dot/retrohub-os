@@ -1,0 +1,12 @@
+[Unit]
+Description=Escolhe a tela do RetroHub (LCD ou HDMI)
+After=systemd-modules-load.service local-fs.target
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+Environment=ESPERA=15
+ExecStart=/usr/local/bin/retrohub-display-gen
+
+[Install]
+WantedBy=multi-user.target

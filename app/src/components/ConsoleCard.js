@@ -15,11 +15,12 @@ export function ConsoleCard(c, settings, onOpen) {
     const r = card.getBoundingClientRect();
     aimModel(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
   };
-  card.addEventListener('pointerenter', e => { play('hover', c); aim(e); showModel(card, c, settings); });
+  const light = () => document.body.classList.contains('pi'); // Raspberry Pi: sem modelo 3D (poupa memória e vídeo)
+  card.addEventListener('pointerenter', e => { play('hover', c); aim(e); if (!light()) showModel(card, c, settings); });
   card.addEventListener('pointermove', aim);
   card.addEventListener('pointerleave', hideModel);
   // Teclado e controle não têm "hover": o foco mostra o mesmo modelo.
-  card.addEventListener('focus', () => { if (card.matches(':focus-visible')) { aimModel(0, 0); showModel(card, c, settings); } });
+  card.addEventListener('focus', () => { if (card.matches(':focus-visible') && !light()) { aimModel(0, 0); showModel(card, c, settings); } });
   card.addEventListener('blur', hideModel);
   return card;
 }

@@ -35,26 +35,46 @@ function modelAdjust(c) {
 const plain = new Set(); // consoles que voltaram à lista padrão nesta sessão
 const designOf = (c, state, kind) => c.design?.[kind] || state.design?.[kind];
 
-function details(c, g, state, go) {
+/** Animação estilo "canal do Wii": o painel cresce a partir do cartão do jogo que foi tocado. */
+function zoomFrom(m, rect) {
+  const box = m.overlay.querySelector('.modal');
+  if (!rect || !box || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  requestAnimationFrame(() => {
+    const to = box.getBoundingClientRect();
+    if (!to.width) return;
+    const dx = rect.left + rect.width / 2 - (to.left + to.width / 2), dy = rect.top + rect.height / 2 - (to.top + to.height / 2);
+    box.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${Math.max(.1, rect.width / to.width)})`, opacity: .2 }, { transform: 'none', opacity: 1 }],
+      { duration: document.body.classList.contains('pi') ? 220 : 340, easing: 'cubic-bezier(.2,.9,.25,1)' });
+  });
+}
+
+function details(c, g, state, go, from) {
   const dd = designOf(c, state, 'details');
   if (dd && !plain.has(c.id)) {
     const m = modal(g.name, { wide: true });
     m.overlay.classList.add('bare');
     m.body.append(renderDesign(dd, { game: g, console: c, reserve: 40, actions: actionsFor(state, go, { back: () => m.close(), play: () => { m.close(); launch(c, g); } }, c) }));
     m.foot.append(button('Fechar', () => m.close()));
+    zoomFrom(m, from);
     return;
   }
   const fav = state.favorites.includes(g.id);
   const m = modal(g.name, { wide: true });
   const act = async (channel, extra = {}) => { m.close(); await call(channel, { id: c.id, gameId: g.id, ...extra }); };
-  m.body.append(h('div', { class: 'split' },
-    cover(g),
+  const clip = g.trailerUrl ? h('video', { class: 'preview-video', src: g.trailerUrl, muted: true, loop: true, playsInline: true, preload: 'metadata', controls: true }) : null;
+  if (clip) { clip.muted = true; clip.addEventListener('loadeddata', () => clip.play().catch(() => {})); const stop = new MutationObserver(() => { if (!clip.isConnected) { clip.pause(); clip.removeAttribute('src'); clip.load(); stop.disconnect(); } }); stop.observe(document.body, { childList: true, subtree: true }); }
+  m.body.append(h('div', { class: 'split channel' },
+    h('div', { class: 'channel-cover' }, cover(g), h('span', { class: 'reflect' })),
+    h('div', { class: 'channel-info' },
+    clip,
+    g.description ? h('p', { class: 'desc' }, g.description) : null,
     h('dl', {},
       h('dt', {}, 'Console'), h('dd', {}, c.name),
       h('dt', {}, 'Arquivo'), h('dd', { class: 'path' }, g.path),
       h('dt', {}, 'Tamanho'), h('dd', {}, `${(g.size / 1048576).toFixed(2)} MB`),
       g.missing ? h('dd', { class: 'bad' }, 'Arquivo não encontrado neste local.') : null,
-      g.duplicate ? h('dd', { class: 'warn' }, 'Parece haver outra cópia deste jogo.') : null)));
+      g.duplicate ? h('dd', { class: 'warn' }, 'Parece haver outra cópia deste jogo.') : null))));
+  zoomFrom(m, from);
   m.foot.append(
     button('▶ Jogar', () => { m.close(); launch(c, g); }, 'primary'),
     button(fav ? '★ Desfavoritar' : '☆ Favoritar', () => act('games:favorite')),
@@ -89,7 +109,7 @@ export function Library({ state, go, consoleId, onlyFavorites, configure, editTh
     if (v.filter === 'recent') list = list.filter(x => lastPlayed.has(x.g.id)).sort((a, b) => lastPlayed.get(b.g.id).localeCompare(lastPlayed.get(a.g.id)));
     else list.sort((a, b) => a.g.name.localeCompare(b.g.name, 'pt-BR') * (v.sort === 'za' ? -1 : 1));
     count.textContent = `${list.length} jogo(s)`;
-    grid.replaceChildren(...list.map(({ g, k }) => h('button', { type: 'button', class: `game${state.settings.showCovers ? '' : ' compact'}${g.missing ? ' missing' : ''}`, onclick: () => details(k, g, state, go) },
+    grid.replaceChildren(...list.map(({ g, k }) => h('button', { type: 'button', class: `game${state.settings.showCovers ? '' : ' compact'}${g.missing ? ' missing' : ''}`, onclick: e => details(k, g, state, go, e.currentTarget.getBoundingClientRect()) },
       state.settings.showCovers ? cover(g) : null,
       h('span', { class: 'name' }, `${state.favorites.includes(g.id) ? '★ ' : ''}${g.name}`),
       c ? null : h('small', {}, k.shortName))));

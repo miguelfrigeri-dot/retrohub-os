@@ -48,6 +48,9 @@ export function Settings({ state }) {
           if (!confirm(`Atualizar para ${u.tag}? O RetroHub vai reiniciar.`)) return;
           toast('Baixando… não desligue.'); await call('update:apply'); toast('Atualizado. Reiniciando…');
         }))),
+      group('Teclado na tela',
+        h('p', { class: 'note' }, 'Aparece ao tocar num campo de texto. "Automático" só liga em telas de toque.'),
+        (() => { const s = h('select', { onchange: e => { try { localStorage.setItem('rh-vkb', e.target.value); } catch {} toast('Vale depois de reabrir o RetroHub.'); } }, ...[['auto', 'Automático'], ['on', 'Sempre'], ['off', 'Nunca']].map(([v, l]) => h('option', { value: v }, l))); try { s.value = localStorage.getItem('rh-vkb') || 'auto'; } catch {} return field('Modo', s); })()),
       group('Animações',
         check('rotation', 'Rotação 3D'),
         range('rotationSpeed', 'Velocidade da rotação', .3, 2.5, .1),

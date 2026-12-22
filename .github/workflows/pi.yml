@@ -16,7 +16,10 @@ jobs:
         working-directory: app
         run: |
           npm ci
+          echo '{"build": ${{ github.run_number }}}' > version.json
           npx electron-builder --linux dir --arm64 --publish never
+          mkdir -p ../upd && cp dist/linux-arm64-unpacked/resources/app.asar ../upd/app.asar && tar -czf ../RetroHubApp-arm64.tar.gz -C ../upd app.asar
+          cd .. && sha256sum RetroHubApp-arm64.tar.gz > RetroHubApp-arm64.tar.gz.sha256
       - name: Montar a imagem
         run: |
           sudo apt-get update && sudo apt-get install -y parted xz-utils e2fsprogs
@@ -27,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "pi-v1.0.${{ github.run_number }}" RetroHubPi.img.xz RetroHubPi.img.xz.sha256 \
+          gh release create "pi-v1.0.${{ github.run_number }}" RetroHubPi.img.xz RetroHubPi.img.xz.sha256 RetroHubApp-arm64.tar.gz RetroHubApp-arm64.tar.gz.sha256 \
             --latest=false \
             --title "RetroHub para Raspberry Pi 1.0.${{ github.run_number }}" \
             --notes "Imagem para cartão SD (Raspberry Pi 3, 4 e 5, 64 bits). Grave com o Raspberry Pi Imager (Usar personalizado) ou balenaEtcher."

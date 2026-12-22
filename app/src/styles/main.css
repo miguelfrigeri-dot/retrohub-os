@@ -222,3 +222,58 @@ img.ditem, video.ditem { display: block; }
 .dempty { cursor: default; pointer-events: none; background: #ffffff1a; border: 2px dashed #ffffff44; box-sizing: border-box; }
 .dcell img.doverlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 2; }
 .dcell .dname { z-index: 3; }
+
+/* Teclado na tela */
+#vkeyboard { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100000; display: none; flex-direction: column; gap: 4px; padding: 6px; background: #0b1430f2; border-top: 2px solid #ffffff30; }
+#vkeyboard.on { display: flex; }
+body.vk-on { padding-bottom: 44vh; }
+.vk-row { display: flex; gap: 4px; justify-content: center; }
+.vk-key { flex: 1 1 0; min-width: 0; max-width: 64px; height: clamp(34px, 8vh, 52px); border: 0; border-radius: 8px; background: #2a3a66; color: #fff; font: inherit; font-size: clamp(14px, 3.4vh, 22px); cursor: pointer; }
+.vk-key:active, .vk-key.on { background: var(--accent, #2b7fff); }
+.vk-key.wide { max-width: 90px; flex-grow: 1.5; }
+.vk-key.space { max-width: none; flex-grow: 5; }
+.vk-key.close { background: #6a2a3a; }
+
+/* Botão de girar a tela (Raspberry Pi) */
+#rotbtn { position: fixed; right: 6px; bottom: 6px; z-index: 99999; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ffffff55; background: #0b1430cc; color: #fff; font-size: 20px; cursor: pointer; display: none; }
+body.pi #rotbtn { display: block; }
+
+/* Prévia de jogo estilo "canal" do Wii */
+.channel { align-items: flex-start; gap: 24px; }
+.channel-cover { position: relative; flex: 0 0 min(36%, 260px); }
+.channel-cover .cover { display: block; box-shadow: 0 10px 30px #0008, 0 0 0 3px #ffffffcc; border-radius: 14px; }
+.channel-cover .reflect { display: block; height: 28px; margin-top: 4px; background: linear-gradient(#ffffff40, transparent); border-radius: 50%; filter: blur(6px); opacity: .6; }
+.channel-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.preview-video { width: 100%; max-height: 38vh; background: #000; border-radius: 12px; object-fit: contain; }
+.channel .desc { white-space: pre-wrap; max-height: 22vh; overflow: auto; font-size: 15px; line-height: 1.45; }
+@media (max-width: 800px) { .channel { flex-direction: column; align-items: stretch; } .channel-cover { flex-basis: auto; max-width: 180px; align-self: center; } }
+
+/* Cartões: o selecionado cresce e brilha como no menu do Wii. Só os visíveis são desenhados (leve em PC e Pi). */
+.game { content-visibility: auto; contain-intrinsic-size: auto 190px; }
+.game:is(:hover, :focus-visible) { box-shadow: 0 0 0 3px #ffffffd0, 0 0 22px var(--accent); z-index: 1; }
+body:not(.pi) .game { position: relative; }
+body:not(.pi) .game::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #ffffff55 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+body:not(.pi) .game:is(:hover, :focus-visible)::after { transform: translateX(120%); transition: transform .6s ease; }
+body.pi * { backdrop-filter: none !important; }
+body.pi .game, body.pi .card { transition: none; }
+
+/* Com o teclado na tela aberto, janelas e telas de senha rolam e não ficam escondidas atrás dele */
+body.vk-on .overlay { align-items: flex-start; overflow-y: auto; padding-bottom: 48vh; }
+body.vk-on .modal { max-height: none; margin-top: 8px; }
+
+/* Telas pequenas (LCD de 3,5") */
+@media (max-height: 420px), (max-width: 560px) {
+  header { padding: 4px 8px; gap: 8px; }
+  .logo { font-size: 18px; gap: 6px; } .logo svg { width: 28px; }
+  footer { padding: 2px 6px; } footer > span, #version { display: none; }
+  nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } nav button { flex: none; white-space: nowrap; }
+  nav button { font-size: 12px; padding: 5px 8px; }
+  #controls button { padding: 4px 8px; }
+  .library { padding: 8px; } .library h1 { font-size: 20px; }
+  .modal { padding: 12px; } .modal h2 { font-size: 16px; }
+  .games { --cover-size: 96px; gap: 8px; }
+  .toolbar { flex-wrap: wrap; gap: 6px; }
+  .lockcard { padding: 12px !important; } .lockcard p { font-size: 12px; }
+  .vk-key { height: clamp(28px, 9vh, 40px); }
+  .preview-video { max-height: 30vh; }
+}

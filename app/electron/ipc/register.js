@@ -39,7 +39,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     try { if (v && store.data.account) fs.writeFileSync(mark, String(store.data.account.hash), { mode: 0o600 }); else fs.rmSync(mark, { force: true }); } catch { /* sem marca: pede a senha */ }
   };
   const locked = () => !!store.data.account && !unlocked;
-  const OPEN = new Set(['state:get', 'auth:login', 'auth:setup', 'auth:importInit', 'system:power', 'system:volume', 'window:close']);
+  const OPEN = new Set(['state:get', 'auth:login', 'auth:setup', 'auth:importInit', 'system:power', 'system:volume', 'system:rotate']);
   const handle = (channel, fn) => ipcMain.handle(channel, async (e, payload) => {
     if (!e.senderFrame.url.startsWith('rh://app/')) return { ok: false, error: 'Origem não permitida.' };
     if (locked() && !OPEN.has(channel)) return { ok: false, error: 'Digite a senha para continuar.' };
@@ -82,7 +82,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   };
   const state = () => {
     const d = store.data;
-    if (locked() || !d.account) return { locked: locked(), setup: !d.account, account: { name: d.account?.name || '' }, consoles: [], games: {}, settings: d.settings, os: system.isOS(), version: app.getVersion(), platform: process.platform };
+    if (locked() || !d.account) return { locked: locked(), setup: !d.account, account: { name: d.account?.name || '' }, consoles: [], games: {}, settings: d.settings, os: system.isOS(), pi: system.isPi(), version: app.getVersion(), platform: process.platform };
     const games = {};
     for (const [id, list] of Object.entries(d.games)) {
       const c = d.consoles.find(x => x.id === id);
@@ -91,7 +91,7 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
     return {
       ...d, games, design: decorateDesign(d.design), consoles: d.consoles.map(decorateConsole), warning: store.warning,
       backgroundUrl: (d.settings.background || d.homeTheme?.background) ? fileUrl(d.settings.background || d.homeTheme.background) : '',
-      version: app.getVersion(), platform: process.platform, os: system.isOS(), account: { name: d.account.name }
+      version: app.getVersion(), platform: process.platform, os: system.isOS(), pi: system.isPi(), account: { name: d.account.name }
     };
   };
   const saved = () => { store.save(); return state(); };
@@ -383,7 +383,13 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   handle('games:launch', async ({ id, gameId }, e) => {
     const c = store.console(id);
     const g = game(id, gameId);
-    await runner.launch(c, g.path, consolesDir, info => { if (!e.sender.isDestroyed()) e.sender.send('emulator:exit', info); });
+    // No Raspberry Pi a janela do RetroHub fica escondida durante o jogo (libera memória e vídeo) e volta quando o emulador fecha.
+    const w = system.isPi() ? win(e) : null;
+    await runner.launch(c, g.path, consolesDir, info => {
+      if (w && !w.isDestroyed()) { w.show(); w.setFullScreen(true); w.focus(); }
+      if (!e.sender.isDestroyed()) e.sender.send('emulator:exit', info);
+    });
+    if (w && !w.isDestroyed()) w.hide();
     store.data.history.unshift({ at: new Date().toISOString(), consoleId: id, gameId, name: g.name, console: c.shortName });
     store.data.history = store.data.history.slice(0, 200);
     return saved();
@@ -525,6 +531,14 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
         needOS();
         if (!await confirm(e, id === 'reboot' ? 'Reiniciar o computador?' : 'Desligar o computador?', 'Salve o que estiver aberto antes.', id === 'reboot' ? 'Reiniciar' : 'Desligar')) return;
         return system.power(id === 'reboot' ? 'reboot' : 'poweroff');
+      case 'terminal': {
+        needOS();
+        const w = win(e);
+        w.hide();
+        try { await system.runTerminal(); } finally { w.show(); w.setFullScreen(true); w.focus(); }
+        return;
+      }
+      case 'rotate': if (!system.isPi()) throw new Error('Esta ação só funciona no Raspberry Pi.'); return system.rotate();
       case 'emulator': {
         const c = store.data.consoles.find(k => norm(k.name) === norm(arg) || norm(k.shortName) === norm(arg));
         if (!c) throw new Error(`Console "${arg}" não encontrado.`);
@@ -556,8 +570,11 @@ module.exports = function register({ store, consolesDir, userDir, fileUrl, previ
   handle('update:apply', async () => { const r = await updater.apply(); setTimeout(() => { app.relaunch(); app.exit(0); }, 800); return r; });
   osOnly('system:power', ({ action }) => system.power(action));
 
-  handle('window:minimize', (_p, e) => win(e).minimize());
-  handle('window:maximize', (_p, e) => { const w = win(e); w.isMaximized() ? w.unmaximize() : w.maximize(); });
-  handle('window:fullscreen', (_p, e) => { const w = win(e); w.setFullScreen(!w.isFullScreen()); });
-  handle('window:close', (_p, e) => win(e).close());
+  // No RetroHub OS a janela é sempre de tela cheia e não pode ser fechada, minimizada nem reduzida.
+  const keepFull = fn => (p, e) => system.isOS() ? undefined : fn(p, e);
+  handle('window:minimize', keepFull((_p, e) => win(e).minimize()));
+  handle('window:maximize', keepFull((_p, e) => { const w = win(e); w.isMaximized() ? w.unmaximize() : w.maximize(); }));
+  handle('window:fullscreen', keepFull((_p, e) => { const w = win(e); w.setFullScreen(!w.isFullScreen()); }));
+  handle('window:close', keepFull((_p, e) => win(e).close()));
+  handle('system:rotate', () => system.rotate());
 };

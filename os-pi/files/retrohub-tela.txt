@@ -1,0 +1,19 @@
+# ============================================================
+#  TELA LCD DO RASPBERRY PI  (arquivo editável no Windows)
+# ============================================================
+#  Este arquivo é lido pelo config.txt. Cada tela usa um "driver"
+#  (overlay) diferente. Vale só UMA tela: deixe ativa a linha da sua
+#  (sem # no começo) e coloque # nas outras. Salve e religue o Pi.
+#
+#  Não sabe qual é a sua? Veja o nome na caixa/placa/loja da tela:
+#   - "Waveshare 3.5 inch RPi LCD (A)"      -> waveshare35a
+#   - "Waveshare 3.5 inch RPi LCD (B)"      -> waveshare35b
+#   - "PiScreen 3.5"                         -> piscreen
+#   - "MPI3501", "3.5 inch RPi Display" sem marca, ou LCD-show  -> veja o LEIA-ME (pode precisar de driver extra)
+#  A rotação da imagem fica em rotate= (0, 90, 180 ou 270).
+# ============================================================
+dtparam=spi=on
+
+dtoverlay=waveshare35a,rotate=90,speed=32000000,fps=30
+#dtoverlay=waveshare35b,rotate=90,speed=32000000,fps=30
+#dtoverlay=piscreen,rotate=90,speed=16000000,fps=30

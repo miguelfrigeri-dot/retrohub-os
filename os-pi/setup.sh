@@ -57,3 +57,23 @@ echo 'LANG=pt_BR.UTF-8' > /etc/default/locale
 sed -i 's/^XKBLAYOUT=.*/XKBLAYOUT="br"/' /etc/default/keyboard || true
 ln -sf /usr/share/zoneinfo/America/Sao_Paulo /etc/localtime
 systemctl set-default multi-user.target
+
+# ---- Tela LCD pequena, toque, terminal e atualização ----
+apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confold xserver-xorg-video-fbdev xinput xterm
+touch /etc/retrohub-os /etc/retrohub-pi
+echo "RetroHub Raspberry Pi" > /etc/retrohub-pi
+install -m 755 /root/files/retrohub-display-gen /usr/local/bin/retrohub-display-gen
+install -m 755 /root/files/retrohub-rotate /usr/local/bin/retrohub-rotate
+install -m 644 /root/files/retrohub-display.service /etc/systemd/system/retrohub-display.service
+systemctl enable retrohub-display.service
+install -m 755 /root/files/retrohub-update /usr/local/bin/retrohub-update
+echo '%sudo ALL=(root) NOPASSWD: /usr/local/bin/retrohub-update, /usr/local/bin/retrohub-display-gen' > /etc/sudoers.d/retrohub
+chmod 440 /etc/sudoers.d/retrohub
+mkdir -p /var/lib/retrohub && chown retro:retro /var/lib/retrohub
+cp /root/files/retrohub-tela.txt /root/files/retrohub-tela.conf /boot/firmware/
+grep -q '^include retrohub-tela.txt' /boot/firmware/config.txt || printf '\n# Tela LCD (edite retrohub-tela.txt)\ninclude retrohub-tela.txt\n' >> /boot/firmware/config.txt
+sed -i 's/^dtoverlay=vc4-kms-v3d/dtoverlay=vc4-kms-v3d,cma-128/' /boot/firmware/config.txt || true
+# Lista as telas que este kernel conhece (para conferência no log da montagem)
+echo "== Overlays de tela disponíveis:"; ls /boot/firmware/overlays | grep -Ei 'waveshare|piscreen|tft|ili9|st77|ads7846|xpt2046|goodix|ft5|mipi|tinylcd|adafruit|pitft|hy28|fbtft|rpi-display|dpi|spi.*lcd' || echo "(nenhum)"
+# Sessão: ajusta o toque e reabre o RetroHub se ele fechar
+sed -i 's#^udiskie --no-tray &#udiskie --no-tray \&\n/usr/local/bin/retrohub-rotate apply \&#' /etc/xdg/openbox/autostart

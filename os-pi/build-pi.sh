@@ -38,10 +38,11 @@ mkdir -p "$M/etc/xdg/openbox" "$M/etc/polkit-1/rules.d"
 cp "$HERE/../os/config/includes.chroot/etc/xdg/openbox/rc.xml" "$M/etc/xdg/openbox/rc.xml"
 cp "$HERE/../os/config/includes.chroot/etc/polkit-1/rules.d/50-retrohub.rules" "$M/etc/polkit-1/rules.d/"
 install -m 755 "$HERE/setup.sh" "$M/root/setup.sh"
+mkdir -p "$M/root/files"; cp "$HERE/files/"* "$M/root/files/"; cp "$HERE/../os/config/includes.chroot/usr/local/bin/retrohub-update" "$M/root/files/"
 
 echo "== Instalando pacotes e configurando"
 chroot "$M" /bin/bash /root/setup.sh
-rm -f "$M/root/setup.sh"
+rm -rf "$M/root/setup.sh" "$M/root/files"
 
 echo "== Finalizando"
 rm -f "$M/etc/resolv.conf"; mv -f "$M/etc/resolv.conf.orig" "$M/etc/resolv.conf" 2>/dev/null || true

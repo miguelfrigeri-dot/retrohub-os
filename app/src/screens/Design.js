@@ -118,7 +118,7 @@ export function renderDesign(def, ctx) {
         node = ctx.game?.coverUrl ? h('img', { class: 'ditem', src: ctx.game.coverUrl, alt: '', style: `${style};object-fit:${it.fit};border-radius:${it.radius}px` })
           : h('div', { class: 'ditem dletters', style }, (ctx.game?.name || '').slice(0, 2).toUpperCase());
       } else if (it.type === 'trailer') {
-        node = ctx.game?.trailerUrl ? h('video', { class: 'ditem', src: ctx.game.trailerUrl, controls: true, playsInline: true, style: `${style};background:#000;object-fit:contain;border-radius:${it.radius || 0}px` }) : null;
+        node = ctx.game?.trailerUrl ? h('video', { class: 'ditem', src: ctx.game.trailerUrl, controls: true, muted: true, autoplay: true, loop: true, preload: 'metadata', playsInline: true, style: `${style};background:#000;object-fit:contain;border-radius:${it.radius || 0}px` }) : null;
       } else if (it.type === 'grid' || it.type === 'slot') {
         for (const c of it.cells) {
           const x = c.it;

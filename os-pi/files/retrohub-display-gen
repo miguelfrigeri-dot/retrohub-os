@@ -1,0 +1,18 @@
+#!/bin/bash
+# Escolhe a tela do RetroHub: LCD pequena (/dev/fb1) se existir, senão HDMI. Roda como root.
+CONF=/boot/firmware/retrohub-tela.conf
+[ -r "$CONF" ] && . "$CONF"
+mkdir -p /var/lib/retrohub; chown retro:retro /var/lib/retrohub
+rot=$(cat /var/lib/retrohub/rot 2>/dev/null); [ -z "$rot" ] && rot=${INICIAR_EM_PE:-0}
+for i in $(seq 1 ${ESPERA:-0}); do [ -e /dev/fb1 ] && break; sleep 1; done
+OUT=/etc/X11/xorg.conf.d/90-retrohub-fb.conf
+mkdir -p /etc/X11/xorg.conf.d
+if [ -e /dev/fb1 ]; then
+  {
+    echo 'Section "Device"'; echo '  Identifier "RetroHubLCD"'; echo '  Driver "fbdev"'; echo '  Option "fbdev" "/dev/fb1"'
+    if [ "$rot" = 1 ]; then [ "${SENTIDO:-esquerda}" = direita ] && echo '  Option "Rotate" "CW"' || echo '  Option "Rotate" "CCW"'; fi
+    echo 'EndSection'
+  } > "$OUT"
+else
+  rm -f "$OUT"
+fi
