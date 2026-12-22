@@ -2,18 +2,25 @@
 #  TELA LCD DO RASPBERRY PI  (arquivo editável no Windows)
 # ============================================================
 #  Este arquivo é lido pelo config.txt. Cada tela usa um "driver"
-#  (overlay) diferente. Vale só UMA tela: deixe ativa a linha da sua
-#  (sem # no começo) e coloque # nas outras. Salve e religue o Pi.
+#  (overlay) diferente, e o sistema NÃO adivinha qual é a sua.
+#  Deixe ativa (sem # no começo) só a linha da sua tela, ponha # nas
+#  outras, salve e religue o Pi.
 #
-#  Não sabe qual é a sua? Veja o nome na caixa/placa/loja da tela:
-#   - "Waveshare 3.5 inch RPi LCD (A)"      -> waveshare35a
-#   - "Waveshare 3.5 inch RPi LCD (B)"      -> waveshare35b
-#   - "PiScreen 3.5"                         -> piscreen
-#   - "MPI3501", "3.5 inch RPi Display" sem marca, ou LCD-show  -> veja o LEIA-ME (pode precisar de driver extra)
-#  A rotação da imagem fica em rotate= (0, 90, 180 ou 270).
+#  Drivers que esta imagem traz para telas SPI de 3,5":
+#   piscreen            -> tela 3.5" com chip ILI9486 e toque ADS7846.
+#                          É o caso da maioria das "3.5 inch RPi LCD (A)"
+#                          Waveshare e das genéricas parecidas. (PADRÃO)
+#   pitft35-resistive   -> Adafruit PiTFT 3.5" resistiva
+#   tinylcd35           -> Tiny LCD 3.5"
+#  Os drivers "waveshare35a/35b" e "tft35a" (LCD-show) NÃO existem mais no
+#  Raspberry Pi OS atual. Se a sua é uma dessas e a imagem ficar branca ou
+#  preta, tente piscreen com outra velocidade (speed=) ou outro rotate=.
+#
+#  rotate= gira a imagem: 0, 90, 180 ou 270.
+#  speed=  velocidade do barramento: se aparecer chuvisco, baixe (ex.: 12000000).
 # ============================================================
 dtparam=spi=on
 
-dtoverlay=waveshare35a,rotate=90,speed=32000000,fps=30
-#dtoverlay=waveshare35b,rotate=90,speed=32000000,fps=30
-#dtoverlay=piscreen,rotate=90,speed=16000000,fps=30
+dtoverlay=piscreen,speed=16000000,rotate=90,fps=30
+#dtoverlay=pitft35-resistive,rotate=90,speed=20000000,fps=20
+#dtoverlay=tinylcd35,rotate=90

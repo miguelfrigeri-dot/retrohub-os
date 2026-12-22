@@ -280,7 +280,7 @@ A imagem do Raspberry Pi é um arquivo `RetroHubPi.img.xz`, na página de versõ
 4. Na primeira vez, o RetroHub pede para criar nome e senha. Depois, a senha só é pedida ao ligar o Pi.
 
 ### 5.2 Tela LCD de 3,5" (toque)
-Cada modelo de tela usa um driver diferente, e o sistema **não adivinha**. Por isso a escolha fica num arquivo que você edita no Windows. Com o cartão no computador, abra a partição `bootfs` e edite **`retrohub-tela.txt`**: deixe ativa (sem `#`) só a linha da sua tela. O arquivo explica os nomes mais comuns (Waveshare 3.5 A e B, PiScreen). Telas "genéricas" tipo MPI3501 podem exigir um driver extra que não vem na imagem.
+Cada modelo de tela usa um driver diferente, e o sistema **não adivinha**. Por isso a escolha fica num arquivo que você edita no Windows. Com o cartão no computador, abra a partição `bootfs` e edite **`retrohub-tela.txt`**: deixe ativa (sem `#`) só a linha da sua tela. O padrão é o driver `piscreen`, que atende as telas de 3,5" com chip ILI9486 e toque ADS7846 (a maioria das "3.5 inch RPi LCD" e Waveshare A). Também há `pitft35-resistive` e `tinylcd35`. Os drivers antigos `waveshare35a`/`waveshare35b`/`tft35a` não existem mais no sistema do Pi, então telas que dependiam deles (modelo MPI3501 do LCD-show, por exemplo) podem não funcionar: me diga o modelo exato que eu verifico.
 - Se a imagem aparecer espelhada, de lado ou de cabeça para baixo, mude o `rotate=` (0, 90, 180, 270) na mesma linha.
 - Se o Pi não achar a tela, ele mostra o RetroHub pelo HDMI.
 - **Girar a tela:** o botão ⟳ no canto da tela (ou **Sistema → Girar a tela**) alterna entre deitada e em pé. O RetroHub reinicia por alguns segundos. O sentido e o modo inicial ficam em `retrohub-tela.conf`.
