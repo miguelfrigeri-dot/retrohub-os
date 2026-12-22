@@ -17,7 +17,7 @@
 | Memória | 4 GB ou mais |
 | Disco | 30 GB ou mais |
 | Pendrive | 8 GB ou mais |
-| Raspberry Pi e outros ARM | **Não funciona** |
+| Raspberry Pi 3, 4 e 5 | **Use a imagem própria** (capítulo 5). Esta ISO não serve |
 
 A instalação foi testada em máquina virtual, em modo UEFI, sem internet. O modo BIOS antigo e placas NVIDIA não foram testados.
 
@@ -267,3 +267,36 @@ Preencha o nome do console, as extensões e os argumentos. Escolha os arquivos d
 
 ### Aba 3 · Inicialização
 Preencha seu nome, a senha e, se quiser, o primeiro emulador (caminho no computador de destino). **Gerar .rhinit** cria `inicio.rhinit`. Na primeira vez que o RetroHub abrir, use **Tenho um arquivo .rhinit**. O arquivo guarda só uma impressão digital da senha, nunca a senha, mas apague-o depois de usar.
+
+
+## 5. RetroHub no Raspberry Pi (3B+, 4 e 5)
+
+A imagem do Raspberry Pi é um arquivo `RetroHubPi.img.xz`, na página de versões do GitHub (as que começam com `pi-v`). Ela **não é a ISO do PC**.
+
+### 5.1 Gravar e ligar
+1. Baixe só o `RetroHubPi.img.xz` (o `.sha256` é opcional, só confere o download).
+2. No **Raspberry Pi Imager**, escolha **Usar personalizado**, o arquivo `.xz` (sem descompactar) e um cartão de pelo menos 8 GB.
+3. Coloque o cartão no Pi e ligue. Ele entra sozinho no RetroHub: **sem tela de login do sistema e sem comandos**. Se o RetroHub fechar, ele abre de novo em segundos.
+4. Na primeira vez, o RetroHub pede para criar nome e senha. Depois, a senha só é pedida ao ligar o Pi.
+
+### 5.2 Tela LCD de 3,5" (toque)
+Cada modelo de tela usa um driver diferente, e o sistema **não adivinha**. Por isso a escolha fica num arquivo que você edita no Windows. Com o cartão no computador, abra a partição `bootfs` e edite **`retrohub-tela.txt`**: deixe ativa (sem `#`) só a linha da sua tela. O arquivo explica os nomes mais comuns (Waveshare 3.5 A e B, PiScreen). Telas "genéricas" tipo MPI3501 podem exigir um driver extra que não vem na imagem.
+- Se a imagem aparecer espelhada, de lado ou de cabeça para baixo, mude o `rotate=` (0, 90, 180, 270) na mesma linha.
+- Se o Pi não achar a tela, ele mostra o RetroHub pelo HDMI.
+- **Girar a tela:** o botão ⟳ no canto da tela (ou **Sistema → Girar a tela**) alterna entre deitada e em pé. O RetroHub reinicia por alguns segundos. O sentido e o modo inicial ficam em `retrohub-tela.conf`.
+- **Teclado na tela:** aparece sozinho ao tocar num campo de texto (senha, busca), para quando não há teclado nem mouse. Em Configurações dá para escolher Automático, Sempre ou Nunca. Vale também no PC com tela de toque.
+
+### 5.3 Terminal
+Em **Sistema → Abrir terminal** (ou num botão feito no Config, ação "Abrir o terminal") abre um terminal Linux em tela cheia. Digite `exit` ou feche a janela para voltar ao RetroHub. Isso vale também para a ISO do PC.
+
+### 5.4 Emuladores, ROMs, capas e vídeos
+- A imagem **não traz emuladores**. Eles precisam ser **para Linux ARM64** (aarch64). Emulador de PC (x86_64) não abre no Pi.
+- Instale os pacotes `.zip` do RetroHub Config como no PC (**+ Adicionar emulador → Pacote .zip**). A organização das ROMs é a mesma do capítulo 3: uma pasta por console, com `Capa.png`, `Descrição.txt` e `Trailer.mp4` por jogo, ou arquivos com o nome do jogo.
+- A tela do jogo mostra a capa grande com reflexo, a descrição e o vídeo de prévia (toca mudo e em repetição), e abre com uma animação de zoom saindo do cartão do jogo. Prefira vídeos `.mp4` (H.264) pequenos, de até 720p, para rodarem bem no Pi 3B+.
+- Enquanto o jogo roda, o RetroHub fica escondido (libera memória) e volta quando o emulador fecha.
+
+### 5.5 Atualizar
+**Configurações → Atualização → Procurar atualização.** O Pi precisa estar na internet (Wi-Fi em **Sistema**). Ele baixa só o programa novo e reinicia, sem apagar jogos nem a senha.
+
+### 5.6 Pi 3B+ (1 GB de memória)
+O RetroHub funciona, mas é mais lento que no Pi 4 e 5. Para poupar memória, no Pi o modelo 3D dos consoles e os brilhos animados ficam desligados, só os cartões visíveis são desenhados e o programa limita seu uso de memória. Teste feito: 150 jogos cadastrados, lista e detalhes abrindo normalmente.
