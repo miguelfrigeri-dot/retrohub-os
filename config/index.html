@@ -69,7 +69,7 @@ label.top { color: var(--dim); font-size: 13px; } label.top select { margin-left
 .appsw { display: inline-flex; gap: 4px; } .appsw button { padding: 5px 12px; }
 #studioBox { display: none; flex: 1; min-height: 0; } #studioFrame { width: 100%; height: 100%; border: 0; background: #0d1226; }
 body:not([data-m=org]) .dz, body:not([data-m=org]) main, body:not([data-m=org]) .pages { display: none !important; } body[data-m=tema] #studioBox { display: block; }
-#formBox { display: none; overflow: auto; padding: 22px; } body[data-m=pack] #formBox, body[data-m=init] #formBox { display: block; flex: 1; }
+#formBox { display: none; overflow: auto; padding: 22px; } body[data-m=pack] #formBox, body[data-m=init] #formBox, body[data-m=rom] #formBox { display: block; flex: 1; }
 .blk { border: 1px solid #ffffff33; border-radius: 10px; padding: 8px; margin: 6px 0; background: #ffffff0d; } .blk .blk-list { margin-left: 14px; } .mapbox { position: relative; min-height: 640px; min-width: 900px; border: 1px dashed #ffffff33; border-radius: 12px; overflow: auto; } .mapwires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .mapwires .w { fill: none; stroke: #5aa0ff; stroke-width: 2.5; } .mapwires .tmp { fill: none; stroke: #ffd24a; stroke-width: 2; stroke-dasharray: 5 4; } .mcard { position: absolute; width: 230px; background: #1b2442; border: 1px solid #ffffff44; border-radius: 10px; } .mhd { padding: 7px 10px; font-weight: 700; cursor: move; background: #2b7fff55; border-radius: 10px 10px 0 0; user-select: none; } .mrow { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; font-size: 13px; } .port { width: 12px; height: 12px; border-radius: 50%; background: #ffd24a; cursor: crosshair; flex: none; } #formBox .card { max-width: 720px; margin: 0 auto; } #formBox h2 { margin: 0 0 6px; } #formBox .note { opacity: .75; } #formBox .f { display: grid; gap: 4px; margin: 10px 0; } #formBox ul { margin: 6px 0; padding-left: 18px; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } aside { max-height: 40vh; } }
 </style>
@@ -77,7 +77,7 @@ body:not([data-m=org]) .dz, body:not([data-m=org]) main, body:not([data-m=org]) 
 <body>
 <header>
   <h1>RetroHub <b>Config</b></h1>
-  <span class="appsw"><button id="goOrg" data-m="org" class="on">1 · Tema</button><button id="goPack" data-m="pack">2 · Pacote</button><button id="goInit" data-m="init">3 · Inicialização</button></span>
+  <span class="appsw"><button id="goOrg" data-m="org" class="on">1 · Tema</button><button id="goHome" data-m="home">2 · Menu inicial</button><button id="goPack" data-m="pack">3 · Emuladores</button><button id="goRom" data-m="rom">4 · ROMs</button><button id="goInit" data-m="init">5 · Inicialização</button></span>
   <div id="screens" class="dz"></div>
   <label class="top dz" id="modewrap">Passar de tela: <select id="mode"></select></label>
   <label class="top dz" id="clickwrap">Ao clicar no jogo: <select id="click"></select></label>
@@ -413,12 +413,14 @@ function used() {
   for (const s of Object.values(doc.screens)) for (const p of s.pages) { if (p.asset) set.add(p.asset); for (const i of p.items) for (const k of ['asset', 'overlay']) if (i[k]) set.add(i[k]); }
   return set;
 }
+let homeOnly = false; // aba 2: só o menu inicial, sem console e sem telas de jogo
+const allScreens = () => [...Object.keys(SCREENS), ...customIds()].filter(k => !homeOnly || k === 'emulators' || /^c_/.test(k));
 function exportJson() {
   const c = doc.console, list = t => t.split(/[\s,;]+/).filter(Boolean).map(x => (x.startsWith('.') ? x : '.' + x).toLowerCase());
   return {
     format: 'retrohub-design', version: 1, name: doc.name,
-    console: c.name.trim() ? { name: c.name.trim(), shortName: c.shortName.trim(), extensions: list(c.extensions), executable: c.executable.trim(), arguments: c.arguments.split('\n').map(x => x.trim()).filter(Boolean), cover: c.cover, model: c.model, modelRotation: [+c.mrx || 0, +c.mry || 0, +c.mrz || 0], modelScale: +c.mscale || 1 } : undefined,
-    screens: doc.screens
+    console: !homeOnly && c.name.trim() ? { name: c.name.trim(), shortName: c.shortName.trim(), extensions: list(c.extensions), executable: c.executable.trim(), arguments: c.arguments.split('\n').map(x => x.trim()).filter(Boolean), cover: c.cover, model: c.model, modelRotation: [+c.mrx || 0, +c.mry || 0, +c.mrz || 0], modelScale: +c.mscale || 1 } : undefined,
+    screens: homeOnly ? Object.fromEntries(Object.entries(doc.screens).filter(([k]) => k === 'emulators' || /^c_/.test(k))) : doc.screens
   };
 }
 async function rhtelaFiles() {
@@ -429,9 +431,9 @@ async function rhtelaFiles() {
 async function save() {
   const blob = makeZip(await rhtelaFiles()), a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${(doc.console.name || doc.name || 'tela').replace(/[^\w .()-]/g, '_')}.rhtela`;
+  a.download = `${(homeOnly ? 'Menu inicial' : (doc.console.name || doc.name || 'tela')).replace(/[^\w .()-]/g, '_')}.rhtela`;
   a.click();
-  toast(`Salvo (${(blob.size / 1048576).toFixed(1)} MB). Para levar junto com o emulador, use a aba 2 · Pacote.`);
+  toast(`Salvo (${(blob.size / 1048576).toFixed(1)} MB). ${homeOnly ? 'No RetroHub: Configurações → Importar tela (.rhtela).' : 'Para levar junto com o emulador, use a aba 3 · Emuladores.'}`);
 }
 async function openFile(file) {
   try {
@@ -887,7 +889,7 @@ function renderLeft() {
     }
   } else if (rail === 'telas') {
     h3('Suas telas'); const list = el('div', { className: 'tools' });
-    for (const k of [...Object.keys(SCREENS), ...customIds()]) list.append(btn(screenName(k) + (SCREENS[k] ? '' : '  ✎'), () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : ''));
+    for (const k of allScreens()) list.append(btn(screenName(k) + (SCREENS[k] ? '' : '  ✎'), () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : ''));
     F.append(list, el('div', { className: 'tools', style: 'margin-top:10px' }, btn('+ Nova tela', () => newScreen(), 'primary'), !SCREENS[kind] ? btn('⧉ Duplicar esta tela', () => newScreen(S())) : null));
     note('Telas novas são livres: crie quantas quiser (menus, abas, painéis). Para chegar nelas, ponha um botão com a ação "Ir para outra tela" na tela de Emuladores, Jogos ou em outra tela sua.');
   } else if (rail === 'camadas') { h3('Camadas'); F.append(layersPanel()); }
@@ -1033,7 +1035,7 @@ function renderTop() {
   const c = $('#click'); c.innerHTML = '<option value="details">Abrir tela de detalhes</option><option value="launch">Jogar direto (sem tela)</option>';
   c.value = s0.onClick; c.onchange = () => { s0.onClick = c.value; render(); };
   if (!doc.screens[view.screen]) view.screen = 'games';
-  $('#screens').replaceChildren(...[...Object.keys(SCREENS), ...customIds()].map(k => btn(screenName(k), () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : '')), btn('+ Nova tela', () => newScreen(), 'primary'));
+  $('#screens').replaceChildren(...allScreens().map(k => btn(screenName(k), () => { view.screen = k; view.page = 0; setIds([]); render(); }, view.screen === k ? 'on' : '')), btn('+ Nova tela', () => newScreen(), 'primary'));
   const total = [...used()].reduce((n, k) => n + (assets.get(k)?.blob.size || 0), 0);
   $('#size').textContent = `Mídias: ${(total / 1048576).toFixed(1)} MB`;
   const s = S();
@@ -1139,7 +1141,7 @@ function buildPack() {
     fld(`Modelo 3D (.glb) ${pack.model ? '— ' + pack.model.name : ''}`, pick('.glb', false, fs => { pack.model = fs[0] || null; })),
     el('p', { className: 'note', textContent: 'Se o modelo aparecer deitado ou virado no RetroHub, gire aqui (graus; 90 costuma resolver). Também dá para ajustar depois no RetroHub, no botão "Modelo 3D" do console.' }),
     el('div', { className: 'row' }, fld('Girar X', num(c.mrx, v => { c.mrx = v; })), fld('Girar Y', num(c.mry, v => { c.mry = v; })), fld('Girar Z', num(c.mrz, v => { c.mrz = v; })), fld('Tamanho', num(c.mscale, v => { c.mscale = v; }, .1, 10, .1))),
-    el('p', { className: 'note', textContent: 'A tela (organização de emuladores/jogos/detalhes) vem da aba 1 · Tema, do jeito que está agora.' }),
+    el('p', { className: 'note', textContent: 'A tela (organização de emuladores/jogos/detalhes) vem da aba 1 · Tema, do jeito que está agora. Para levar só o menu inicial, sem console, use a aba 2 · Menu inicial.' }),
     el('div', { className: 'row' }, btn('Gerar pacote .zip', makePack, 'primary'))));
 }
 async function makePack() {
@@ -1160,7 +1162,59 @@ async function makePack() {
   toast(`Pacote gerado (${(blob.size / 1048576).toFixed(1)} MB). O LEIA-ME vai dentro dele.`);
 }
 
-// ---------- 3 · Inicialização: nome, senha e primeiro emulador (.rhinit) ----------
+
+// ---------- 4 · ROMs: monta o .zip de um jogo (ROM, capa, descrição, trailer) ----------
+const rom = { name: '', ext: '', file: null, cover: null, trailer: null, desc: '' };
+function buildRom() {
+  const B = $('#formBox'), pick = (accept, on) => el('input', { type: 'file', accept, onchange: e => { on(e.target.files[0] || null); buildRom(); } });
+  B.replaceChildren(el('div', { className: 'card' },
+    el('h2', { textContent: 'ROM de um jogo' }),
+    el('p', { className: 'note', textContent: 'Junta o jogo, a capa, a descrição e o trailer num .zip com o nome do jogo. No RetroHub: abra o console e clique em "+ Jogo (.zip)". O RetroHub não vem com jogos: use só jogos que você tem direito de usar.' }),
+    fld('Nome do jogo', txt(rom.name, v => { rom.name = v; })),
+    fld(`Arquivo do jogo (ROM) ${rom.file ? '— ' + rom.file.name + ' (' + (rom.file.size / 1048576).toFixed(1) + ' MB)' : '(opcional)'}`, pick('', f => { rom.file = f; if (f && !rom.name) rom.name = f.name.replace(/\.[^.]+$/, ''); if (f) rom.ext = (f.name.match(/\.[^.]+$/) || [''])[0]; })),
+    el('p', { className: 'note', textContent: 'Jogos muito grandes (acima de uns 1,5 GB, como os de Wii) podem não caber aqui no navegador. Nesse caso deixe a ROM de fora e copie-a para a pasta do console; o zip leva só a capa, a descrição e o trailer.' }),
+    !rom.file ? fld('Extensão da ROM (ex.: .nes), só para o LEIA-ME', txt(rom.ext, v => { rom.ext = v; })) : null,
+    fld(`Capa ${rom.cover ? '— ' + rom.cover.name : ''}`, pick('image/*', f => { rom.cover = f; })),
+    fld('Descrição (opcional)', txt(rom.desc, v => { rom.desc = v; }, true)),
+    fld(`Trailer ou vídeo de prévia (opcional) ${rom.trailer ? '— ' + rom.trailer.name : ''}`, pick('video/*', f => { rom.trailer = f; })),
+    el('p', { className: 'note', textContent: 'Dica para o Raspberry Pi: vídeos .mp4 pequenos (até 720p) rodam melhor.' }),
+    el('div', { className: 'row' }, btn('Gerar .zip do jogo', makeRom, 'primary'))));
+}
+async function makeRom() {
+  const name = rom.name.trim();
+  if (!name) return toast('Dê um nome ao jogo.');
+  if (!rom.file && !rom.cover && !rom.desc.trim() && !rom.trailer) return toast('Anexe pelo menos a ROM, a capa, a descrição ou o trailer.');
+  const total = [rom.file, rom.cover, rom.trailer].reduce((s, f) => s + (f ? f.size : 0), 0);
+  if (total > 3.5 * 2 ** 30) return toast('Os arquivos passam de 3,5 GB, o limite do .zip. Deixe a ROM de fora e copie-a direto para a pasta do console.');
+  const dir = safeName(name), ext = f => ((f.name.match(/\.[^.]+$/) || ['.bin'])[0]).toLowerCase(), files = [];
+  const romExt = rom.file ? (rom.file.name.match(/\.[^.]+$/) || [''])[0] : (rom.ext.trim() ? (rom.ext.trim().startsWith('.') ? rom.ext.trim() : '.' + rom.ext.trim()) : '');
+  if (rom.file) files.push({ name: `${dir}/${dir}${romExt}`, data: await bytes(rom.file) });
+  if (rom.cover) files.push({ name: `${dir}/Capa${ext(rom.cover)}`, data: await bytes(rom.cover) });
+  if (rom.desc.trim()) files.push({ name: `${dir}/Descrição.txt`, data: new TextEncoder().encode(rom.desc.trim() + '\n') });
+  if (rom.trailer) files.push({ name: `${dir}/Trailer${ext(rom.trailer)}`, data: await bytes(rom.trailer) });
+  files.push({ name: `${dir}/LEIA-ME.txt`, data: new TextEncoder().encode(`JOGO: ${name}
+
+COMO INSTALAR
+1. Abra o RetroHub e entre com a sua senha.
+2. Abra o console deste jogo e clique em "+ Jogo (.zip)". Escolha este arquivo.
+   Ou, se preferir, descompacte e copie a pasta "${dir}" para a pasta de ROMs do console.
+${rom.file ? '' : `3. A ROM não veio no zip. Coloque o arquivo do jogo dentro da pasta "${dir}" com o nome "${dir}${romExt || '.ext'}".
+`}
+O QUE TEM AQUI
+- ${dir}${romExt || '.ext'}: o jogo (ROM)
+- Capa: aparece na grade e na tela do jogo
+- Descrição.txt: texto mostrado na tela do jogo
+- Trailer: vídeo de prévia (toca mudo, em repetição)
+
+Este pacote não traz BIOS nem emulador. Use apenas jogos que você tem direito de usar.
+Manual: https://github.com/miguelfrigeri-dot/retrohub-os (LEIA-ME.md na página de Releases).
+`) });
+  const blob = makeZip(files), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `${dir}.zip`; a.click();
+  toast(`Zip do jogo gerado (${(blob.size / 1048576).toFixed(1)} MB). O LEIA-ME vai dentro dele.`);
+}
+
+// ---------- 5 · Inicialização: nome, senha e primeiro emulador (.rhinit) ----------
 const init = { name: '', p1: '', p2: '', cname: '', cshort: '', ext: '', exe: '', args: '{rom}', roms: '' };
 const b64 = u8 => btoa(String.fromCharCode(...u8));
 function buildInit() {
@@ -1194,11 +1248,15 @@ async function makeInit() {
 }
 
 function showApp(m) {
-  document.body.dataset.m = m;
+  homeOnly = m === 'home';
+  if (homeOnly) { view.screen = 'emulators'; view.page = 0; setIds([]); }
+  else if (m === 'org' && view.screen !== 'emulators' && !SCREENS[view.screen] && !doc.screens[view.screen]) view.screen = 'emulators';
+  document.body.dataset.m = homeOnly ? 'org' : m;
   for (const b of document.querySelectorAll('.appsw button')) b.classList.toggle('on', b.dataset.m === m);
   const f = $('#studioFrame');
   if (m === 'tema' && !f.srcdoc) f.srcdoc = $('#studioSrc').textContent.replace(/<\\\/script>/g, '<' + '/script>');
-  if (m === 'org') { try { render(); } catch {} }
+  if (m === 'org' || m === 'home') { try { render(); } catch {} }
+  if (m === 'rom') buildRom();
   if (m === 'pack') buildPack();
   if (m === 'init') buildInit();
 }

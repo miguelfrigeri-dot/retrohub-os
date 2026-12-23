@@ -1,6 +1,6 @@
 # RetroHub OS
 
-🎨 **RetroHub Config**: um arquivo só com quatro abas: Tema (o editor das telas: arrastar, girar, fundos, botões...), Pacote de console (emulador + capa + modelo + telas num .zip) e Inicialização (nome, senha, primeiro emulador). Baixe `RetroHubConfig.html` em Releases, abra no navegador e veja o capítulo 4 do Manual.
+🎨 **RetroHub Config**: um arquivo só com cinco abas: Tema (o editor das telas: arrastar, girar, fundos, botões...), Menu inicial (só a tela inicial), Emuladores (pacote de console (emulador + capa + modelo + telas num .zip) e Inicialização (nome, senha, primeiro emulador). Baixe `RetroHubConfig.html` em Releases, abra no navegador e veja o capítulo 4 do Manual.
 
 Sistema baseado no Debian 13 que liga direto no RetroHub.
 
@@ -28,6 +28,6 @@ Sair de um jogo: **Alt+F4**.
 1. Abra `RetroHubConfig.html` (duplo clique, não precisa de internet).
 2. **Aba 1 · Tema:** escolha a tela no topo (Emuladores, Jogos, Detalhes ou uma tela sua com **+ Nova tela**). Pela barra da esquerda escolha um **Modelo** ou arraste **Elementos**, textos e mídias. Clique num item para editar. Botões podem trocar de tela, abrir um console ou abrir um jogo.
 3. **Salvar .rhtela.** No RetroHub: *Configurações → Importar tela (.rhtela)*.
-4. Para entregar tudo junto com o emulador, use a aba **2 · Pacote**. Para a primeira abertura (nome, senha e primeiro emulador), use a aba **3 · Inicialização**.
+4. Para entregar tudo junto com o emulador, use a aba **3 · Emuladores** (e **4 · ROMs** para o zip de um jogo). Para a primeira abertura (nome, senha e primeiro emulador), use a aba **5 · Inicialização**.
 
 Detalhes e atalhos no [Manual](docs/MANUAL.md), capítulo 4.
