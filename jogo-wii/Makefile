@@ -5,7 +5,7 @@ $(error Defina DEVKITPPC (use a imagem devkitpro/devkitppc))
 endif
 DEVKITPRO ?= /opt/devkitpro
 CC      := $(DEVKITPPC)/bin/powerpc-eabi-gcc
-ELF2DOL := $(DEVKITPPC)/bin/elf2dol
+ELF2DOL := $(DEVKITPRO)/tools/bin/elf2dol
 TARGET  := pi2-dias-na-floresta
 SRC     := $(wildcard source/*.c)
 CFLAGS  := -O2 -Wall -Wextra -mrvl -mcpu=750 -meabi -mhard-float -I$(DEVKITPRO)/libogc/include
