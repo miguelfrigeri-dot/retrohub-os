@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['jogo-wii/**', '.github/workflows/wii.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   compilar:
     runs-on: ubuntu-24.04
@@ -39,7 +39,7 @@ jobs:
         run: |
           sudo apt-get update
           apt-cache policy dolphin-emu | head -3
-          sudo apt-get install -y xvfb imagemagick xdotool flatpak
+          sudo apt-get install -y xvfb imagemagick xdotool flatpak python3-pil
           sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           sudo flatpak install -y --noninteractive flathub org.DolphinEmu.dolphin-emu
           flatpak info org.DolphinEmu.dolphin-emu | head -12
@@ -54,6 +54,7 @@ jobs:
           for i in 1 2 3 4 5 6; do sleep 10; import -window root shots/t$i.png || true; done
           xdotool search --name "Dolphin" getwindowname %@ 2>/dev/null | head || true
           pkill -f dolphin || true
+          echo '--- dolphin.log (fim) ---'; tail -n 40 dolphin.log || true
       - name: Conferir que a imagem mudou
         continue-on-error: true
         run: |
@@ -70,10 +71,14 @@ jobs:
               d = ImageChops.difference(a, b)
               print('diferenca', fa, fb, ImageStat.Stat(d).mean)
           PY
-      - uses: actions/upload-artifact@v4
+      - name: Publicar resultados numa release (para eu conseguir baixar)
         if: always()
-        with:
-          name: dolphin-testes
-          path: |
-            shots
-            dolphin.log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp dol/pi2-dias-na-floresta.dol . || true
+          gh release delete wii-teste --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create wii-teste --prerelease --repo "$GITHUB_REPOSITORY" \
+            --title "Teste do protótipo Wii (Dolphin)" \
+            --notes "Capturas de tela do Dolphin e o .dol do protótipo. Gerado pelo workflow wii.yml." \
+            pi2-dias-na-floresta.dol dolphin.log shots/*.png
