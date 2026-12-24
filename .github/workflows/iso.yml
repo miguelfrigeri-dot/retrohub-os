@@ -2,7 +2,7 @@ name: Gerar ISO
 on:
   push:
     branches: [main]
-    paths-ignore: ['os32/**', 'os-pi/**', '.github/workflows/iso32.yml', '.github/workflows/pi.yml']
+    paths-ignore: ['os32/**', 'os-pi/**', 'jogo-wii/**', '.github/workflows/iso32.yml', '.github/workflows/pi.yml', '.github/workflows/wii.yml']
   workflow_dispatch:
 permissions:
   contents: write

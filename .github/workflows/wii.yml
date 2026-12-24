@@ -1,0 +1,79 @@
+name: Jogo Wii (protótipo)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['jogo-wii/**', '.github/workflows/wii.yml']
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitppc:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versões da toolchain
+        run: |
+          powerpc-eabi-gcc --version | head -1
+          ls /opt/devkitpro/libogc/lib/wii | head -20
+          cat /opt/devkitpro/libogc/include/ogc/libversion.h 2>/dev/null | grep -i "define" | head -5 || true
+      - name: Compilar
+        working-directory: jogo-wii
+        run: make
+      - name: Tamanho
+        working-directory: jogo-wii
+        run: ls -l *.dol *.elf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi2-dol
+          path: jogo-wii/pi2-dias-na-floresta.dol
+  testar-dolphin:
+    needs: compilar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pi2-dol
+          path: dol
+      - name: Instalar Dolphin
+        run: |
+          sudo apt-get update
+          apt-cache policy dolphin-emu | head -3
+          sudo apt-get install -y xvfb imagemagick xdotool flatpak
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y --noninteractive flathub org.DolphinEmu.dolphin-emu
+          flatpak info org.DolphinEmu.dolphin-emu | head -12
+      - name: Rodar no Dolphin (sem tela) e capturar imagens
+        continue-on-error: true
+        run: |
+          mkdir -p shots
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1280x800x24 &
+          sleep 3
+          flatpak run --filesystem=host --env=QT_QPA_PLATFORM=xcb org.DolphinEmu.dolphin-emu -b -e "$PWD/dol/pi2-dias-na-floresta.dol" -v Software > dolphin.log 2>&1 &
+          for i in 1 2 3 4 5 6; do sleep 10; import -window root shots/t$i.png || true; done
+          xdotool search --name "Dolphin" getwindowname %@ 2>/dev/null | head || true
+          pkill -f dolphin || true
+      - name: Conferir que a imagem mudou
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import glob
+          from PIL import Image, ImageChops, ImageStat
+          fs = sorted(glob.glob('shots/*.png'))
+          print(fs)
+          ims = [Image.open(f).convert('RGB') for f in fs]
+          for f, im in zip(fs, ims):
+              s = ImageStat.Stat(im)
+              print(f, im.size, 'media RGB', [round(x) for x in s.mean], 'desvio', [round(x) for x in s.stddev])
+          for a, b, fa, fb in zip(ims, ims[1:], fs, fs[1:]):
+              d = ImageChops.difference(a, b)
+              print('diferenca', fa, fb, ImageStat.Stat(d).mean)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dolphin-testes
+          path: |
+            shots
+            dolphin.log
