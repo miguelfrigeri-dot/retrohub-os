@@ -5,11 +5,22 @@
 | Etapa | Estado | Verificado como |
 | --- | --- | --- |
 | 0 Viabilidade (protótipo) | feito | compilou no Actions (devkitPPC + libogc 3.2.1), abriu no Dolphin 2609b, 6 capturas mudam entre si |
-| 1 a 11 | não começadas | — |
+| 1 Personagem, fogueira e tempo | feito, com ressalvas abaixo | compilou; o piloto automático rodou 12 capturas no Dolphin: personagem anda e pega madeira, a fogueira sobe do nível 1 ao 6, os dias passam (dia 1, 2, 3), anoitece e amanhece, a fome desce e o HUD acompanha |
+| 2 a 11 | não começadas | — |
+
+### Passo 1: o que existe
+Andar (Nunchuk ou setas), correr, câmera por trás, colisão com árvores, pedras da fogueira e limite do mapa; pegar madeira e comer bagas (reaparecem); fogueira com combustível, 6 níveis (provisório: 60/90/130/180/240/320 de capacidade, 20 por tora), área segura e luz; dia de 3 min e noite de 1 min 30 (em `config.h`); vida regenera perto do fogo, fome sobe e desce, morrer e reiniciar; HUD com dia, relógio, barras de vida e fome, nível e combustível da fogueira, madeira, dicas e avisos.
+
+### Passo 1: o que NÃO foi verificado
+- Controles reais (Wii Remote, Nunchuk): o teste usou o piloto automático (`-autoplay.dol`); os botões estão escritos mas ninguém os apertou.
+- A tela de morte e a fogueira apagando e reacendendo: o piloto mantém tudo vivo, então esses caminhos não rodaram.
+- Desempenho: o Dolphin do Actions não tem placa de vídeo.
+- Visual: a câmera pode ficar atrás de uma árvore (sem colisão da câmera ainda); a noite é bem escura e o brilho da fogueira é discreto.
+- Valores de balanceamento são provisórios.
 
 ## Pendências
 - Miguel reenviar as seções 29 a 37.
-- Miguel testar o `.dol` no Dolphin do PC e dizer se os controles (setas giram a câmera, A acelera o tempo, HOME sai) respondem.
+- Miguel testar `pi2-dias-na-floresta.dol` no Dolphin do PC e dizer se os controles respondem (Nunchuk anda, Z ou B corre, C ou A age, setas giram a câmera, + reinicia, HOME sai; sem Nunchuk: cima e baixo andam).
 - Definir se o som será gravado em OGG ou sintetizado (teste de som na etapa 1).
 - Confirmar os números de memória do Wii na WiiBrew.
 
