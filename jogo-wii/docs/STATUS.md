@@ -6,7 +6,19 @@
 | --- | --- | --- |
 | 0 Viabilidade (protótipo) | feito | compilou no Actions (devkitPPC + libogc 3.2.1), abriu no Dolphin 2609b, 6 capturas mudam entre si |
 | 1 Personagem, fogueira e tempo | feito, com ressalvas abaixo | compilou; o piloto automático rodou 12 capturas no Dolphin: personagem anda e pega madeira, a fogueira sobe do nível 1 ao 6, os dias passam (dia 1, 2, 3), anoitece e amanhece, a fome desce e o HUD acompanha |
-| 2 a 11 | não começadas | — |
+| 2 Recursos, bolsa e bancada | feito, com ressalvas abaixo | compilou; 24 capturas do piloto automático no Dolphin: corta árvores (tremem, viram toco, dão 3 toras), pega sucata e pedra, a bolsa e a bancada abrem, a bancada sobe do nível 1 ao 3, fabrica Mapa, Armadilha de coelho e Bússola, a fogueira chega ao nível 4 |
+| 3 a 11 | não começadas | — |
+
+### Passo 2: o que existe
+Cortar árvore (3 golpes, 3 toras, tronco volta em 2 min), sucata e pedra espalhadas pelo mapa; bolsa com 8 espaços de até 20 itens (provisório); tela da bolsa (comer bagas, descartar 1); bancada no acampamento com 5 níveis e 24 receitas com os nomes da pesquisa. **Os custos das melhorias da bancada vêm da pesquisa; os custos das receitas são provisórios.** Os menus pausam o mundo.
+
+### Passo 2: o que NÃO foi verificado ou ainda não existe
+- Controles reais (botões 1, 2, A, B, setas nos menus): só o piloto automático usou os menus.
+- Bancada nível 4 e 5 não dá para alcançar ainda: pedem gema de cultista e Gema da Floresta, que só existem a partir dos passos 3 e 4.
+- Os itens fabricados só vão para a bolsa e ocupam espaço; seus efeitos (cama, canteiro, parede, mapa etc.) vêm nos próximos passos. O mesmo vale para a barra de acesso rápido.
+- Carvão, couro, penas, ossos, plantas, sementes e peixes ainda não existem.
+- Visual: a mensagem "FABRICOU..." fica por cima da lista da bancada e o texto dos custos é pequeno.
+- Bug achado e corrigido no teste: fabricar tudo enchia a bolsa e impedia pegar madeira (a fogueira apagava). O piloto agora fabrica só 3 itens; para o jogador isso mostra que a bolsa pequena pesa, o que é intencional.
 
 ### Passo 1: o que existe
 Andar (Nunchuk ou setas), correr, câmera por trás, colisão com árvores, pedras da fogueira e limite do mapa; pegar madeira e comer bagas (reaparecem); fogueira com combustível, 6 níveis (provisório: 60/90/130/180/240/320 de capacidade, 20 por tora), área segura e luz; dia de 3 min e noite de 1 min 30 (em `config.h`); vida regenera perto do fogo, fome sobe e desce, morrer e reiniciar; HUD com dia, relógio, barras de vida e fome, nível e combustível da fogueira, madeira, dicas e avisos.
