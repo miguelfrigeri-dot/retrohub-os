@@ -7,3 +7,4 @@ Controles: Nunchuk anda; Z ou B corre; C ou A pega madeira, come bagas e põe ma
 `pi2-dias-na-floresta-autoplay.dol` é a versão de teste: um piloto automático joga sozinho.
 
 Para rodar: abra `pi2-dias-na-floresta.dol` no Dolphin. Num Wii real é preciso o Homebrew Channel.
+- Perto de um inimigo, A (ou C) ataca em vez de pegar/cortar.

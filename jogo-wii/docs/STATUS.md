@@ -38,3 +38,12 @@ Andar (Nunchuk ou setas), correr, câmera por trás, colisão com árvores, pedr
 
 ## Como compilar e testar
 Push em `main` com mudanças em `jogo-wii/` roda `.github/workflows/wii.yml`: compila e roda no Dolphin. O resultado (`.dol` e capturas) fica na release `wii-teste`.
+
+## Passo 3 - Criaturas e noites
+
+**Existe no codigo:** Cervo (observa na noite 1, persegue a partir da noite 2, fica faminto se a fogueira apagar, nao pode ser morto), 6 lobos (dao CARNE), cultistas (ataque ao acampamento a cada 4 dias, com aviso; drenam a fogueira; dao SUCATA e GEMA CULTISTA), ataque com A/C, tela vermelha ao levar dano, alerta na tela.
+
+**Verificado (Dolphin 2609b no GitHub Actions, robo jogando, 36 capturas):** compila; o robo matou lobos (CARNE na bolsa), apareceu o aviso "OS CULTISTAS ESTAO ATACANDO!" no dia 2, e o robo passou os dias 1-4 vivo. O cervo aparece de noite como silhueta.
+
+**NAO verificado:** controles reais do Wii Remote/Nunchuk; equilibrio (todos os valores de dano, vida e velocidade sao provisorios, nao vem do jogo original); comportamento exato do cervo (so vi uma silhueta); sons (nao existem); Wii de verdade; desempenho.
+**Aviso de compilacao:** um aviso de indentacao em render.c:168 (inofensivo, a corrigir).
