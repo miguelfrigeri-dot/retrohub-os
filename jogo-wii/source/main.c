@@ -38,16 +38,18 @@ static int alvo_arvore(f32 *ax, f32 *az) {
 }
 /* qual entrada da bancada o piloto quer (indice na lista do menu), ou -1 */
 static int quer_bancada(void) {
+    static const int quero[3] = { I_MAPA, I_CANTEIRO, I_BUSSOLA };
     int ids[N_RECEITAS + 1], n = bancada_entradas(ids);
     for (int i = 0; i < n; i++) {
         if (ids[i] == -1) { if (bancada_pode(&MELHORIA[G.bancada + 1])) return i; continue; }
         const Receita *r = &RECEITAS[ids[i]];
-        if (n_crafted_bot < 3 && !crafted_bot[r->saida] && bancada_pode(r)) return i;
+        int ok = 0; for (int k = 0; k < 3; k++) if (r->saida == quero[k]) ok = 1;
+        if (ok && !crafted_bot[r->saida] && bancada_pode(r)) return i;
     }
     return -1;
 }
 
-static int morteT;
+static int morteT, cookCD = 0, mapaFeito = 0, viagem = 0;
 static int combate(Entrada *in) {
     if (G.morto) { in->wx = in->wz = 0; if (++morteT > 1500) { in->agir = 1; morteT = 0; } return 1; }
     morteT = 0;
@@ -76,9 +78,22 @@ static int combate(Entrada *in) {
 static void piloto(Entrada *in) {
     if (!G.menu && combate(in)) return;
     if (G.morto) return;
+    if (cookCD > 0) cookCD--;
+    if (!G.menu) {
+        if (!mapaFeito && inv_cont(I_MAPA) > 0) { in->mapa = 1; mapaFeito = 1; }
+        f32 jf = sqrtf(G.j.x * G.j.x + G.j.z * G.j.z);
+        if (inv_cont(I_CARNE) > 0 && jf < 3.2f && jogo_fogo_aceso() && cookCD <= 0) { in->inv = 1; cookCD = 900; return; }
+    }
     if (G.menu) {
         in->wx = in->wz = 0;
         if (G.menu == MENU_BOLSA) {
+            int s = -1; for (int k = 0; k < SLOTS; k++) if (G.j.bolsa[k].item == I_CARNE) s = k;
+            if (s >= 0 && jogo_fogo_aceso() && G.j.x * G.j.x + G.j.z * G.j.z < 3.5f * 3.5f) {
+                if (G.sel / 4 < s / 4) in->baixo = 1; else if (G.sel / 4 > s / 4) in->cima = 1;
+                else if (G.sel % 4 < s % 4) in->dir = 1; else if (G.sel % 4 > s % 4) in->esq = 1;
+                else in->ok = 1;
+                return;
+            }
             if (++dwell > 150) { in->voltar = 1; dwell = 0; mostrouBolsa = 1; }
             return;
         }
@@ -104,8 +119,17 @@ static void piloto(Entrada *in) {
     int metaTora = (G.bancada < 3 ? MELHORIA[G.bancada + 1].qtd[0] : 10) + 6;
     if (metaTora > MAX_PILHA * 2) metaTora = MAX_PILHA * 2;
 
-    if (G.j.fome < 55 && alvo_coletavel(I_BAGA, &ax, &az) >= 0) { modo = 1; }
+    int noite = 0; f32 rest = jogo_restante(&noite);
+    int cv = -1; for (int i = 0; i < N_CAVERNAS; i++) if (G.cv[i].estado != 2 && CAV[i].nivel <= G.f.nivel) { cv = i; break; }
+    if (cv >= 0 && G.dia >= 2 && !noite && rest > 70 && G.j.vida >= 90 && G.f.comb > jogo_cap(G.f.nivel) * 0.5f) viagem = 1;
+    if (cv < 0 || noite || G.j.vida < 40) viagem = 0;
+    int pl = -1; for (int i = 0; i < mundo_canteiros_livres(); i++) if (G.pl[i].estado != 1) pl = i;
+    f32 jfog = sqrtf(G.j.x * G.j.x + G.j.z * G.j.z);
+    if (noite && !viagem && jfog > 6.0f) { ax = 0; az = 0; modo = 1; parar = 4.0f; }
+    else if (G.j.fome < 55 && alvo_coletavel(I_BAGA, &ax, &az) >= 0) { modo = 1; }
+    else if (viagem) { ax = CAV[cv].x; az = CAV[cv].z; modo = 1; parar = G.cv[cv].estado == 0 ? 7.0f : 2.0f; if (G.cv[cv].estado == 0 && golpeT > 0) golpeT = 0; }
     else if (precisaFogo && tora > 0) { ax = 0; az = 0; modo = 1; parar = 2.4f; }
+    else if (pl >= 0 && !precisaFogo) { ax = G.pl[pl].x; az = G.pl[pl].z; modo = 1; parar = 1.0f; }
     else if (bancadaPronta) { ax = BANCADA_X; az = BANCADA_Z; modo = 1; parar = 2.2f; }
     else if (!mostrouBolsa && G.bancada >= 2 && tora > 0 && !precisaFogo) { in->inv = 1; return; }
     else if (sucata < metaSucata && alvo_coletavel(I_SUCATA, &ax, &az) >= 0) { modo = 1; }
@@ -159,6 +183,7 @@ int main(void) {
         if (down & WPAD_BUTTON_A) in.agir = 1;
         if (down & WPAD_BUTTON_PLUS) in.reiniciar = 1;
         if (down & WPAD_BUTTON_1) in.inv = 1;
+        if (down & WPAD_BUTTON_MINUS) in.mapa = 1;
         if (down & WPAD_BUTTON_2) in.descartar = 1;
         if (down & WPAD_BUTTON_UP) in.cima = 1;
         if (down & WPAD_BUTTON_DOWN) in.baixo = 1;

@@ -49,7 +49,8 @@ static void ponto_longe(f32 raio, f32 *x, f32 *z) { f32 a = r01() * 2 * PI_F; *x
 void ini_init(void) {
     memset(G.ini, 0, sizeof(G.ini));
     G.alertaT = 0; G.avisado = 0; G.abates = 0; G.noiteAnt = -1; G.loboT = 0;
-    for (int i = 0; i < N_LOBOS; i++) { f32 x, z; ponto_longe(22.0f + r01() * 28.0f, &x, &z); novo(E_LOBO, x, z, LOBO_VIDA); }
+    for (int i = 0; i < N_CAVERNAS; i++) { Inimigo *g = novo(E_GUARDIAO, CAV[i].x + 3.0f, CAV[i].z + 3.0f, CAV[i].vida); if (g) g->estado = (u8)i; }
+    for (int i = 0; i < N_LOBOS; i++) { f32 x, z; ponto_longe(22.0f + r01() * 60.0f, &x, &z); novo(E_LOBO, x, z, LOBO_VIDA); }
 }
 
 int ini_perto(void) {
@@ -78,7 +79,13 @@ int ini_atacar(void) {
     e->x += dx / d * 0.6f; e->z += dz / d * 0.6f;
     if (e->vida <= 0) {
         e->vivo = 0; G.abates++;
-        if (e->tipo == E_LOBO) {
+        if (e->tipo == E_GUARDIAO) {
+            int ci = e->estado;
+            G.cv[ci].estado = 1; G.chaves |= 1 << ci;
+            snprintf(G.msg, sizeof(G.msg), "CHAVE %s!", CAV[ci].chave); G.msgT = 4.0f;
+            alerta("GUARDIAO DERROTADO! LIBERTE A CRIANCA", 4.0f);
+            if (ci >= 1) inv_add(I_GEMA_FLORESTA, 1);
+        } else if (e->tipo == E_LOBO) {
             int c = inv_add(I_CARNE, 2);
             aviso(c ? "LOBO DERROTADO +2 CARNE" : "LOBO DERROTADO. BOLSA CHEIA");
             G.loboT = 0;
@@ -95,7 +102,7 @@ static void evento_dia_noite(void) {
     int noite = 0; f32 resta = jogo_restante(&noite);
     if (G.noiteAnt < 0) G.noiteAnt = noite;
     if (noite && !G.noiteAnt) {                       /* anoiteceu */
-        f32 x, z; ponto_longe(26.0f, &x, &z);
+        f32 x, z; ponto_longe(24.0f, &x, &z); x += G.j.x; z += G.j.z;
         Inimigo *c = novo(E_CERVO, x, z, 9999.0f);
         if (c) { c->estado = 0; c->tmr = 12.0f; }
         if (G.dia % RAID_A_CADA == 0) {
@@ -132,7 +139,7 @@ void ini_update(f32 dt) {
     if (G.loboT > 25.0f) {
         G.loboT = 0; int n = 0;
         for (int i = 0; i < MAX_INI; i++) if (G.ini[i].vivo && G.ini[i].tipo == E_LOBO) n++;
-        if (n < N_LOBOS) { f32 x, z; ponto_longe(30.0f + r01() * 20.0f, &x, &z); novo(E_LOBO, x, z, LOBO_VIDA); }
+        if (n < N_LOBOS) { f32 x, z; ponto_longe(30.0f + r01() * 55.0f, &x, &z); novo(E_LOBO, x, z, LOBO_VIDA); }
     }
 
     for (int i = 0; i < MAX_INI; i++) {
@@ -143,7 +150,13 @@ void ini_update(f32 dt) {
         f32 d = dist(e->x, e->z, G.j.x, G.j.z);
         f32 ef = dist(e->x, e->z, 0, 0);
 
-        if (e->tipo == E_LOBO) {
+        if (e->tipo == E_GUARDIAO) {
+            int ci = e->estado; f32 hx = CAV[ci].x + 3.0f, hz = CAV[ci].z + 3.0f, dh = dist(e->x, e->z, hx, hz);
+            if (d < 14.0f && dh < 30.0f) {
+                anda(e, G.j.x, G.j.z, ci >= 2 ? 3.8f : 4.6f, dt, 0);
+                if (d < 1.7f && e->cd <= 0) { dano_jogador(CAV[ci].dano); e->cd = 1.3f; }
+            } else if (dh > 1.0f) { anda(e, hx, hz, 4.0f, dt, 0); if (e->vida < CAV[ci].vida) e->vida += 8.0f * dt; }
+        } else if (e->tipo == E_LOBO) {
             if (e->estado == 0) {                       /* vaga */
                 e->tmr -= dt;
                 if (e->tmr <= 0) { e->yaw = r01() * 2 * PI_F; e->tmr = 2.0f + r01() * 3.0f; }

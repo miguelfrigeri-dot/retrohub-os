@@ -10,7 +10,7 @@
 #define COMB_POR_TORA      20.0f  /* combustivel que 1 tora da */
 #define CONSUMO_BASE        0.35f /* combustivel por segundo no nivel 1 */
 #define CONSUMO_POR_NIVEL   0.05f /* a mais por nivel */
-#define SLOTS               8     /* espacos da bolsa inicial (provisorio) */
+#define SLOTS              12     /* espacos da bolsa inicial (provisorio) */
 #define MAX_PILHA          20     /* itens por espaco (provisorio) */
 
 #define FOME_SEG          600.0f  /* segundos para a fome ir de 100 a 0 andando */
@@ -22,13 +22,13 @@
 #define VEL_ANDAR           4.0f
 #define VEL_CORRER          7.0f
 #define RAIO_JOGADOR        0.35f
-#define MUNDO_METADE       58.0f
+#define MUNDO_METADE      110.0f
 
-#define N_ARVORES         150
-#define N_TORAS            40
-#define N_BAGAS            14
-#define N_SUCATA           30
-#define N_PEDRA            20
+#define N_ARVORES         420
+#define N_TORAS            90
+#define N_BAGAS            30
+#define N_SUCATA           70
+#define N_PEDRA            45
 #define ARV_HP              3     /* golpes para derrubar */
 #define ARV_VOLTA_SEG     120.0f
 #define TORAS_POR_ARVORE    3
@@ -50,7 +50,7 @@
 #else
 #define RAID_A_CADA         4     /* ataque ao acampamento a cada 4 dias (pesquisa) */
 #endif
-#define N_LOBOS             6
+#define N_LOBOS            10
 #define LOBO_VIDA          40.0f
 #define LOBO_DANO           8.0f
 #define CULT_VIDA          60.0f
@@ -59,3 +59,10 @@
 #define CERVO_DANO_FAMINTO 50.0f
 #define ATAQUE_DANO        25.0f  /* machado */
 #define ATAQUE_ALCANCE      2.4f
+
+/* ---- passo 4: mundo, cavernas, baus, canteiros ---- */
+#define N_BAUS             16
+#define N_CAVERNAS          4
+#define N_CANTEIROS         4
+#define PLANTA_SEG         90.0f  /* tempo para a planta crescer (provisorio) */
+#define COLHEITA_BAGAS      3

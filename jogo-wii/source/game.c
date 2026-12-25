@@ -74,11 +74,12 @@ static void bancada_ok(int id) {
     gasta(r);
     if (inv_add(r->saida, 1) < 1) { devolve(r); msg("BOLSA CHEIA"); return; }
     G.fabricados[r->saida]++;
+    if (r->saida == I_CANTEIRO) { inv_rem(I_CANTEIRO, 1); msg("CANTEIRO COLOCADO"); return; }
     snprintf(G.msg, sizeof(G.msg), "FABRICOU %s", ITEM_NOME[r->saida]); G.msgT = 3.0f;
 }
 
 /* ---------- mundo ---------- */
-static int livre(f32 x, f32 z, f32 folga) {
+int mundo_livre(f32 x, f32 z, f32 folga) {
     for (int i = 0; i < N_ARVORES; i++) {
         f32 dx = x - G.arv[i].x, dz = z - G.arv[i].z;
         if (dx * dx + dz * dz < (G.arv[i].r + folga) * (G.arv[i].r + folga)) return 0;
@@ -96,15 +97,17 @@ void jogo_init(void) {
     G.t = DIA_SEG * 0.20f;
     G.dia = 1;
     for (int i = 0; i < N_ARVORES; i++) {
-        for (int tent = 0; tent < 30; tent++) {
-            f32 a = rnd() * 2 * PI_F, d = 9.0f + rnd() * (MUNDO_METADE - 11.0f);
+        G.arv[i].x = 400; G.arv[i].z = 400;
+        for (int tent = 0; tent < 40; tent++) {
+            f32 a = rnd() * 2 * PI_F, d = 9.0f + rnd() * (MUNDO_METADE * 0.9f - 9.0f);
             f32 x = d * cosf(a), z = d * sinf(a);
+            if (mundo_perto_caverna(x, z, 7.0f)) continue;
             int ok = 1;
             for (int k = 0; k < i; k++) {
                 f32 dx = x - G.arv[k].x, dz = z - G.arv[k].z;
                 if (dx * dx + dz * dz < 2.6f * 2.6f) { ok = 0; break; }
             }
-            if (ok || tent == 29) { G.arv[i].x = x; G.arv[i].z = z; break; }
+            if (ok || tent >= 39) { G.arv[i].x = x; G.arv[i].z = z; break; }
         }
         G.arv[i].esc = 0.8f + 0.5f * rnd();
         G.arv[i].r = 0.45f * G.arv[i].esc;
@@ -116,10 +119,11 @@ void jogo_init(void) {
         for (int tent = 0; tent < 30; tent++) {
             f32 a = rnd() * 2 * PI_F, d = 4.5f + rnd() * (MUNDO_METADE - 8.0f);
             c->x = d * cosf(a); c->z = d * sinf(a);
-            if (livre(c->x, c->z, 1.2f)) break;
+            if (mundo_livre(c->x, c->z, 1.2f)) break;
         }
         c->ativo = 1;
     }
+    mundo_init();
     ini_init();
 }
 
@@ -154,6 +158,7 @@ int jogo_alvo(int *idx) {
         if (G.col[melhor].item == I_BAGA) return A_COMER;
         return inv_livre(G.col[melhor].item) > 0 ? A_PEGAR : A_BOLSA_CHEIA;
     }
+    { int m = mundo_alvo(idx); if (m) return m; }
     f32 d2 = G.j.x * G.j.x + G.j.z * G.j.z;
     if (d2 < 3.0f * 3.0f && inv_cont(I_TORA) > 0) return A_FOGUEIRA;
     f32 bx = G.j.x - BANCADA_X, bz = G.j.z - BANCADA_Z;
@@ -198,9 +203,14 @@ static void menu_update(const Entrada *in) {
         if (in->esq && G.sel % 4 > 0) G.sel--;
         if (in->dir && G.sel % 4 < 3) G.sel++;
         Espaco *e = &G.j.bolsa[G.sel];
-        if (in->ok && (e->item == I_BAGA || e->item == I_CARNE)) {
-            int carne = e->item == I_CARNE;
-            inv_rem(e->item, 1); G.j.fome += carne ? 20.0f : BAGA_FOME; if (G.j.fome > 100) G.j.fome = 100; msg(carne ? "COMEU CARNE CRUA" : "COMEU BAGAS");
+        if (in->ok && e->item == I_CARNE && jogo_fogo_aceso() && G.j.x * G.j.x + G.j.z * G.j.z < 3.5f * 3.5f) {
+            inv_rem(I_CARNE, 1); inv_add(I_CARNE_ASSADA, 1); msg("COZINHOU NA FOGUEIRA");
+        } else if (in->ok && (e->item == I_BAGA || e->item == I_CARNE || e->item == I_CARNE_ASSADA)) {
+            int it = e->item;
+            inv_rem(it, 1);
+            G.j.fome += it == I_CARNE_ASSADA ? 45.0f : it == I_CARNE ? 20.0f : BAGA_FOME;
+            if (G.j.fome > 100) G.j.fome = 100;
+            msg(it == I_CARNE_ASSADA ? "COMEU CARNE ASSADA" : it == I_CARNE ? "COMEU CARNE CRUA" : "COMEU BAGAS");
         }
         if (in->descartar && e->item) { e->qtd--; if (!e->qtd) e->item = 0; msg("DESCARTOU 1"); }
     }
@@ -247,6 +257,8 @@ void jogo_update(f32 dt, const Entrada *in) {
     if (G.j.fome <= 0) G.j.vida -= DANO_FOME * dt;
     else if (jogo_fogo_aceso() && d2 < rs * rs && G.j.vida < 100) { G.j.vida += REGEN_VIDA * dt; if (G.j.vida > 100) G.j.vida = 100; }
     ini_update(dt);
+    mundo_update(dt);
+    if (in->mapa) G.mapaOn = !G.mapaOn;
     if (G.j.vida <= 0) { G.j.vida = 0; G.morto = 1; return; }
 
     for (int i = 0; i < N_COL; i++)
@@ -272,6 +284,7 @@ void jogo_update(f32 dt, const Entrada *in) {
                 else G.f.comb = cap;
             }
         } else if (a == A_BANCADA) { G.menu = MENU_BANCADA; G.sel = 0; }
+        else if (mundo_agir(a, idx)) { }
         else if (a == A_CORTAR) {
             Arvore *t = &G.arv[idx];
             G.j.golpe = 0.25f; t->shake = 0.35f;

@@ -9,16 +9,23 @@ typedef struct {
     f32 wx, wz;
     u8 correr, agir, reiniciar;
     u8 cima, baixo, esq, dir, ok, voltar, inv, descartar; /* menus */
+    u8 mapa;
 } Entrada;
 typedef struct { u8 item, qtd; } Espaco;
 typedef struct { f32 x, z, yaw, vida, fome, andar, golpe, inv, dano, atqcd; Espaco bolsa[SLOTS]; } Jogador;
 
-enum { E_NENHUM, E_CERVO, E_LOBO, E_CULTISTA };
+enum { E_NENHUM, E_CERVO, E_LOBO, E_CULTISTA, E_GUARDIAO };
 typedef struct { u8 tipo, vivo, estado; f32 x, z, yaw, vida, tmr, cd, flash; } Inimigo;
 typedef struct { f32 comb; int nivel; } Fogueira;
+typedef struct { f32 x, z; u8 estado; } Caverna;          /* 0 guardiao vivo, 1 guardiao derrotado, 2 crianca resgatada */
+typedef struct { f32 x, z; u8 aberto; } Bau;
+typedef struct { f32 x, z, tmr; u8 estado; } Canteiro;    /* 0 vazio, 1 crescendo, 2 pronto */
+typedef struct { f32 x, z; int nivel; const char *crianca, *guardiao, *chave; f32 vida, dano; } CavInfo;
+extern const CavInfo CAV[N_CAVERNAS];
 
 enum { MENU_NENHUM, MENU_BANCADA, MENU_BOLSA };
-enum { A_NADA, A_PEGAR, A_COMER, A_FOGUEIRA, A_BOLSA_CHEIA, A_BANCADA, A_CORTAR };
+enum { A_NADA, A_PEGAR, A_COMER, A_FOGUEIRA, A_BOLSA_CHEIA, A_BANCADA, A_CORTAR,
+       A_BAU, A_RESGATAR, A_INFO_GUARDIAO, A_INFO_FOGO, A_PLANTAR, A_COLHER };
 
 #define N_COL (N_TORAS + N_BAGAS + N_SUCATA + N_PEDRA)
 
@@ -36,6 +43,10 @@ typedef struct {
     char alerta[48];
     f32 alertaT, loboT;
     int avisado, abates, noiteAnt;
+    Caverna cv[N_CAVERNAS];
+    Bau bau[N_BAUS];
+    Canteiro pl[N_CANTEIROS];
+    int chaves, resg, venceu, mapaOn, bausAbertos;
     Arvore arv[N_ARVORES];
     Coletavel col[N_COL];
 } Jogo;
@@ -69,3 +80,12 @@ int  ini_atacar(void);          /* 1 se havia inimigo ao alcance */
 int  ini_perto(void);           /* 1 se ha inimigo ao alcance do machado */
 void dano_jogador(f32 d);
 void empurra_arvores(f32 *x, f32 *z, f32 raio);
+
+/* mundo (world.c) */
+void mundo_init(void);
+void mundo_update(f32 dt);
+int  mundo_alvo(int *idx);
+int  mundo_agir(int a, int idx);
+int  mundo_livre(f32 x, f32 z, f32 folga);
+int  mundo_perto_caverna(f32 x, f32 z, f32 r);
+int  mundo_canteiros_livres(void);
