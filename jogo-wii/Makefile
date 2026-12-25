@@ -8,14 +8,17 @@ CC      := $(DEVKITPPC)/bin/powerpc-eabi-gcc
 ELF2DOL := $(DEVKITPRO)/tools/bin/elf2dol
 TARGET  := pi2-dias-na-floresta
 SRC     := $(wildcard source/*.c)
+HDR     := $(wildcard source/*.h)
 CFLAGS  := -O2 -Wall -Wextra -mrvl -mcpu=750 -meabi -mhard-float -I$(DEVKITPRO)/libogc/include
 LDFLAGS := -mrvl -mcpu=750 -meabi -mhard-float -L$(DEVKITPRO)/libogc/lib/wii
 LIBS    := -lwiiuse -lbte -logc -lm
 
-all: $(TARGET).dol
-$(TARGET).elf: $(SRC)
+all: $(TARGET).dol $(TARGET)-autoplay.dol
+$(TARGET).elf: $(SRC) $(HDR)
 	$(CC) $(CFLAGS) $(SRC) $(LDFLAGS) $(LIBS) -o $@
-$(TARGET).dol: $(TARGET).elf
+$(TARGET)-autoplay.elf: $(SRC) $(HDR)
+	$(CC) $(CFLAGS) -DAUTOPLAY $(SRC) $(LDFLAGS) $(LIBS) -o $@
+%.dol: %.elf
 	$(ELF2DOL) $< $@
 clean:
 	rm -f *.elf *.dol

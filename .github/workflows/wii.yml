@@ -22,11 +22,13 @@ jobs:
         run: make
       - name: Tamanho
         working-directory: jogo-wii
-        run: ls -l *.dol *.elf
+        run: ls -l *.dol
       - uses: actions/upload-artifact@v4
         with:
           name: pi2-dol
-          path: jogo-wii/pi2-dias-na-floresta.dol
+          path: |
+            jogo-wii/pi2-dias-na-floresta.dol
+            jogo-wii/pi2-dias-na-floresta-autoplay.dol
   testar-dolphin:
     needs: compilar
     runs-on: ubuntu-24.04
@@ -50,8 +52,8 @@ jobs:
           export DISPLAY=:99
           Xvfb :99 -screen 0 1280x800x24 &
           sleep 3
-          flatpak run --filesystem=host --env=QT_QPA_PLATFORM=xcb org.DolphinEmu.dolphin-emu -b -e "$PWD/dol/pi2-dias-na-floresta.dol" -v Software > dolphin.log 2>&1 &
-          for i in 1 2 3 4 5 6; do sleep 10; import -window root shots/t$i.png || true; done
+          flatpak run --filesystem=host --env=QT_QPA_PLATFORM=xcb org.DolphinEmu.dolphin-emu -b -e "$PWD/dol/pi2-dias-na-floresta-autoplay.dol" -v Software > dolphin.log 2>&1 &
+          for i in 01 02 03 04 05 06 07 08 09 10 11 12; do sleep 8; import -window root shots/t$i.png || true; done
           xdotool search --name "Dolphin" getwindowname %@ 2>/dev/null | head || true
           pkill -f dolphin || true
           echo '--- dolphin.log (fim) ---'; tail -n 40 dolphin.log || true
@@ -76,9 +78,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp dol/pi2-dias-na-floresta.dol . || true
+          cp dol/*.dol . || true
           gh release delete wii-teste --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
           gh release create wii-teste --prerelease --repo "$GITHUB_REPOSITORY" \
             --title "Teste do protótipo Wii (Dolphin)" \
             --notes "Capturas de tela do Dolphin e o .dol do protótipo. Gerado pelo workflow wii.yml." \
-            pi2-dias-na-floresta.dol dolphin.log shots/*.png
+            pi2-dias-na-floresta.dol pi2-dias-na-floresta-autoplay.dol dolphin.log shots/*.png
