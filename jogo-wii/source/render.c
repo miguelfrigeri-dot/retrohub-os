@@ -155,7 +155,7 @@ static void menu_bancada(void) {
         f32 y = 100 + (i - ini) * 30;
         u8 cr = pode ? 140 : 120, cg = pode ? 255 : 120, cb = pode ? 140 : 120;
         gfx_texto(60, y, 2, b, cr, cg, cb);
-        gfx_texto(60 + 12 * 26, y, 2, custos, cr, cg, cb);
+        gfx_texto(60 + 12 * 22, y + 3, 1.5f, custos, cr, cg, cb);
         if (ids[i] != -1) { int f = G.fabricados[r->saida]; if (f) { snprintf(a, sizeof(a), "X%d", f); gfx_texto(556, y, 2, a, 255, 255, 255); } }
     }
     gfx_texto(60, 410, 2, "CIMA/BAIXO: ESCOLHER  A: FAZER  B: SAIR", 200, 200, 200);
@@ -205,13 +205,13 @@ void render_hud(void) {
     gfx_texto(300, 425, 2, buf, 230, 190, 130);
     gfx_texto(300, 400, 2, "1: BOLSA   A: AGIR   B: CORRER", 180, 180, 180);
 
-    int idx = -1, a = jogo_alvo(&idx);
+    if (G.menu == MENU_BANCADA) menu_bancada();
+    if (G.menu == MENU_BOLSA) menu_bolsa();
+    int idx = -1, a = G.menu ? A_NADA : jogo_alvo(&idx);
     const char *dica = a == A_PEGAR ? "A: PEGAR" : a == A_COMER ? "A: COMER BAGAS" : a == A_FOGUEIRA ? "A: POR TORA NA FOGUEIRA" : a == A_BOLSA_CHEIA ? "BOLSA CHEIA" : a == A_BANCADA ? "A: ABRIR BANCADA" : a == A_CORTAR ? "A: CORTAR ARVORE" : NULL;
     if (dica) gfx_texto(320 - 6 * 2 * (f32)strlen(dica) / 2.0f, 330, 2, dica, 255, 255, 255);
     if (G.msgT > 0) gfx_texto(320 - 6 * 3 * (f32)strlen(G.msg) / 2.0f, 130, 3, G.msg, 255, 240, 120);
     if (!jogo_fogo_aceso() && !G.morto && ((int)(G.t * 2) & 1)) gfx_texto(180, 100, 3, "FOGUEIRA APAGADA!", 255, 80, 60);
-    if (G.menu == MENU_BANCADA) menu_bancada();
-    if (G.menu == MENU_BOLSA) menu_bolsa();
     if (G.morto) {
         gfx_quad2d(0, 0, 640, 480, 0, 0, 0, 170);
         gfx_texto(150, 190, 5, "VOCE MORREU", 255, 70, 60);

@@ -13,7 +13,7 @@
 #ifdef AUTOPLAY
 /* Piloto automatico para testar no Dolphin sem ninguem apertando botoes.
  * Usa as mesmas entradas do jogador (andar, agir, menus). */
-static int crafted_bot[I_TOTAL];
+static int crafted_bot[I_TOTAL], n_crafted_bot = 0;
 static int dwell = 0, feito = 0, mostrouBolsa = 0, golpeT = 0;
 
 static int alvo_coletavel(int item, f32 *ax, f32 *az) {
@@ -42,7 +42,7 @@ static int quer_bancada(void) {
     for (int i = 0; i < n; i++) {
         if (ids[i] == -1) { if (bancada_pode(&MELHORIA[G.bancada + 1])) return i; continue; }
         const Receita *r = &RECEITAS[ids[i]];
-        if (!crafted_bot[r->saida] && bancada_pode(r)) return i;
+        if (n_crafted_bot < 3 && !crafted_bot[r->saida] && bancada_pode(r)) return i;
     }
     return -1;
 }
@@ -60,7 +60,7 @@ static void piloto(Entrada *in) {
             if (q < 0) { feito = 1; }
             else if (G.sel < q) in->baixo = 1;
             else if (G.sel > q) in->cima = 1;
-            else { in->ok = 1; if (ids[q] != -1) crafted_bot[RECEITAS[ids[q]].saida] = 1; feito = 1; }
+            else { in->ok = 1; if (ids[q] != -1) { crafted_bot[RECEITAS[ids[q]].saida] = 1; n_crafted_bot++; } feito = 1; }
             return;
         }
         if (++dwell > 100) { in->voltar = 1; dwell = 0; feito = 0; }
