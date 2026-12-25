@@ -84,6 +84,9 @@ void gfx_2d(void) {
 
 void gfx_frame_end(void) {
     GX_DrawDone();
+    /* a copia so limpa a profundidade se a escrita de Z estiver ligada */
+    GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GX_SetColorUpdate(GX_TRUE);
     fbi ^= 1;
     GX_CopyDisp(xfb[fbi], GX_TRUE);
     VIDEO_SetNextFramebuffer(xfb[fbi]);
