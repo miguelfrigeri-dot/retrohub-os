@@ -11,36 +11,93 @@
 #define PI_F 3.14159265f
 
 #ifdef AUTOPLAY
-/* Piloto automatico para testar no Dolphin sem ninguem apertando botoes:
- * pega madeira, poe na fogueira, come bagas quando precisa. */
-static void piloto(Entrada *in) {
-    f32 alvoX = 0, alvoZ = 0; int quer = 0; /* quer: 1 = coletavel, 2 = fogueira */
-    int precisaFogo = (G.f.nivel < MAX_NIVEL) || G.f.comb < jogo_cap(G.f.nivel) * 0.7f;
+/* Piloto automatico para testar no Dolphin sem ninguem apertando botoes.
+ * Usa as mesmas entradas do jogador (andar, agir, menus). */
+static int crafted_bot[I_TOTAL];
+static int dwell = 0, feito = 0, mostrouBolsa = 0, golpeT = 0;
+
+static int alvo_coletavel(int item, f32 *ax, f32 *az) {
     int idx = -1; f32 md = 1e9f;
-    int procura = -1; /* tipo desejado */
-    if (G.j.fome < 55) procura = 1;
-    else if (G.j.madeira < 3 && precisaFogo) procura = 0;
-    if (procura >= 0) {
-        for (int i = 0; i < N_TORAS + N_BAGAS; i++) {
-            if (!G.col[i].ativo || G.col[i].tipo != procura) continue;
-            f32 dx = G.col[i].x - G.j.x, dz = G.col[i].z - G.j.z, d = dx * dx + dz * dz;
-            if (d < md) { md = d; idx = i; }
-        }
-        if (idx >= 0) { alvoX = G.col[idx].x; alvoZ = G.col[idx].z; quer = 1; }
+    for (int i = 0; i < N_COL; i++) {
+        if (!G.col[i].ativo || G.col[i].item != item) continue;
+        f32 dx = G.col[i].x - G.j.x, dz = G.col[i].z - G.j.z, d = dx * dx + dz * dz;
+        if (d < md) { md = d; idx = i; }
     }
-    if (!quer) { alvoX = 0; alvoZ = 0; quer = 2; }
-    f32 dx = alvoX - G.j.x, dz = alvoZ - G.j.z, d = sqrtf(dx * dx + dz * dz);
-    f32 parar = (quer == 1) ? 1.0f : 2.4f;
-    if (d > parar) {
-        /* desvia de arvores com um empurrao lateral simples */
-        f32 sx = dx / d, sz = dz / d;
-        for (int i = 0; i < N_ARVORES; i++) {
-            f32 ax = G.arv[i].x - G.j.x, az = G.arv[i].z - G.j.z, ad = sqrtf(ax * ax + az * az);
-            if (ad < 2.2f && ad > 0.01f && (ax * sx + az * sz) > 0) { sx += -az / ad * 1.2f * (2.2f - ad); sz += ax / ad * 1.2f * (2.2f - ad); }
-        }
-        f32 sl = sqrtf(sx * sx + sz * sz); in->wx = sx / sl; in->wz = sz / sl;
+    if (idx >= 0) { *ax = G.col[idx].x; *az = G.col[idx].z; }
+    return idx;
+}
+static int alvo_arvore(f32 *ax, f32 *az) {
+    int idx = -1; f32 md = 1e9f;
+    for (int i = 0; i < N_ARVORES; i++) {
+        if (G.arv[i].caida) continue;
+        f32 dx = G.arv[i].x - G.j.x, dz = G.arv[i].z - G.j.z, d = dx * dx + dz * dz;
+        if (d < md) { md = d; idx = i; }
     }
-    in->agir = (d <= parar + 0.3f && ((int)(G.t * 4) & 1)) ? 1 : 0;
+    if (idx >= 0) { *ax = G.arv[idx].x; *az = G.arv[idx].z; }
+    return idx;
+}
+/* qual entrada da bancada o piloto quer (indice na lista do menu), ou -1 */
+static int quer_bancada(void) {
+    int ids[N_RECEITAS + 1], n = bancada_entradas(ids);
+    for (int i = 0; i < n; i++) {
+        if (ids[i] == -1) { if (bancada_pode(&MELHORIA[G.bancada + 1])) return i; continue; }
+        const Receita *r = &RECEITAS[ids[i]];
+        if (!crafted_bot[r->saida] && bancada_pode(r)) return i;
+    }
+    return -1;
+}
+
+static void piloto(Entrada *in) {
+    if (G.menu) {
+        in->wx = in->wz = 0;
+        if (G.menu == MENU_BOLSA) {
+            if (++dwell > 150) { in->voltar = 1; dwell = 0; mostrouBolsa = 1; }
+            return;
+        }
+        int ids[N_RECEITAS + 1], n = bancada_entradas(ids); (void)n;
+        int q = quer_bancada();
+        if (!feito) {
+            if (q < 0) { feito = 1; }
+            else if (G.sel < q) in->baixo = 1;
+            else if (G.sel > q) in->cima = 1;
+            else { in->ok = 1; if (ids[q] != -1) crafted_bot[RECEITAS[ids[q]].saida] = 1; feito = 1; }
+            return;
+        }
+        if (++dwell > 100) { in->voltar = 1; dwell = 0; feito = 0; }
+        return;
+    }
+    dwell = 0; feito = 0;
+    f32 ax = 0, az = 0; int modo = 0; /* 1 = chegar perto e agir */
+    f32 parar = 1.0f;
+    int tora = inv_cont(I_TORA), sucata = inv_cont(I_SUCATA);
+    int precisaFogo = (G.f.comb < jogo_cap(G.f.nivel) * 0.6f) || !jogo_fogo_aceso();
+    int bancadaPronta = quer_bancada() >= 0;
+    int metaSucata = G.bancada < 3 ? MELHORIA[G.bancada + 1].qtd[1] : 6;
+    int metaTora = (G.bancada < 3 ? MELHORIA[G.bancada + 1].qtd[0] : 10) + 6;
+    if (metaTora > MAX_PILHA * 2) metaTora = MAX_PILHA * 2;
+
+    if (G.j.fome < 55 && alvo_coletavel(I_BAGA, &ax, &az) >= 0) { modo = 1; }
+    else if (precisaFogo && tora > 0) { ax = 0; az = 0; modo = 1; parar = 2.4f; }
+    else if (bancadaPronta) { ax = BANCADA_X; az = BANCADA_Z; modo = 1; parar = 2.2f; }
+    else if (!mostrouBolsa && G.bancada >= 2 && tora > 0 && !precisaFogo) { in->inv = 1; return; }
+    else if (sucata < metaSucata && alvo_coletavel(I_SUCATA, &ax, &az) >= 0) { modo = 1; }
+    else if (G.bancada >= 2 && inv_cont(I_PEDRA) < 4 && alvo_coletavel(I_PEDRA, &ax, &az) >= 0) { modo = 1; }
+    else if (tora < metaTora && alvo_arvore(&ax, &az) >= 0) { modo = 1; parar = 1.2f; }
+    else { ax = BANCADA_X; az = BANCADA_Z; modo = 1; parar = 3.0f; }
+
+    if (modo) {
+        f32 dx = ax - G.j.x, dz = az - G.j.z, d = sqrtf(dx * dx + dz * dz);
+        if (d > parar) {
+            f32 sx = dx / d, sz = dz / d;
+            for (int i = 0; i < N_ARVORES; i++) {
+                if (G.arv[i].caida) continue;
+                f32 tx = G.arv[i].x - G.j.x, tz = G.arv[i].z - G.j.z, td = sqrtf(tx * tx + tz * tz);
+                if (td < 2.2f && td > 0.01f && (tx * sx + tz * sz) > 0 && !(fabsf(G.arv[i].x - ax) < 0.1f && fabsf(G.arv[i].z - az) < 0.1f)) { sx += -tz / td * 1.2f * (2.2f - td); sz += tx / td * 1.2f * (2.2f - td); }
+            }
+            f32 sl = sqrtf(sx * sx + sz * sz); in->wx = sx / sl; in->wz = sz / sl;
+        }
+        if (d <= parar + 0.4f) { golpeT++; in->agir = (golpeT % 20 == 0) ? 1 : 0; }
+    }
 }
 #endif
 
@@ -73,6 +130,14 @@ int main(void) {
         if (held & WPAD_BUTTON_B) in.correr = 1;
         if (down & WPAD_BUTTON_A) in.agir = 1;
         if (down & WPAD_BUTTON_PLUS) in.reiniciar = 1;
+        if (down & WPAD_BUTTON_1) in.inv = 1;
+        if (down & WPAD_BUTTON_2) in.descartar = 1;
+        if (down & WPAD_BUTTON_UP) in.cima = 1;
+        if (down & WPAD_BUTTON_DOWN) in.baixo = 1;
+        if (down & WPAD_BUTTON_LEFT) in.esq = 1;
+        if (down & WPAD_BUTTON_RIGHT) in.dir = 1;
+        if (down & WPAD_BUTTON_A) in.ok = 1;
+        if (down & WPAD_BUTTON_B) in.voltar = 1;
         /* camera: setas esquerda/direita giram (direita = olha para a direita) */
         if (held & WPAD_BUTTON_LEFT) camYaw += 1.8f / 60.0f;
         if (held & WPAD_BUTTON_RIGHT) camYaw -= 1.8f / 60.0f;
@@ -82,7 +147,7 @@ int main(void) {
         in.wz = fz * mz + fx * mx;
 
 #ifdef AUTOPLAY
-        for (int p = 0; p < TEMPO_ACELERADO; p++) {
+        for (int p = 0; p < (G.menu ? 1 : TEMPO_ACELERADO); p++) {
             Entrada bot = {0};
             piloto(&bot);
             jogo_update(1.0f / 60.0f, &bot);

@@ -10,7 +10,8 @@
 #define COMB_POR_TORA      20.0f  /* combustivel que 1 tora da */
 #define CONSUMO_BASE        0.35f /* combustivel por segundo no nivel 1 */
 #define CONSUMO_POR_NIVEL   0.05f /* a mais por nivel */
-#define MAX_TORAS          10     /* capacidade da bolsa (provisorio) */
+#define SLOTS               8     /* espacos da bolsa inicial (provisorio) */
+#define MAX_PILHA          20     /* itens por espaco (provisorio) */
 
 #define FOME_SEG          600.0f  /* segundos para a fome ir de 100 a 0 andando */
 #define FOME_CORRENDO       3.0f  /* correr gasta 3x mais */
@@ -26,8 +27,17 @@
 #define N_ARVORES         150
 #define N_TORAS            40
 #define N_BAGAS            14
+#define N_SUCATA           30
+#define N_PEDRA            20
+#define ARV_HP              3     /* golpes para derrubar */
+#define ARV_VOLTA_SEG     120.0f
+#define TORAS_POR_ARVORE    3
+#define BANCADA_X           5.5f
+#define BANCADA_Z          -1.0f
+#define MAX_BANCADA         5
 #define VOLTA_TORA_SEG     60.0f
 #define VOLTA_BAGA_SEG     90.0f
+#define VOLTA_RECURSO_SEG 120.0f
 
 #ifdef AUTOPLAY
 #define TEMPO_ACELERADO     6     /* passos de simulacao por quadro no teste automatico */

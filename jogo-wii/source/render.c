@@ -67,15 +67,31 @@ static void jogador(void) {
     gfx_caixa(0, 0.95f, 0, 0.22f, 0.35f, 0.13f, 190, 60, 50, k);                              /* corpo */
     gfx_caixa(0, 1.50f, 0, 0.16f, 0.16f, 0.16f, 230, 190, 150, k);                            /* cabeca */
     gfx_caixa(0, 1.50f, 0.18f, 0.05f, 0.05f, 0.05f, 200, 150, 110, k);                        /* nariz: mostra a frente */
-    if (G.j.madeira > 0) gfx_caixa(0, 0.95f, -0.22f, 0.14f, 0.18f, 0.09f, 110, 75, 40, k);    /* mochila */
+    gfx_caixa(0, 0.95f, -0.22f, 0.14f, 0.18f, 0.09f, 110, 75, 40, k);                         /* mochila */
+    f32 g = G.j.golpe > 0 ? sinf(G.j.golpe / 0.25f * 3.14159f) : 0;                           /* machado */
+    gfx_caixa(0.3f, 0.95f + 0.1f * g, 0.2f + 0.5f * g, 0.05f, 0.05f, 0.25f, 120, 80, 50, k);
+    gfx_caixa(0.3f, 0.98f + 0.1f * g, 0.5f + 0.5f * g, 0.04f, 0.12f, 0.1f, 170, 175, 185, k);
     gfx_model_reset();
 }
 
 static void arvore(const Arvore *a, f32 k) {
     f32 e = a->esc;
-    gfx_caixa(a->x, 0.6f * e, a->z, 0.18f * e, 0.6f * e, 0.18f * e, 110, 72, 40, k);
-    gfx_piramide(a->x, 0.9f * e, a->z, 0.85f * e, 1.7f * e, 30, 110, 55, k);
-    gfx_piramide(a->x, 1.8f * e, a->z, 0.62f * e, 1.5f * e, 40, 130, 65, k);
+    if (a->caida) { gfx_caixa(a->x, 0.15f * e, a->z, 0.2f * e, 0.15f * e, 0.2f * e, 110, 72, 40, k); return; }
+    f32 x = a->x + (a->shake > 0 ? sinf(a->shake * 70.0f) * 0.08f * (a->shake / 0.35f) : 0.0f);
+    gfx_caixa(x, 0.6f * e, a->z, 0.18f * e, 0.6f * e, 0.18f * e, 110, 72, 40, k);
+    gfx_piramide(x, 0.9f * e, a->z, 0.85f * e, 1.7f * e, 30, 110, 55, k);
+    gfx_piramide(x, 1.8f * e, a->z, 0.62f * e, 1.5f * e, 40, 130, 65, k);
+}
+
+static void bancada(void) {
+    f32 k = brilho(BANCADA_X, BANCADA_Z);
+    gfx_caixa(BANCADA_X, 0.55f, BANCADA_Z, 0.9f, 0.08f, 0.55f, 140, 95, 55, k);           /* tampo */
+    gfx_caixa(BANCADA_X - 0.75f, 0.27f, BANCADA_Z - 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
+    gfx_caixa(BANCADA_X + 0.75f, 0.27f, BANCADA_Z - 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
+    gfx_caixa(BANCADA_X - 0.75f, 0.27f, BANCADA_Z + 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
+    gfx_caixa(BANCADA_X + 0.75f, 0.27f, BANCADA_Z + 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
+    for (int i = 1; i < G.bancada; i++)                                                      /* um enfeite por nivel */
+        gfx_caixa(BANCADA_X - 0.7f + 0.35f * i, 0.78f, BANCADA_Z, 0.1f, 0.12f, 0.1f, 60 + 40 * i, 120, 200 - 30 * i, k);
 }
 
 void render_cena(f32 camYaw) {
@@ -89,6 +105,7 @@ void render_cena(f32 camYaw) {
 
     chao();
     fogueira();
+    bancada();
     for (int i = 0; i < N_ARVORES; i++) {
         f32 dx = G.arv[i].x - G.j.x, dz = G.arv[i].z - G.j.z;
         if (dx * dx + dz * dz > 55.0f * 55.0f) continue;
@@ -96,13 +113,15 @@ void render_cena(f32 camYaw) {
         if (dx * fx + dz * fz < -8.0f) continue;
         arvore(&G.arv[i], brilho(G.arv[i].x, G.arv[i].z));
     }
-    for (int i = 0; i < N_TORAS + N_BAGAS; i++) {
+    for (int i = 0; i < N_COL; i++) {
         const Coletavel *c = &G.col[i];
         if (!c->ativo) continue;
         f32 dx = c->x - G.j.x, dz = c->z - G.j.z;
         if (dx * dx + dz * dz > 40.0f * 40.0f) continue;
         f32 k = brilho(c->x, c->z), bob = 0.05f * sinf(G.t * 3.0f + i);
-        if (c->tipo == 0) gfx_caixa(c->x, 0.14f + bob, c->z, 0.45f, 0.12f, 0.12f, 130, 85, 45, k);
+        if (c->item == I_TORA) gfx_caixa(c->x, 0.14f + bob, c->z, 0.45f, 0.12f, 0.12f, 130, 85, 45, k);
+        else if (c->item == I_SUCATA) { gfx_caixa(c->x, 0.12f, c->z, 0.3f, 0.1f, 0.22f, 130, 135, 145, k); gfx_caixa(c->x + 0.1f, 0.26f + bob, c->z, 0.15f, 0.06f, 0.1f, 170, 120, 70, k); }
+        else if (c->item == I_PEDRA) { gfx_caixa(c->x, 0.2f, c->z, 0.3f, 0.2f, 0.26f, 120, 120, 125, k); gfx_caixa(c->x + 0.15f, 0.12f, c->z + 0.2f, 0.15f, 0.12f, 0.12f, 100, 100, 108, k); }
         else { gfx_caixa(c->x, 0.25f, c->z, 0.28f, 0.22f, 0.28f, 30, 100, 40, k); gfx_caixa(c->x + 0.1f, 0.55f + bob, c->z, 0.07f, 0.07f, 0.07f, 200, 30, 60, k); gfx_caixa(c->x - 0.12f, 0.5f + bob, c->z + 0.1f, 0.07f, 0.07f, 0.07f, 200, 30, 60, k); }
     }
     jogador();
@@ -112,6 +131,51 @@ static void barra(f32 x, f32 y, f32 w, f32 h, f32 frac, u8 r, u8 g, u8 b) {
     if (frac < 0) frac = 0; if (frac > 1) frac = 1;
     gfx_quad2d(x - 2, y - 2, w + 4, h + 4, 0, 0, 0, 170);
     gfx_quad2d(x, y, w * frac, h, r, g, b, 255);
+}
+
+
+static void custo(char *out, int n, const Receita *r) {
+    out[0] = 0; int p = 0;
+    for (int k = 0; k < 3; k++) if (r->ing[k]) p += snprintf(out + p, n - p, "%s%d %s", p ? "  " : "", r->qtd[k], ITEM_NOME[r->ing[k]]);
+}
+
+static void menu_bancada(void) {
+    char a[64], b[96];
+    int ids[N_RECEITAS + 1], n = bancada_entradas(ids);
+    gfx_quad2d(40, 40, 560, 400, 20, 14, 8, 225);
+    snprintf(a, sizeof(a), "BANCADA NIVEL %d/%d", G.bancada, MAX_BANCADA);
+    gfx_texto(60, 52, 3, a, 255, 210, 120);
+    int ini = G.sel > 9 ? G.sel - 9 : 0;
+    for (int i = ini; i < n && i < ini + 11; i++) {
+        const Receita *r = ids[i] == -1 ? &MELHORIA[G.bancada + 1] : &RECEITAS[ids[i]];
+        int pode = bancada_pode(r);
+        char custos[80]; custo(custos, sizeof(custos), r);
+        if (ids[i] == -1) snprintf(b, sizeof(b), "%sMELHORAR PARA NIVEL %d", i == G.sel ? "> " : "  ", G.bancada + 1);
+        else snprintf(b, sizeof(b), "%s%s", i == G.sel ? "> " : "  ", ITEM_NOME[r->saida]);
+        f32 y = 100 + (i - ini) * 30;
+        u8 cr = pode ? 140 : 120, cg = pode ? 255 : 120, cb = pode ? 140 : 120;
+        gfx_texto(60, y, 2, b, cr, cg, cb);
+        gfx_texto(60 + 12 * 26, y, 2, custos, cr, cg, cb);
+        if (ids[i] != -1) { int f = G.fabricados[r->saida]; if (f) { snprintf(a, sizeof(a), "X%d", f); gfx_texto(556, y, 2, a, 255, 255, 255); } }
+    }
+    gfx_texto(60, 410, 2, "CIMA/BAIXO: ESCOLHER  A: FAZER  B: SAIR", 200, 200, 200);
+}
+
+static void menu_bolsa(void) {
+    char a[64];
+    gfx_quad2d(60, 60, 520, 360, 20, 14, 8, 225);
+    gfx_texto(80, 72, 3, "BOLSA", 255, 210, 120);
+    for (int i = 0; i < SLOTS; i++) {
+        f32 x = 90 + (i % 4) * 120, y = 130 + (i / 4) * 110;
+        gfx_quad2d(x - (i == G.sel ? 4 : 0), y - (i == G.sel ? 4 : 0), 108 + (i == G.sel ? 8 : 0), 98 + (i == G.sel ? 8 : 0), i == G.sel ? 255 : 90, i == G.sel ? 210 : 80, i == G.sel ? 120 : 70, 255);
+        gfx_quad2d(x, y, 100, 90, 45, 35, 25, 255);
+        if (G.j.bolsa[i].item) {
+            gfx_texto(x + 6, y + 8, 1.5f, ITEM_NOME[G.j.bolsa[i].item], 255, 255, 255);
+            snprintf(a, sizeof(a), "%d", G.j.bolsa[i].qtd);
+            gfx_texto(x + 6, y + 56, 3, a, 255, 230, 140);
+        }
+    }
+    gfx_texto(80, 385, 2, "A: COMER  2: DESCARTAR 1  1 OU B: SAIR", 200, 200, 200);
 }
 
 void render_hud(void) {
@@ -137,14 +201,17 @@ void render_hud(void) {
     barra(400, 44, 200, 12, G.f.comb / cap, 255, 140, 30);
     snprintf(buf, sizeof(buf), "%d/%d", (int)G.f.comb, (int)cap);
     gfx_texto(400, 62, 2, buf, 255, 220, 160);
-    snprintf(buf, sizeof(buf), "MADEIRA %d/%d", G.j.madeira, MAX_TORAS);
-    gfx_texto(400, 400, 2, buf, 230, 190, 130);
+    snprintf(buf, sizeof(buf), "TORA %d  SUCATA %d  PEDRA %d", inv_cont(I_TORA), inv_cont(I_SUCATA), inv_cont(I_PEDRA));
+    gfx_texto(300, 425, 2, buf, 230, 190, 130);
+    gfx_texto(300, 400, 2, "1: BOLSA   A: AGIR   B: CORRER", 180, 180, 180);
 
     int idx = -1, a = jogo_alvo(&idx);
-    const char *dica = a == 1 ? "A: PEGAR MADEIRA" : a == 2 ? "A: COMER BAGAS" : a == 3 ? "A: POR MADEIRA NA FOGUEIRA" : a == 4 ? "BOLSA CHEIA" : NULL;
+    const char *dica = a == A_PEGAR ? "A: PEGAR" : a == A_COMER ? "A: COMER BAGAS" : a == A_FOGUEIRA ? "A: POR TORA NA FOGUEIRA" : a == A_BOLSA_CHEIA ? "BOLSA CHEIA" : a == A_BANCADA ? "A: ABRIR BANCADA" : a == A_CORTAR ? "A: CORTAR ARVORE" : NULL;
     if (dica) gfx_texto(320 - 6 * 2 * (f32)strlen(dica) / 2.0f, 330, 2, dica, 255, 255, 255);
     if (G.msgT > 0) gfx_texto(320 - 6 * 3 * (f32)strlen(G.msg) / 2.0f, 130, 3, G.msg, 255, 240, 120);
     if (!jogo_fogo_aceso() && !G.morto && ((int)(G.t * 2) & 1)) gfx_texto(180, 100, 3, "FOGUEIRA APAGADA!", 255, 80, 60);
+    if (G.menu == MENU_BANCADA) menu_bancada();
+    if (G.menu == MENU_BOLSA) menu_bolsa();
     if (G.morto) {
         gfx_quad2d(0, 0, 640, 480, 0, 0, 0, 170);
         gfx_texto(150, 190, 5, "VOCE MORREU", 255, 70, 60);
