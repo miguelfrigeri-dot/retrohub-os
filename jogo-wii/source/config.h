@@ -42,3 +42,20 @@
 #ifdef AUTOPLAY
 #define TEMPO_ACELERADO     6     /* passos de simulacao por quadro no teste automatico */
 #endif
+
+/* ---- passo 3: criaturas ---- */
+#define MAX_INI            24
+#ifdef AUTOPLAY
+#define RAID_A_CADA         2     /* no teste automatico o ataque vem mais cedo */
+#else
+#define RAID_A_CADA         4     /* ataque ao acampamento a cada 4 dias (pesquisa) */
+#endif
+#define N_LOBOS             6
+#define LOBO_VIDA          40.0f
+#define LOBO_DANO           8.0f
+#define CULT_VIDA          60.0f
+#define CULT_DANO          10.0f
+#define CERVO_DANO         35.0f
+#define CERVO_DANO_FAMINTO 50.0f
+#define ATAQUE_DANO        25.0f  /* machado */
+#define ATAQUE_ALCANCE      2.4f

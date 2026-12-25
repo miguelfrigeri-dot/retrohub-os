@@ -94,6 +94,42 @@ static void bancada(void) {
         gfx_caixa(BANCADA_X - 0.7f + 0.35f * i, 0.78f, BANCADA_Z, 0.1f, 0.12f, 0.1f, 60 + 40 * i, 120, 200 - 30 * i, k);
 }
 
+static void inimigo(const Inimigo *e) {
+    f32 k = brilho(e->x, e->z), fl = e->flash > 0 ? 1.0f : 0.0f;
+    f32 pr = e->tipo == E_CERVO ? (k < 0.55f ? 0.55f : k) : k;
+    u8 R = (u8)(fl * 200), W = (u8)(fl * 255);
+    gfx_model(e->x, 0, e->z, e->yaw);
+    if (e->tipo == E_CERVO) {
+        f32 b = sinf(G.t * 6.0f + e->x) * (e->estado ? 0.15f : 0.03f);
+        for (int i = 0; i < 4; i++) gfx_caixa(i & 1 ? 0.18f : -0.18f, 0.55f, i & 2 ? 0.5f + b : -0.5f - b, 0.05f, 0.55f, 0.05f, 35, 28, 25, pr);
+        gfx_caixa(0, 1.2f, 0, 0.25f, 0.28f, 0.7f, 45 + R, 35 + R / 2, 30, pr);
+        gfx_caixa(0, 1.75f, 0.75f, 0.1f, 0.4f, 0.1f, 45 + R, 35, 30, pr);
+        gfx_caixa(0, 2.2f, 0.85f, 0.16f, 0.16f, 0.25f, 50 + R, 40, 35, pr);
+        gfx_caixa(-0.2f, 2.55f, 0.8f, 0.04f, 0.3f, 0.04f, 190, 180, 150, pr);
+        gfx_caixa(0.2f, 2.55f, 0.8f, 0.04f, 0.3f, 0.04f, 190, 180, 150, pr);
+        gfx_caixa(-0.1f, 2.25f, 1.1f, 0.04f, 0.04f, 0.03f, 255, 40, 40, 1.0f);
+        gfx_caixa(0.1f, 2.25f, 1.1f, 0.04f, 0.04f, 0.03f, 255, 40, 40, 1.0f);
+    } else if (e->tipo == E_LOBO) {
+        f32 b = sinf(G.t * 12.0f + e->z) * (e->estado ? 0.18f : 0.04f);
+        for (int i = 0; i < 4; i++) gfx_caixa(i & 1 ? 0.15f : -0.15f, 0.25f, i & 2 ? 0.4f + b : -0.4f - b, 0.05f, 0.25f, 0.05f, 90 + R, 90 + W / 3, 100 + W / 3, k);
+        gfx_caixa(0, 0.55f, 0, 0.2f, 0.2f, 0.5f, 110 + R, 110 + W / 3, 120 + W / 3, k);
+        gfx_caixa(0, 0.7f, 0.6f, 0.15f, 0.15f, 0.2f, 125 + R, 125 + W / 3, 135 + W / 3, k);
+        gfx_caixa(0, 0.62f, -0.6f, 0.05f, 0.05f, 0.25f, 90, 90, 100, k);
+        gfx_caixa(-0.06f, 0.75f, 0.8f, 0.03f, 0.03f, 0.02f, 255, 200, 40, 1.0f);
+        gfx_caixa(0.06f, 0.75f, 0.8f, 0.03f, 0.03f, 0.02f, 255, 200, 40, 1.0f);
+    } else {
+        f32 b = sinf(G.t * 8.0f + e->x) * 0.08f;
+        gfx_caixa(-0.1f, 0.3f, b, 0.07f, 0.3f, 0.07f, 40, 20, 50, k);
+        gfx_caixa(0.1f, 0.3f, -b, 0.07f, 0.3f, 0.07f, 40, 20, 50, k);
+        gfx_caixa(0, 0.95f, 0, 0.28f, 0.45f, 0.18f, 100 + R, 25 + W / 3, 120 + W / 3, k);
+        gfx_caixa(0, 1.55f, 0, 0.17f, 0.17f, 0.17f, 70 + R, 20, 90, k);
+        gfx_caixa(0, 1.52f, 0.17f, 0.1f, 0.06f, 0.03f, 10, 0, 10, k);
+        gfx_caixa(0.35f, 1.0f, 0.3f, 0.04f, 0.04f, 0.4f, 90, 60, 40, k);
+        gfx_caixa(0.35f, 1.4f, 0.65f, 0.12f, 0.12f, 0.03f, 200, 60, 60, k);
+    }
+    gfx_model_reset();
+}
+
 void render_cena(f32 camYaw) {
     pisca = jogo_fogo_aceso() ? 0.85f + 0.15f * sinf(G.t * 12.0f) + 0.05f * sinf(G.t * 29.0f) : 0.0f;
     f32 fx = sinf(camYaw), fz = cosf(camYaw);
@@ -124,6 +160,7 @@ void render_cena(f32 camYaw) {
         else if (c->item == I_PEDRA) { gfx_caixa(c->x, 0.2f, c->z, 0.3f, 0.2f, 0.26f, 120, 120, 125, k); gfx_caixa(c->x + 0.15f, 0.12f, c->z + 0.2f, 0.15f, 0.12f, 0.12f, 100, 100, 108, k); }
         else { gfx_caixa(c->x, 0.25f, c->z, 0.28f, 0.22f, 0.28f, 30, 100, 40, k); gfx_caixa(c->x + 0.1f, 0.55f + bob, c->z, 0.07f, 0.07f, 0.07f, 200, 30, 60, k); gfx_caixa(c->x - 0.12f, 0.5f + bob, c->z + 0.1f, 0.07f, 0.07f, 0.07f, 200, 30, 60, k); }
     }
+    for (int i = 0; i < MAX_INI; i++) if (G.ini[i].vivo) inimigo(&G.ini[i]);
     jogador();
 }
 
@@ -211,7 +248,11 @@ void render_hud(void) {
     const char *dica = a == A_PEGAR ? "A: PEGAR" : a == A_COMER ? "A: COMER BAGAS" : a == A_FOGUEIRA ? "A: POR TORA NA FOGUEIRA" : a == A_BOLSA_CHEIA ? "BOLSA CHEIA" : a == A_BANCADA ? "A: ABRIR BANCADA" : a == A_CORTAR ? "A: CORTAR ARVORE" : NULL;
     if (dica) gfx_texto(320 - 6 * 2 * (f32)strlen(dica) / 2.0f, 330, 2, dica, 255, 255, 255);
     if (G.msgT > 0) gfx_texto(320 - 6 * 3 * (f32)strlen(G.msg) / 2.0f, 130, 3, G.msg, 255, 240, 120);
-    if (!jogo_fogo_aceso() && !G.morto && ((int)(G.t * 2) & 1)) gfx_texto(180, 100, 3, "FOGUEIRA APAGADA!", 255, 80, 60);
+    if (!jogo_fogo_aceso() && !G.morto && ((int)(G.t * 2) & 1)) gfx_texto(180, 75, 3, "FOGUEIRA APAGADA!", 255, 80, 60);
+    if (G.j.dano > 0) gfx_quad2d(0, 0, 640, 480, 200, 0, 0, (u8)(G.j.dano / 0.35f * 90));
+    if (G.alertaT > 0 && ((int)(G.t * 4) & 1 || G.alertaT > 1.0f)) gfx_texto(320 - 6 * 2 * (f32)strlen(G.alerta) / 2.0f, 100, 2, G.alerta, 255, 60, 50);
+    if (!G.menu && !G.morto && ini_perto()) gfx_texto(250, 310, 2, "A: ATACAR", 255, 120, 80);
+    if (inv_cont(I_CARNE) > 0) { snprintf(buf, sizeof(buf), "CARNE %d", inv_cont(I_CARNE)); gfx_texto(300, 450, 2, buf, 230, 120, 110); }
     if (G.morto) {
         gfx_quad2d(0, 0, 640, 480, 0, 0, 0, 170);
         gfx_texto(150, 190, 5, "VOCE MORREU", 255, 70, 60);

@@ -11,7 +11,10 @@ typedef struct {
     u8 cima, baixo, esq, dir, ok, voltar, inv, descartar; /* menus */
 } Entrada;
 typedef struct { u8 item, qtd; } Espaco;
-typedef struct { f32 x, z, yaw, vida, fome, andar, golpe; Espaco bolsa[SLOTS]; } Jogador;
+typedef struct { f32 x, z, yaw, vida, fome, andar, golpe, inv, dano, atqcd; Espaco bolsa[SLOTS]; } Jogador;
+
+enum { E_NENHUM, E_CERVO, E_LOBO, E_CULTISTA };
+typedef struct { u8 tipo, vivo, estado; f32 x, z, yaw, vida, tmr, cd, flash; } Inimigo;
 typedef struct { f32 comb; int nivel; } Fogueira;
 
 enum { MENU_NENHUM, MENU_BANCADA, MENU_BOLSA };
@@ -29,6 +32,10 @@ typedef struct {
     f32 msgT;
     char msg[40];
     int fabricados[I_TOTAL];
+    Inimigo ini[MAX_INI];
+    char alerta[48];
+    f32 alertaT, loboT;
+    int avisado, abates, noiteAnt;
     Arvore arv[N_ARVORES];
     Coletavel col[N_COL];
 } Jogo;
@@ -54,3 +61,11 @@ int  inv_livre(int item);          /* quanto ainda cabe desse item */
 /* bancada: entradas do menu. -1 = melhorar bancada, senao indice em RECEITAS */
 int  bancada_entradas(int *ids);
 int  bancada_pode(const Receita *r);
+
+/* criaturas (enemies.c) */
+void ini_init(void);
+void ini_update(f32 dt);
+int  ini_atacar(void);          /* 1 se havia inimigo ao alcance */
+int  ini_perto(void);           /* 1 se ha inimigo ao alcance do machado */
+void dano_jogador(f32 d);
+void empurra_arvores(f32 *x, f32 *z, f32 raio);

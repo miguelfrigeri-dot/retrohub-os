@@ -47,7 +47,35 @@ static int quer_bancada(void) {
     return -1;
 }
 
+static int morteT;
+static int combate(Entrada *in) {
+    if (G.morto) { in->wx = in->wz = 0; if (++morteT > 1500) { in->agir = 1; morteT = 0; } return 1; }
+    morteT = 0;
+    int alvo = -1; f32 md = 9.0f;
+    for (int i = 0; i < MAX_INI; i++) {
+        Inimigo *e = &G.ini[i];
+        if (!e->vivo || e->tipo == E_CERVO) continue;
+        f32 d = sqrtf((e->x - G.j.x) * (e->x - G.j.x) + (e->z - G.j.z) * (e->z - G.j.z));
+        if (d < md) { md = d; alvo = i; }
+    }
+    if (G.j.vida < 35 && jogo_fogo_aceso() && alvo < 0) {
+        f32 d = sqrtf(G.j.x * G.j.x + G.j.z * G.j.z);
+        if (d > 2.5f) { in->wx = -G.j.x / d; in->wz = -G.j.z / d; return 1; }
+        in->wx = in->wz = 0; return 1;
+    }
+    if (alvo >= 0) {
+        Inimigo *e = &G.ini[alvo];
+        f32 dx = e->x - G.j.x, dz = e->z - G.j.z, d = sqrtf(dx * dx + dz * dz) + 0.001f;
+        if (d > 1.6f) { in->wx = dx / d; in->wz = dz / d; }
+        else { in->wx = in->wz = 0; if (++golpeT % 28 == 0) in->agir = 1; }
+        return 1;
+    }
+    return 0;
+}
+
 static void piloto(Entrada *in) {
+    if (!G.menu && combate(in)) return;
+    if (G.morto) return;
     if (G.menu) {
         in->wx = in->wz = 0;
         if (G.menu == MENU_BOLSA) {

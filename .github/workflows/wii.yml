@@ -53,7 +53,7 @@ jobs:
           Xvfb :99 -screen 0 1280x800x24 &
           sleep 3
           flatpak run --filesystem=host --env=QT_QPA_PLATFORM=xcb org.DolphinEmu.dolphin-emu -b -e "$PWD/dol/pi2-dias-na-floresta-autoplay.dol" -v Software > dolphin.log 2>&1 &
-          for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do sleep 5; import -window root shots/t$i.png || true; done
+          for i in $(seq -w 1 36); do sleep 5; import -window root shots/t$i.png || true; done
           xdotool search --name "Dolphin" getwindowname %@ 2>/dev/null | head || true
           pkill -f dolphin || true
           echo '--- dolphin.log (fim) ---'; tail -n 40 dolphin.log || true

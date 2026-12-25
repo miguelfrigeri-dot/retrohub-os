@@ -120,6 +120,7 @@ void jogo_init(void) {
         }
         c->ativo = 1;
     }
+    ini_init();
 }
 
 f32 jogo_restante(int *noite) {
@@ -197,8 +198,9 @@ static void menu_update(const Entrada *in) {
         if (in->esq && G.sel % 4 > 0) G.sel--;
         if (in->dir && G.sel % 4 < 3) G.sel++;
         Espaco *e = &G.j.bolsa[G.sel];
-        if (in->ok && e->item == I_BAGA) {
-            inv_rem(I_BAGA, 1); G.j.fome += BAGA_FOME; if (G.j.fome > 100) G.j.fome = 100; msg("COMEU BAGAS");
+        if (in->ok && (e->item == I_BAGA || e->item == I_CARNE)) {
+            int carne = e->item == I_CARNE;
+            inv_rem(e->item, 1); G.j.fome += carne ? 20.0f : BAGA_FOME; if (G.j.fome > 100) G.j.fome = 100; msg(carne ? "COMEU CARNE CRUA" : "COMEU BAGAS");
         }
         if (in->descartar && e->item) { e->qtd--; if (!e->qtd) e->item = 0; msg("DESCARTOU 1"); }
     }
@@ -213,6 +215,10 @@ void jogo_update(f32 dt, const Entrada *in) {
     G.t += dt;
     G.dia = (int)(G.t / (DIA_SEG + NOITE_SEG)) + 1;
     if (G.j.golpe > 0) G.j.golpe -= dt;
+    if (G.j.inv > 0) G.j.inv -= dt;
+    if (G.j.dano > 0) G.j.dano -= dt;
+    if (G.j.atqcd > 0) G.j.atqcd -= dt;
+    if (G.alertaT > 0) G.alertaT -= dt;
 
     if (G.f.comb > 0) {
         G.f.comb -= (CONSUMO_BASE + CONSUMO_POR_NIVEL * (G.f.nivel - 1)) * dt;
@@ -240,12 +246,14 @@ void jogo_update(f32 dt, const Entrada *in) {
     f32 d2 = G.j.x * G.j.x + G.j.z * G.j.z, rs = jogo_raio_seguro();
     if (G.j.fome <= 0) G.j.vida -= DANO_FOME * dt;
     else if (jogo_fogo_aceso() && d2 < rs * rs && G.j.vida < 100) { G.j.vida += REGEN_VIDA * dt; if (G.j.vida > 100) G.j.vida = 100; }
+    ini_update(dt);
     if (G.j.vida <= 0) { G.j.vida = 0; G.morto = 1; return; }
 
     for (int i = 0; i < N_COL; i++)
         if (!G.col[i].ativo) { G.col[i].volta -= dt; if (G.col[i].volta <= 0) G.col[i].ativo = 1; }
 
-    if (in->agir) {
+    if (in->agir && ini_perto()) ini_atacar();
+    else if (in->agir) {
         int idx = -1, a = jogo_alvo(&idx);
         if (a == A_PEGAR) {
             Coletavel *c = &G.col[idx];
