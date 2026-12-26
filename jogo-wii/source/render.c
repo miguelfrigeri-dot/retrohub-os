@@ -18,174 +18,341 @@ static f32 brilho(f32 x, f32 z) {
     return k;
 }
 
+#define CL(v) ((u8)((v) > 255 ? 255 : (v) < 0 ? 0 : (v)))
+
 static void chao(void) {
-    const int n = 24; const f32 lado = 2.0f * MUNDO_METADE / n + 0.0f;
-    GX_Begin(GX_QUADS, GX_VTXFMT0, n * n * 4);
+    const int n = 32; const f32 lado = 2.0f * MUNDO_METADE / n;
+    gfx_modo_terreno();
+    gfx_textura(TEX_GRAMA);
+    GX_Begin(GX_QUADS, GX_VTXFMT2, n * n * 4);
     for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
         f32 x0 = -MUNDO_METADE + i * lado, z0 = -MUNDO_METADE + j * lado, x1 = x0 + lado, z1 = z0 + lado;
         f32 xs[4] = { x0, x0, x1, x1 }, zs[4] = { z0, z1, z1, z0 };
         for (int c = 0; c < 4; c++) {
             f32 k = brilho(xs[c], zs[c]);
-            /* clareira: terra perto da fogueira */
-            f32 d = sqrtf(xs[c] * xs[c] + zs[c] * zs[c]);
-            f32 t = d < 6.0f ? 1.0f - d / 6.0f : 0.0f;
-            u8 r = (u8)((60 + 70 * t) * k), g = (u8)((120 - 30 * t) * k), b = (u8)((50 + 0 * t) * k);
-            gfx_vtx(xs[c], 0, zs[c], r, g, b);
+            f32 d = sqrtf(xs[c] * xs[c] + zs[c] * zs[c]);                 /* clareira: terra perto da fogueira */
+            f32 t = d < 7.0f ? 1.0f - d / 7.0f : 0.0f;
+            f32 var = 0.88f + 0.24f * (0.5f + 0.5f * sinf(xs[c] * 0.13f) * cosf(zs[c] * 0.11f));
+            u8 r = CL((55 + 80 * t) * k * var), g = CL((118 - 38 * t) * k * var), b = CL((48 + 2 * t) * k * var);
+            gfx_vtx_uv(xs[c], 0, zs[c], r, g, b, xs[c] * 0.16f, zs[c] * 0.16f);
         }
     }
     GX_End();
+    gfx_modo_lit();
 }
 
 static void fogueira(void) {
     int n = G.f.nivel, acesa = jogo_fogo_aceso();
-    f32 k = 1.0f;
-    /* pedras ao redor (mais a cada nivel) */
-    int pedras = 4 + 2 * n;
+    int pedras = 5 + 2 * n;
+    gfx_textura(TEX_PEDRA);
     for (int i = 0; i < pedras; i++) {
-        f32 a = i * (6.2832f / pedras);
-        gfx_caixa(0.95f * cosf(a), 0.18f, 0.95f * sinf(a), 0.18f, 0.18f, 0.18f, 110, 110, 115, brilho(0.95f * cosf(a), 0.95f * sinf(a)));
+        f32 a = i * (6.2832f / pedras), px = 1.0f * cosf(a), pz = 1.0f * sinf(a), k = brilho(px, pz);
+        f32 v = 0.8f + 0.25f * sinf(i * 3.1f);
+        gfx_elipsoide(px, 0.12f, pz, 0.24f * v, 0.16f, 0.2f * v, 120, 120, 126, k);
     }
-    /* toras */
+    gfx_textura(TEX_CASCA);
     for (int i = 0; i < 4; i++) {
         f32 a = i * 1.5708f + 0.4f;
-        gfx_caixa(0.35f * cosf(a), 0.1f, 0.35f * sinf(a), 0.35f, 0.08f, 0.08f, acesa ? 90 : 50, acesa ? 55 : 40, acesa ? 30 : 30, 1.0f);
+        gfx_pivo(0.0f, 0.16f, 0.0f, 0, a, 1.5708f);
+        gfx_cilindro(0, -0.45f, 0, 0.09f, 0.09f, 0.9f, acesa ? 85 : 120, acesa ? 55 : 82, acesa ? 35 : 50, acesa ? 0.8f : 1.0f);
+        gfx_pivo_fim();
     }
     if (acesa) {
+        gfx_textura(TEX_BRANCA);
+        gfx_emissivo(1);
         f32 esc = (0.55f + 0.12f * n) * (G.f.comb < 12 ? 0.6f + G.f.comb / 30.0f : 1.0f);
-        f32 p = 0.85f + 0.15f * sinf(G.t * 12.0f) + 0.07f * sinf(G.t * 31.0f);
-        gfx_piramide(0, 0.15f, 0, 0.5f * esc, 1.4f * esc * p, 255, 110, 20, k);
-        gfx_piramide(0, 0.15f, 0, 0.3f * esc, 1.0f * esc * p, 255, 210, 70, k);
+        for (int i = 0; i < 5; i++) {                      /* varias linguas de fogo, cada uma com seu balanco */
+            f32 a = i * 1.2566f + G.t * 0.7f, off = i ? 0.22f * esc : 0.0f;
+            f32 p = 0.85f + 0.2f * sinf(G.t * (9.0f + i * 2.3f) + i) + 0.07f * sinf(G.t * 31.0f + i);
+            f32 h = (i ? 1.0f : 1.45f) * esc * p;
+            gfx_piramide(off * cosf(a), 0.15f, off * sinf(a), (i ? 0.2f : 0.34f) * esc, h, 255, 105 + 18 * i, 18, 1.0f);
+        }
+        gfx_piramide(0, 0.15f, 0, 0.2f * esc, 1.0f * esc * (0.85f + 0.15f * sinf(G.t * 14.0f)), 255, 215, 90, 1.0f);
+        gfx_elipsoide(0, 0.28f, 0, 0.3f * esc, 0.14f, 0.3f * esc, 255, 90, 15, 1.0f);   /* brasa */
+        gfx_emissivo(0);
     }
 }
 
 static void jogador(void) {
     f32 k = brilho(G.j.x, G.j.z);
-    f32 balanco = sinf(G.j.andar) * 0.12f, bob = fabsf(sinf(G.j.andar)) * 0.06f;
+    f32 sw = sinf(G.j.andar) * 0.75f, bob = fabsf(sinf(G.j.andar)) * 0.05f;
+    gfx_sombra(G.j.x, G.j.z, 0.5f, 0.42f);
+    gfx_textura(TEX_BRANCA);
     gfx_model(G.j.x, bob, G.j.z, G.j.yaw);
-    gfx_caixa(-0.12f, 0.30f + balanco * 0.2f, balanco, 0.09f, 0.30f, 0.09f, 50, 60, 120, k);  /* perna */
-    gfx_caixa( 0.12f, 0.30f - balanco * 0.2f, -balanco, 0.09f, 0.30f, 0.09f, 50, 60, 120, k);
-    gfx_caixa(0, 0.95f, 0, 0.22f, 0.35f, 0.13f, 190, 60, 50, k);                              /* corpo */
-    gfx_caixa(0, 1.50f, 0, 0.16f, 0.16f, 0.16f, 230, 190, 150, k);                            /* cabeca */
-    gfx_caixa(0, 1.50f, 0.18f, 0.05f, 0.05f, 0.05f, 200, 150, 110, k);                        /* nariz: mostra a frente */
-    gfx_caixa(0, 0.95f, -0.22f, 0.14f, 0.18f, 0.09f, 110, 75, 40, k);                         /* mochila */
-    f32 g = G.j.golpe > 0 ? sinf(G.j.golpe / 0.25f * 3.14159f) : 0;                           /* machado */
-    gfx_caixa(0.3f, 0.95f + 0.1f * g, 0.2f + 0.5f * g, 0.05f, 0.05f, 0.25f, 120, 80, 50, k);
-    gfx_caixa(0.3f, 0.98f + 0.1f * g, 0.5f + 0.5f * g, 0.04f, 0.12f, 0.1f, 170, 175, 185, k);
+    for (int s = -1; s <= 1; s += 2) {                                                       /* pernas */
+        gfx_pivo(0.11f * s, 0.64f, 0, s * sw, 0, 0);
+        gfx_cilindro(0, -0.62f, 0, 0.065f, 0.095f, 0.62f, 52, 62, 118, k);
+        gfx_elipsoide(0, -0.63f, 0.04f, 0.085f, 0.06f, 0.13f, 62, 42, 30, k);
+        gfx_pivo_fim();
+    }
+    gfx_cilindro(0, 0.62f, 0, 0.17f, 0.21f, 0.5f, 190, 60, 50, k);                          /* jaqueta */
+    gfx_elipsoide(0, 1.12f, 0, 0.24f, 0.1f, 0.15f, 190, 60, 50, k);
+    gfx_cilindro(0, 0.66f, 0, 0.18f, 0.18f, 0.05f, 90, 60, 35, k);                          /* cinto */
+    gfx_cilindro(0, 1.13f, 0, 0.055f, 0.055f, 0.08f, 232, 188, 150, k);                     /* pescoco */
+    gfx_elipsoide(0, 1.36f, 0, 0.14f, 0.16f, 0.15f, 232, 188, 150, k);                      /* cabeca */
+    gfx_elipsoide(0, 1.43f, -0.03f, 0.152f, 0.13f, 0.16f, 85, 52, 30, k);                   /* cabelo */
+    gfx_elipsoide(0, 1.33f, 0.145f, 0.025f, 0.03f, 0.03f, 215, 160, 125, k);                /* nariz */
+    gfx_elipsoide(-0.055f, 1.385f, 0.13f, 0.02f, 0.025f, 0.015f, 25, 25, 30, k);
+    gfx_elipsoide(0.055f, 1.385f, 0.13f, 0.02f, 0.025f, 0.015f, 25, 25, 30, k);
+    gfx_elipsoide(0, 0.92f, -0.23f, 0.17f, 0.24f, 0.1f, 110, 75, 40, k);                    /* mochila */
+    f32 g = G.j.golpe > 0 ? sinf(G.j.golpe / 0.25f * 3.14159f) : 0;
+    f32 th = -0.35f + sw * 0.6f;                                                              /* braco esquerdo */
+    gfx_pivo(-0.27f, 1.06f, 0, th, 0, 0.08f);
+    gfx_cilindro(0, -0.52f, 0, 0.05f, 0.065f, 0.52f, 190, 60, 50, k);
+    gfx_elipsoide(0, -0.55f, 0, 0.05f, 0.055f, 0.05f, 232, 188, 150, k);
+    gfx_pivo_fim();
+    f32 tr = -1.0f - 1.3f * g;                                                                /* braco direito com machado */
+    gfx_pivo(0.27f, 1.06f, 0, tr, 0, -0.08f);
+    gfx_cilindro(0, -0.52f, 0, 0.05f, 0.065f, 0.52f, 190, 60, 50, k);
+    gfx_elipsoide(0, -0.55f, 0, 0.05f, 0.055f, 0.05f, 232, 188, 150, k);
+    gfx_pivo_fim();
+    f32 hy = 1.06f - 0.55f * cosf(tr), hz = -0.55f * sinf(tr);
+    gfx_pivo(0.27f, hy, hz, tr + 1.9f, 0, 0);                                                 /* cabo e lamina */
+    gfx_textura(TEX_CASCA);
+    gfx_cilindro(0, -0.25f, 0, 0.028f, 0.028f, 0.95f, 125, 85, 50, k);
+    gfx_textura(TEX_PEDRA);
+    gfx_caixa(0, 0.58f, 0.1f, 0.025f, 0.12f, 0.13f, 175, 180, 192, k);
+    gfx_pivo_fim();
     gfx_model_reset();
+    gfx_textura(TEX_BRANCA);
 }
 
 static void arvore(const Arvore *a, f32 k) {
-    f32 e = a->esc;
-    if (a->caida) { gfx_caixa(a->x, 0.15f * e, a->z, 0.2f * e, 0.15f * e, 0.2f * e, 110, 72, 40, k); return; }
+    f32 e = floorf(a->esc * 20.0f + 0.5f) / 20.0f;
     f32 x = a->x + (a->shake > 0 ? sinf(a->shake * 70.0f) * 0.08f * (a->shake / 0.35f) : 0.0f);
-    gfx_caixa(x, 0.6f * e, a->z, 0.18f * e, 0.6f * e, 0.18f * e, 110, 72, 40, k);
-    gfx_piramide(x, 0.9f * e, a->z, 0.85f * e, 1.7f * e, 30, 110, 55, k);
-    gfx_piramide(x, 1.8f * e, a->z, 0.62f * e, 1.5f * e, 40, 130, 65, k);
+    u32 h = (u32)(a->x * 131.0f + a->z * 71.0f); int v = (int)(h & 15) - 8;
+    gfx_textura(TEX_CASCA);
+    if (a->caida) { gfx_cilindro(x, 0, a->z, 0.26f * e, 0.2f * e, 0.35f * e, 115, 78, 48, k); return; }
+    gfx_sombra(x, a->z, 1.1f * e, 1.0f * e);
+    gfx_textura(TEX_CASCA);
+    gfx_cilindro(x, 0, a->z, 0.26f * e, 0.12f * e, 2.4f * e, 108 + v, 74 + v, 46, k);
+    gfx_textura(TEX_FOLHA);
+    u8 gr = CL(105 + v * 2), r0 = CL(28 + v);
+    gfx_piramide(x, 1.0f * e, a->z, 1.35f * e, 1.7f * e, r0, gr, 52, k);
+    gfx_piramide(x, 1.8f * e, a->z, 1.08f * e, 1.6f * e, r0 + 4, gr + 12, 58, k);
+    gfx_piramide(x, 2.6f * e, a->z, 0.82f * e, 1.5f * e, r0 + 8, gr + 22, 62, k);
+    gfx_piramide(x, 3.4f * e, a->z, 0.55f * e, 1.4f * e, r0 + 12, gr + 30, 66, k);
 }
 
 static void bancada(void) {
     f32 k = brilho(BANCADA_X, BANCADA_Z);
-    gfx_caixa(BANCADA_X, 0.55f, BANCADA_Z, 0.9f, 0.08f, 0.55f, 140, 95, 55, k);           /* tampo */
-    gfx_caixa(BANCADA_X - 0.75f, 0.27f, BANCADA_Z - 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
-    gfx_caixa(BANCADA_X + 0.75f, 0.27f, BANCADA_Z - 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
-    gfx_caixa(BANCADA_X - 0.75f, 0.27f, BANCADA_Z + 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
-    gfx_caixa(BANCADA_X + 0.75f, 0.27f, BANCADA_Z + 0.4f, 0.07f, 0.27f, 0.07f, 100, 65, 35, k);
+    gfx_textura(TEX_CASCA);
+    gfx_caixa(BANCADA_X, 0.55f, BANCADA_Z, 0.9f, 0.08f, 0.55f, 150, 105, 60, k);            /* tampo */
+    for (int i = -1; i <= 1; i += 2) for (int j = -1; j <= 1; j += 2)
+        gfx_cilindro(BANCADA_X + 0.75f * i, 0, BANCADA_Z + 0.4f * j, 0.07f, 0.06f, 0.5f, 105, 70, 40, k);
+    gfx_caixa(BANCADA_X, 0.25f, BANCADA_Z, 0.72f, 0.03f, 0.4f, 120, 80, 45, k);              /* prateleira */
+    gfx_textura(TEX_PEDRA);
+    gfx_caixa(BANCADA_X - 0.45f, 0.67f, BANCADA_Z, 0.12f, 0.04f, 0.1f, 150, 150, 160, k);    /* ferramentas */
+    gfx_textura(TEX_BRANCA);
     for (int i = 1; i < G.bancada; i++)                                                      /* um enfeite por nivel */
-        gfx_caixa(BANCADA_X - 0.7f + 0.35f * i, 0.78f, BANCADA_Z, 0.1f, 0.12f, 0.1f, 60 + 40 * i, 120, 200 - 30 * i, k);
+        gfx_elipsoide(BANCADA_X - 0.7f + 0.35f * i, 0.76f, BANCADA_Z, 0.1f, 0.12f, 0.1f, 60 + 40 * i, 120, 200 - 30 * i, k);
 }
 
 static void crianca(f32 x, f32 z, f32 yaw, int i, f32 k) {
     static const u8 cor[4][3] = { {220, 60, 60}, {60, 110, 220}, {230, 200, 60}, {150, 150, 160} };
+    gfx_textura(TEX_BRANCA);
     gfx_model(x, 0, z, yaw);
-    gfx_caixa(-0.08f, 0.22f, 0, 0.06f, 0.22f, 0.06f, 50, 50, 90, k);
-    gfx_caixa(0.08f, 0.22f, 0, 0.06f, 0.22f, 0.06f, 50, 50, 90, k);
-    gfx_caixa(0, 0.65f, 0, 0.16f, 0.22f, 0.1f, cor[i][0], cor[i][1], cor[i][2], k);
-    gfx_caixa(0, 1.05f, 0, 0.12f, 0.12f, 0.12f, 235, 195, 160, k);
-    gfx_caixa(0, 1.18f, -0.02f, 0.13f, 0.04f, 0.13f, cor[i][0] / 2, cor[i][1] / 2, cor[i][2] / 2, k);
+    gfx_cilindro(-0.08f, 0, 0, 0.045f, 0.055f, 0.4f, 50, 50, 95, k);
+    gfx_cilindro(0.08f, 0, 0, 0.045f, 0.055f, 0.4f, 50, 50, 95, k);
+    gfx_elipsoide(0, 0.55f, 0, 0.16f, 0.2f, 0.11f, cor[i][0], cor[i][1], cor[i][2], k);
+    gfx_cilindro(-0.2f, 0.44f, 0, 0.035f, 0.04f, 0.3f, cor[i][0], cor[i][1], cor[i][2], k);
+    gfx_cilindro(0.2f, 0.44f, 0, 0.035f, 0.04f, 0.3f, cor[i][0], cor[i][1], cor[i][2], k);
+    gfx_elipsoide(0, 0.94f, 0, 0.13f, 0.14f, 0.13f, 235, 195, 160, k);
+    gfx_elipsoide(0, 1.0f, -0.02f, 0.14f, 0.1f, 0.14f, cor[i][0] / 2, cor[i][1] / 2, cor[i][2] / 2, k);
+    gfx_elipsoide(-0.045f, 0.96f, 0.115f, 0.016f, 0.02f, 0.012f, 25, 25, 30, k);
+    gfx_elipsoide(0.045f, 0.96f, 0.115f, 0.016f, 0.02f, 0.012f, 25, 25, 30, k);
     gfx_model_reset();
 }
 
 static void caverna(int i) {
     static const u8 cor[4][3] = { {220, 60, 60}, {60, 110, 220}, {230, 200, 60}, {150, 150, 160} };
     f32 x = CAV[i].x, z = CAV[i].z, k = brilho(x, z);
-    gfx_caixa(x - 1.9f, 1.3f, z - 2.5f, 0.5f, 1.3f, 0.5f, 105, 105, 112, k);
-    gfx_caixa(x + 1.9f, 1.3f, z - 2.5f, 0.5f, 1.3f, 0.5f, 105, 105, 112, k);
-    gfx_caixa(x, 2.8f, z - 2.5f, 2.4f, 0.3f, 0.6f, 95, 95, 102, k);
-    gfx_caixa(x, 1.2f, z - 3.0f, 1.4f, 1.2f, 0.1f, 10, 10, 14, k);
-    gfx_caixa(x + 2.6f, 1.2f, z - 2.5f, 0.05f, 1.2f, 0.05f, 90, 70, 50, k);
-    gfx_caixa(x + 2.85f, 2.0f, z - 2.5f, 0.25f, 0.18f, 0.03f, cor[i][0], cor[i][1], cor[i][2], 1.0f);
+    gfx_textura(TEX_PEDRA);
+    gfx_elipsoide(x - 1.9f, 1.3f, z - 2.5f, 0.65f, 1.45f, 0.6f, 108, 108, 116, k);
+    gfx_elipsoide(x + 1.9f, 1.3f, z - 2.5f, 0.65f, 1.45f, 0.6f, 108, 108, 116, k);
+    gfx_elipsoide(x - 1.2f, 2.7f, z - 2.5f, 1.0f, 0.45f, 0.65f, 98, 98, 106, k);
+    gfx_elipsoide(x + 1.2f, 2.7f, z - 2.5f, 1.0f, 0.45f, 0.65f, 98, 98, 106, k);
+    gfx_elipsoide(x, 0.7f, z - 3.4f, 3.2f, 1.2f, 1.3f, 90, 90, 98, k);
+    gfx_textura(TEX_BRANCA);
+    gfx_caixa(x, 1.2f, z - 3.0f, 1.4f, 1.2f, 0.1f, 8, 8, 12, k);
+    gfx_textura(TEX_CASCA);
+    gfx_cilindro(x + 2.6f, 0, z - 2.0f, 0.05f, 0.04f, 2.6f, 95, 72, 50, k);
+    gfx_textura(TEX_BRANCA);
+    gfx_caixa(x + 2.85f, 2.2f, z - 2.0f, 0.25f, 0.18f, 0.03f, cor[i][0], cor[i][1], cor[i][2], 1.0f);
     if (G.cv[i].estado != 2) {
-        for (int c = 0; c < 4; c++) gfx_caixa(x + (c & 1 ? 0.7f : -0.7f), 0.7f, z + (c & 2 ? 0.7f : -0.7f), 0.04f, 0.7f, 0.04f, 60, 60, 65, k);
-        gfx_caixa(x, 1.42f, z, 0.75f, 0.05f, 0.75f, 60, 60, 65, k);
+        for (int c = 0; c < 4; c++) gfx_cilindro(x + (c & 1 ? 0.7f : -0.7f), 0, z + (c & 2 ? 0.7f : -0.7f), 0.03f, 0.03f, 1.4f, 70, 70, 76, k);
+        gfx_elipsoide(x, 1.42f, z, 0.8f, 0.05f, 0.8f, 70, 70, 76, k);
         crianca(x, z, G.t * 0.5f, i, k);
     }
 }
 
 static void bau(const Bau *b) {
     f32 k = brilho(b->x, b->z);
-    gfx_caixa(b->x, 0.25f, b->z, 0.45f, 0.25f, 0.3f, 120, 75, 35, k);
-    if (!b->aberto) { gfx_caixa(b->x, 0.55f, b->z, 0.45f, 0.08f, 0.3f, 140, 90, 45, k); gfx_caixa(b->x, 0.45f, b->z + 0.3f, 0.06f, 0.08f, 0.03f, 240, 200, 60, 1.0f); }
-    else gfx_caixa(b->x, 0.62f, b->z - 0.3f, 0.45f, 0.2f, 0.03f, 140, 90, 45, k);
+    gfx_textura(TEX_CASCA);
+    gfx_caixa(b->x, 0.22f, b->z, 0.45f, 0.22f, 0.3f, 125, 78, 38, k);
+    if (!b->aberto) {
+        gfx_pivo(b->x, 0.44f, b->z, 0, 0, 1.5708f);
+        gfx_cilindro(0, -0.45f, 0, 0.3f, 0.3f, 0.9f, 142, 92, 46, k);
+        gfx_pivo_fim();
+        gfx_textura(TEX_BRANCA);
+        gfx_elipsoide(b->x, 0.5f, b->z + 0.3f, 0.06f, 0.08f, 0.04f, 240, 200, 60, k);
+    } else { gfx_pivo(b->x, 0.44f, b->z - 0.3f, -1.9f, 0, 1.5708f); gfx_cilindro(0, -0.45f, 0, 0.3f, 0.3f, 0.9f, 142, 92, 46, k); gfx_pivo_fim(); }
+    gfx_textura(TEX_BRANCA);
 }
 
 static void canteiros(void) {
     int n = mundo_canteiros_livres();
     for (int i = 0; i < n; i++) {
         const Canteiro *p = &G.pl[i]; f32 k = brilho(p->x, p->z);
-        gfx_caixa(p->x, 0.07f, p->z, 0.55f, 0.07f, 0.55f, 95, 60, 35, k);
-        if (p->estado == 1) { f32 g = 1.0f - p->tmr / PLANTA_SEG; gfx_caixa(p->x, 0.15f + 0.15f * g, p->z, 0.08f + 0.16f * g, 0.05f + 0.15f * g, 0.08f + 0.16f * g, 40, 150, 60, k); }
-        if (p->estado == 2) { gfx_caixa(p->x, 0.3f, p->z, 0.3f, 0.2f, 0.3f, 30, 110, 45, k); gfx_caixa(p->x + 0.12f, 0.55f, p->z, 0.08f, 0.08f, 0.08f, 220, 30, 70, 1.0f); gfx_caixa(p->x - 0.12f, 0.5f, p->z + 0.1f, 0.08f, 0.08f, 0.08f, 220, 30, 70, 1.0f); }
+        gfx_textura(TEX_CASCA);
+        gfx_caixa(p->x, 0.07f, p->z, 0.55f, 0.07f, 0.55f, 95, 62, 38, k);
+        gfx_textura(TEX_PEDRA);
+        gfx_caixa(p->x, 0.15f, p->z, 0.47f, 0.02f, 0.47f, 70, 50, 35, k);
+        gfx_textura(TEX_FOLHA);
+        if (p->estado == 1) { f32 g = 1.0f - p->tmr / PLANTA_SEG; gfx_elipsoide(p->x, 0.2f + 0.12f * g, p->z, 0.08f + 0.2f * g, 0.06f + 0.14f * g, 0.08f + 0.2f * g, 40, 150, 60, k); }
+        if (p->estado == 2) {
+            gfx_elipsoide(p->x, 0.32f, p->z, 0.34f, 0.2f, 0.34f, 30, 115, 45, k);
+            gfx_textura(TEX_BRANCA);
+            for (int b = 0; b < 4; b++) gfx_elipsoide(p->x + 0.2f * cosf(b * 1.6f), 0.5f, p->z + 0.2f * sinf(b * 1.6f), 0.07f, 0.07f, 0.07f, 220, 30, 70, k);
+        }
     }
-    for (int i = 0; i < N_CAVERNAS; i++) if (G.resg & (1 << i)) {   /* resgatados ficam no acampamento */
-        f32 a = 1.2f + i * 1.0f, x = 2.6f * cosf(a), z = 2.6f * sinf(a);
+    for (int i = 0; i < N_CAVERNAS; i++) if (G.resg & (1 << i)) {
+        f32 a = 1.2f + i * 1.0f, x = 2.8f * cosf(a), z = 2.8f * sinf(a);
+        gfx_sombra(x, z, 0.3f, 0.3f);
         crianca(x, z, atan2f(-x, -z), i, brilho(x, z));
     }
 }
 
+typedef struct { u8 r, g, b; } Cor;
+static Cor mix(u8 r, u8 g, u8 b, int fl) { Cor c = { CL(r + (fl ? 200 : 0)), CL(g + (fl ? 120 : 0)), CL(b + (fl ? 120 : 0)) }; return c; }
+
 static void inimigo(const Inimigo *e) {
-    f32 k = brilho(e->x, e->z), fl = e->flash > 0 ? 1.0f : 0.0f;
+    f32 k = brilho(e->x, e->z);
+    int fl = e->flash > 0;
     f32 pr = e->tipo == E_CERVO ? (k < 0.55f ? 0.55f : k) : k;
-    u8 R = (u8)(fl * 200), W = (u8)(fl * 255);
+    gfx_sombra(e->x, e->z, e->tipo == E_CERVO ? 0.9f : 0.7f, e->tipo == E_CERVO ? 0.5f : 0.45f);
+    gfx_textura(TEX_BRANCA);
     gfx_model(e->x, 0, e->z, e->yaw);
     if (e->tipo == E_CERVO) {
-        f32 b = sinf(G.t * 6.0f + e->x) * (e->estado ? 0.15f : 0.03f);
-        for (int i = 0; i < 4; i++) gfx_caixa(i & 1 ? 0.18f : -0.18f, 0.55f, i & 2 ? 0.5f + b : -0.5f - b, 0.05f, 0.55f, 0.05f, 35, 28, 25, pr);
-        gfx_caixa(0, 1.2f, 0, 0.25f, 0.28f, 0.7f, 45 + R, 35 + R / 2, 30, pr);
-        gfx_caixa(0, 1.75f, 0.75f, 0.1f, 0.4f, 0.1f, 45 + R, 35, 30, pr);
-        gfx_caixa(0, 2.2f, 0.85f, 0.16f, 0.16f, 0.25f, 50 + R, 40, 35, pr);
-        gfx_caixa(-0.2f, 2.55f, 0.8f, 0.04f, 0.3f, 0.04f, 190, 180, 150, pr);
-        gfx_caixa(0.2f, 2.55f, 0.8f, 0.04f, 0.3f, 0.04f, 190, 180, 150, pr);
-        gfx_caixa(-0.1f, 2.25f, 1.1f, 0.04f, 0.04f, 0.03f, 255, 40, 40, 1.0f);
-        gfx_caixa(0.1f, 2.25f, 1.1f, 0.04f, 0.04f, 0.03f, 255, 40, 40, 1.0f);
+        f32 sw = sinf(G.t * 6.0f + e->x) * (e->estado ? 0.5f : 0.08f);
+        Cor c = mix(46, 36, 31, fl), d = mix(30, 24, 21, fl);
+        for (int i = 0; i < 4; i++) {
+            gfx_pivo(i & 1 ? 0.18f : -0.18f, 1.15f, i & 2 ? 0.55f : -0.55f, (i & 2 ? 1 : -1) * ((i & 1) ? sw : -sw), 0, 0);
+            gfx_cilindro(0, -1.15f, 0, 0.035f, 0.07f, 1.15f, d.r, d.g, d.b, pr);
+            gfx_pivo_fim();
+        }
+        gfx_elipsoide(0, 1.3f, 0, 0.3f, 0.34f, 0.8f, c.r, c.g, c.b, pr);
+        gfx_pivo(0, 1.45f, 0.65f, -0.5f, 0, 0);
+        gfx_cilindro(0, 0, 0, 0.1f, 0.075f, 0.8f, c.r, c.g, c.b, pr);
+        gfx_pivo_fim();
+        gfx_elipsoide(0, 2.3f, 1.0f, 0.15f, 0.17f, 0.3f, c.r + 4, c.g + 3, c.b + 2, pr);
+        gfx_textura(TEX_CASCA);
+        for (int s = -1; s <= 1; s += 2) {
+            gfx_pivo(0.1f * s, 2.42f, 0.9f, -0.2f, 0, -0.35f * s);
+            gfx_cilindro(0, 0, 0, 0.03f, 0.015f, 0.7f, 196, 184, 150, pr);
+            gfx_pivo_fim();
+            gfx_pivo(0.2f * s, 2.8f, 0.85f, 0.4f, 0, -0.9f * s);
+            gfx_cilindro(0, 0, 0, 0.022f, 0.01f, 0.4f, 196, 184, 150, pr);
+            gfx_pivo_fim();
+            gfx_pivo(0.14f * s, 2.3f, 0.95f, 0, 0, -1.2f * s);
+            gfx_cilindro(0, 0, 0, 0.02f, 0.01f, 0.2f, 40, 30, 28, pr);
+            gfx_pivo_fim();
+        }
+        gfx_textura(TEX_BRANCA); gfx_emissivo(1);
+        gfx_elipsoide(-0.09f, 2.35f, 1.25f, 0.035f, 0.035f, 0.03f, 255, 40, 40, 1.0f);
+        gfx_elipsoide(0.09f, 2.35f, 1.25f, 0.035f, 0.035f, 0.03f, 255, 40, 40, 1.0f);
+        gfx_emissivo(0);
     } else if (e->tipo == E_GUARDIAO) {
-        f32 b = sinf(G.t * 8.0f) * 0.12f, g = e->estado >= 2 ? 1.0f : 0.0f;
         f32 sz = e->estado == 3 ? 1.35f : e->estado == 2 ? 1.1f : 0.85f;
-        u8 cr = e->estado >= 2 ? 80 : 120, cg = e->estado >= 2 ? 50 : 120, cb = e->estado >= 2 ? 30 : 135;
-        (void)g;
-        for (int i = 0; i < 4; i++) gfx_caixa(i & 1 ? 0.3f * sz : -0.3f * sz, 0.4f * sz, (i & 2 ? 0.55f : -0.55f) * sz + b, 0.12f * sz, 0.4f * sz, 0.12f * sz, cr - 20 + R, cg - 15, cb - 15, k);
-        gfx_caixa(0, 1.0f * sz, 0, 0.45f * sz, 0.35f * sz, 0.8f * sz, cr + R, cg + W / 3, cb + W / 3, k);
-        gfx_caixa(0, 1.15f * sz, 0.95f * sz, 0.28f * sz, 0.28f * sz, 0.3f * sz, cr + 10 + R, cg + 5, cb + 5, k);
-        gfx_caixa(-0.12f * sz, 1.3f * sz, 1.27f * sz, 0.04f, 0.04f, 0.02f, 255, 60, 30, 1.0f);
-        gfx_caixa(0.12f * sz, 1.3f * sz, 1.27f * sz, 0.04f, 0.04f, 0.02f, 255, 60, 30, 1.0f);
+        int urso = e->estado >= 2;
+        f32 sw = sinf(G.t * 7.0f) * 0.5;
+        Cor c = urso ? mix(84, 54, 34, fl) : mix(118, 118, 132, fl), d = urso ? mix(62, 40, 26, fl) : mix(92, 92, 106, fl);
+        gfx_textura(urso ? TEX_BRANCA : TEX_PEDRA);
+        for (int i = 0; i < 4; i++) {
+            gfx_pivo((i & 1 ? 0.32f : -0.32f) * sz, 0.8f * sz, (i & 2 ? 0.6f : -0.6f) * sz, (i & 2 ? 1 : -1) * ((i & 1) ? sw : -sw), 0, 0);
+            gfx_cilindro(0, -0.8f * sz, 0, 0.1f * sz, 0.15f * sz, 0.8f * sz, d.r, d.g, d.b, k);
+            gfx_pivo_fim();
+        }
+        gfx_elipsoide(0, 1.05f * sz, 0, 0.5f * sz, 0.46f * sz, 0.95f * sz, c.r, c.g, c.b, k);
+        gfx_elipsoide(0, 1.35f * sz, 0.55f * sz, 0.44f * sz, 0.4f * sz, 0.4f * sz, c.r, c.g, c.b, k);
+        gfx_elipsoide(0, 1.2f * sz, 1.15f * sz, 0.28f * sz, 0.26f * sz, 0.38f * sz, c.r + 8, c.g + 6, c.b + 6, k);
+        gfx_elipsoide(0, 1.2f * sz, 1.5f * sz, 0.09f * sz, 0.08f * sz, 0.07f * sz, 20, 18, 18, k);
+        gfx_elipsoide(-0.22f * sz, 1.62f * sz, 1.0f * sz, 0.1f * sz, 0.12f * sz, 0.06f * sz, d.r, d.g, d.b, k);
+        gfx_elipsoide(0.22f * sz, 1.62f * sz, 1.0f * sz, 0.1f * sz, 0.12f * sz, 0.06f * sz, d.r, d.g, d.b, k);
+        gfx_textura(TEX_BRANCA); gfx_emissivo(1);
+        gfx_elipsoide(-0.14f * sz, 1.42f * sz, 1.42f * sz, 0.045f * sz, 0.04f * sz, 0.03f * sz, 255, 60, 30, 1.0f);
+        gfx_elipsoide(0.14f * sz, 1.42f * sz, 1.42f * sz, 0.045f * sz, 0.04f * sz, 0.03f * sz, 255, 60, 30, 1.0f);
+        gfx_emissivo(0);
     } else if (e->tipo == E_LOBO) {
-        f32 b = sinf(G.t * 12.0f + e->z) * (e->estado ? 0.18f : 0.04f);
-        for (int i = 0; i < 4; i++) gfx_caixa(i & 1 ? 0.15f : -0.15f, 0.25f, i & 2 ? 0.4f + b : -0.4f - b, 0.05f, 0.25f, 0.05f, 90 + R, 90 + W / 3, 100 + W / 3, k);
-        gfx_caixa(0, 0.55f, 0, 0.2f, 0.2f, 0.5f, 110 + R, 110 + W / 3, 120 + W / 3, k);
-        gfx_caixa(0, 0.7f, 0.6f, 0.15f, 0.15f, 0.2f, 125 + R, 125 + W / 3, 135 + W / 3, k);
-        gfx_caixa(0, 0.62f, -0.6f, 0.05f, 0.05f, 0.25f, 90, 90, 100, k);
-        gfx_caixa(-0.06f, 0.75f, 0.8f, 0.03f, 0.03f, 0.02f, 255, 200, 40, 1.0f);
-        gfx_caixa(0.06f, 0.75f, 0.8f, 0.03f, 0.03f, 0.02f, 255, 200, 40, 1.0f);
+        f32 sw = sinf(G.t * 12.0f + e->z) * (e->estado ? 0.8f : 0.15f);
+        Cor c = mix(108, 108, 118, fl), d = mix(84, 84, 94, fl);
+        for (int i = 0; i < 4; i++) {
+            gfx_pivo(i & 1 ? 0.16f : -0.16f, 0.48f, i & 2 ? 0.38f : -0.38f, (i & 1) ? sw : -sw, 0, 0);
+            gfx_cilindro(0, -0.48f, 0, 0.035f, 0.06f, 0.48f, d.r, d.g, d.b, k);
+            gfx_pivo_fim();
+        }
+        gfx_elipsoide(0, 0.6f, -0.05f, 0.2f, 0.22f, 0.55f, c.r, c.g, c.b, k);
+        gfx_elipsoide(0, 0.65f, 0.4f, 0.22f, 0.24f, 0.28f, c.r + 8, c.g + 8, c.b + 8, k);
+        gfx_elipsoide(0, 0.74f, 0.7f, 0.14f, 0.14f, 0.18f, c.r + 12, c.g + 12, c.b + 12, k);
+        gfx_elipsoide(0, 0.68f, 0.92f, 0.07f, 0.065f, 0.12f, 160, 160, 168, k);
+        gfx_elipsoide(0, 0.67f, 1.03f, 0.03f, 0.03f, 0.03f, 18, 18, 20, k);
+        for (int s = -1; s <= 1; s += 2) gfx_piramide(0.08f * s, 0.84f, 0.62f, 0.05f, 0.14f, d.r, d.g, d.b, k);
+        gfx_pivo(0, 0.7f, -0.55f, 0.9f + sw * 0.15f, 0, 0);
+        gfx_cilindro(0, 0, 0, 0.075f, 0.01f, 0.5f, d.r, d.g, d.b, k);
+        gfx_pivo_fim();
+        gfx_textura(TEX_BRANCA); gfx_emissivo(1);
+        gfx_elipsoide(-0.065f, 0.78f, 0.83f, 0.025f, 0.02f, 0.015f, 255, 200, 40, 1.0f);
+        gfx_elipsoide(0.065f, 0.78f, 0.83f, 0.025f, 0.02f, 0.015f, 255, 200, 40, 1.0f);
+        gfx_emissivo(0);
     } else {
-        f32 b = sinf(G.t * 8.0f + e->x) * 0.08f;
-        gfx_caixa(-0.1f, 0.3f, b, 0.07f, 0.3f, 0.07f, 40, 20, 50, k);
-        gfx_caixa(0.1f, 0.3f, -b, 0.07f, 0.3f, 0.07f, 40, 20, 50, k);
-        gfx_caixa(0, 0.95f, 0, 0.28f, 0.45f, 0.18f, 100 + R, 25 + W / 3, 120 + W / 3, k);
-        gfx_caixa(0, 1.55f, 0, 0.17f, 0.17f, 0.17f, 70 + R, 20, 90, k);
-        gfx_caixa(0, 1.52f, 0.17f, 0.1f, 0.06f, 0.03f, 10, 0, 10, k);
-        gfx_caixa(0.35f, 1.0f, 0.3f, 0.04f, 0.04f, 0.4f, 90, 60, 40, k);
-        gfx_caixa(0.35f, 1.4f, 0.65f, 0.12f, 0.12f, 0.03f, 200, 60, 60, k);
+        f32 sw = sinf(G.t * 8.0f + e->x) * 0.4f;
+        Cor c = mix(88, 24, 108, fl), d = mix(34, 18, 44, fl);
+        gfx_cilindro(0, 0, 0, 0.42f, 0.18f, 1.15f, c.r, c.g, c.b, k);                                  /* manto */
+        gfx_elipsoide(0, 1.2f, 0, 0.26f, 0.12f, 0.2f, c.r, c.g, c.b, k);
+        gfx_elipsoide(0, 1.42f, -0.02f, 0.2f, 0.24f, 0.22f, d.r, d.g, d.b, k);                          /* capuz */
+        gfx_elipsoide(0, 1.37f, 0.1f, 0.12f, 0.15f, 0.1f, 8, 4, 10, k);
+        for (int s = -1; s <= 1; s += 2) {
+            gfx_pivo(0.28f * s, 1.15f, 0, s > 0 ? -1.2f + sw * 0.2f : sw, 0, 0);
+            gfx_cilindro(0, -0.5f, 0, 0.05f, 0.075f, 0.5f, c.r, c.g, c.b, k);
+            gfx_pivo_fim();
+        }
+        gfx_textura(TEX_CASCA);
+        gfx_cilindro(0.3f, 0, 0.35f, 0.025f, 0.025f, 1.7f, 90, 60, 40, k);
+        gfx_textura(TEX_BRANCA); gfx_emissivo(1);
+        gfx_elipsoide(0.3f, 1.8f, 0.35f, 0.08f, 0.08f, 0.08f, 255, 70, 70, 1.0f);
+        gfx_elipsoide(-0.05f, 1.38f, 0.19f, 0.022f, 0.016f, 0.01f, 255, 80, 60, 1.0f);
+        gfx_elipsoide(0.05f, 1.38f, 0.19f, 0.022f, 0.016f, 0.01f, 255, 80, 60, 1.0f);
+        gfx_emissivo(0);
     }
     gfx_model_reset();
+    gfx_textura(TEX_BRANCA);
+}
+
+static void coletavel(const Coletavel *c, int i, f32 k, f32 bob) {
+    f32 yaw = c->x * 3.7f + c->z * 1.3f;
+    if (c->item == I_TORA) {
+        gfx_textura(TEX_CASCA);
+        gfx_pivo(c->x, 0.16f + bob, c->z, 0, yaw, 1.5708f);
+        gfx_cilindro(0, -0.45f, 0, 0.12f, 0.115f, 0.9f, 128, 86, 48, k);
+        gfx_pivo_fim();
+    } else if (c->item == I_SUCATA) {
+        gfx_textura(TEX_PEDRA);
+        gfx_pivo(c->x, 0.0f, c->z, 0, yaw, 0);
+        gfx_caixa(0, 0.1f, 0, 0.3f, 0.07f, 0.22f, 150, 154, 166, k);
+        gfx_caixa(0.1f, 0.22f + bob, 0.02f, 0.15f, 0.05f, 0.1f, 176, 122, 72, k);
+        gfx_cilindro(-0.15f, 0.15f, 0.08f, 0.06f, 0.06f, 0.12f, 130, 134, 146, k);
+        gfx_pivo_fim();
+    } else if (c->item == I_PEDRA) {
+        gfx_textura(TEX_PEDRA);
+        gfx_elipsoide(c->x, 0.2f, c->z, 0.32f, 0.22f, 0.27f, 125, 125, 130, k);
+        gfx_elipsoide(c->x + 0.2f, 0.12f, c->z + 0.18f, 0.18f, 0.13f, 0.15f, 104, 104, 112, k);
+    } else {
+        gfx_textura(TEX_FOLHA);
+        gfx_elipsoide(c->x, 0.28f, c->z, 0.34f, 0.26f, 0.34f, 34, 105, 44, k);
+        gfx_elipsoide(c->x + 0.18f, 0.22f, c->z - 0.15f, 0.22f, 0.18f, 0.22f, 40, 118, 50, k);
+        gfx_textura(TEX_BRANCA);
+        for (int b = 0; b < 5; b++) gfx_elipsoide(c->x + 0.24f * cosf(b * 1.3f + i), 0.4f + 0.08f * (b & 1) + bob, c->z + 0.24f * sinf(b * 1.3f + i), 0.065f, 0.065f, 0.065f, 205, 28, 62, k);
+    }
 }
 
 void render_cena(f32 camYaw) {
@@ -199,28 +366,24 @@ void render_cena(f32 camYaw) {
 
     camY = camYaw;
     chao();
+    gfx_textura(TEX_BRANCA);
     fogueira();
     bancada();
     canteiros();
-    for (int i = 0; i < N_CAVERNAS; i++) { f32 dx = CAV[i].x - G.j.x, dz = CAV[i].z - G.j.z; if (dx * dx + dz * dz < 60.0f * 60.0f) caverna(i); }
-    for (int i = 0; i < N_BAUS; i++) { f32 dx = G.bau[i].x - G.j.x, dz = G.bau[i].z - G.j.z; if (dx * dx + dz * dz < 45.0f * 45.0f) bau(&G.bau[i]); }
+    for (int i = 0; i < N_CAVERNAS; i++) { f32 dx = CAV[i].x - G.j.x, dz = CAV[i].z - G.j.z; if (dx * dx + dz * dz < 70.0f * 70.0f) caverna(i); }
+    for (int i = 0; i < N_BAUS; i++) { f32 dx = G.bau[i].x - G.j.x, dz = G.bau[i].z - G.j.z; if (dx * dx + dz * dz < 50.0f * 50.0f) bau(&G.bau[i]); }
     for (int i = 0; i < N_ARVORES; i++) {
         f32 dx = G.arv[i].x - G.j.x, dz = G.arv[i].z - G.j.z;
-        if (dx * dx + dz * dz > 55.0f * 55.0f) continue;
-        /* so desenha o que esta na frente da camera */
-        if (dx * fx + dz * fz < -8.0f) continue;
+        if (dx * dx + dz * dz > 60.0f * 60.0f) continue;
+        if (dx * fx + dz * fz < -8.0f) continue;         /* so desenha o que esta na frente da camera */
         arvore(&G.arv[i], brilho(G.arv[i].x, G.arv[i].z));
     }
     for (int i = 0; i < N_COL; i++) {
         const Coletavel *c = &G.col[i];
         if (!c->ativo) continue;
         f32 dx = c->x - G.j.x, dz = c->z - G.j.z;
-        if (dx * dx + dz * dz > 40.0f * 40.0f) continue;
-        f32 k = brilho(c->x, c->z), bob = 0.05f * sinf(G.t * 3.0f + i);
-        if (c->item == I_TORA) gfx_caixa(c->x, 0.14f + bob, c->z, 0.45f, 0.12f, 0.12f, 130, 85, 45, k);
-        else if (c->item == I_SUCATA) { gfx_caixa(c->x, 0.12f, c->z, 0.3f, 0.1f, 0.22f, 130, 135, 145, k); gfx_caixa(c->x + 0.1f, 0.26f + bob, c->z, 0.15f, 0.06f, 0.1f, 170, 120, 70, k); }
-        else if (c->item == I_PEDRA) { gfx_caixa(c->x, 0.2f, c->z, 0.3f, 0.2f, 0.26f, 120, 120, 125, k); gfx_caixa(c->x + 0.15f, 0.12f, c->z + 0.2f, 0.15f, 0.12f, 0.12f, 100, 100, 108, k); }
-        else { gfx_caixa(c->x, 0.25f, c->z, 0.28f, 0.22f, 0.28f, 30, 100, 40, k); gfx_caixa(c->x + 0.1f, 0.55f + bob, c->z, 0.07f, 0.07f, 0.07f, 200, 30, 60, k); gfx_caixa(c->x - 0.12f, 0.5f + bob, c->z + 0.1f, 0.07f, 0.07f, 0.07f, 200, 30, 60, k); }
+        if (dx * dx + dz * dz > 45.0f * 45.0f) continue;
+        coletavel(c, i, brilho(c->x, c->z), 0.05f * sinf(G.t * 3.0f + i));
     }
     for (int i = 0; i < MAX_INI; i++) if (G.ini[i].vivo) inimigo(&G.ini[i]);
     jogador();
