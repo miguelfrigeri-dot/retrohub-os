@@ -63,3 +63,8 @@ A meta do jogo agora e sobreviver 9.86 dias (pi ao quadrado), em vez de 99 noite
 
 ## Novo nome e meta (pedido do Miguel)
 Nome: **((7³+(π)²) x 13 ÷ 100)x2 dias na floresta**. A conta da 91,746... (7³=343; π²≈9,8696; soma 352,8696; x13 = 4587,30; ÷100 = 45,873; x2 = 91,746). Por isso a meta passou de 9.86 para **91.75 dias** (HUD "DIA n/91.75"). Para voltar a 9.86, mude META_DIAS_X100 em source/config.h. Os arquivos .dol continuam com o nome pi2-dias-na-floresta (o HUD do jogo nao tem tela de titulo, entao o nome so aparece nos documentos). NAO verificado no Dolphin ainda.
+
+## Melhoria grafica (pedido do Miguel)
+**Feito:** modelos arredondados (elipsoides e cilindros em display lists, 18x10 segmentos) no lugar das caixas; personagem, criancas, lobo, cervo, urso/lobo alfa e cultista com bracos e pernas articulados; arvores com tronco afunilado e 4 camadas de copa; fogueira com varias linguas de fogo e brasa; luz do sol por hardware (GX) com normais; texturas procedurais com mipmap (grama, casca, pedra, folhas); sombras suaves; nevoa de distancia; chao com 1024 quadrados.
+**Verificado:** compila e aparece no Dolphin 2609b (capturas do robo mostram luz, texturas, nevoa, personagem, arvores).
+**NAO verificado:** desempenho num Wii de verdade (o numero de triangulos aumentou bastante; se cair a taxa de quadros, reduzir LON/LAT em gfx.c, a distancia de desenho ou o numero de arvores); lobos/cervo/cultista/guardioes de perto (nenhuma captura mostrou bem); anti-serrilhado (MSAA) nao foi ativado; resolucao continua 640x480 (modo preferido do Wii).
