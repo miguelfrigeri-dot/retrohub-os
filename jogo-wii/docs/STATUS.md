@@ -60,3 +60,6 @@ Nomes das criancas (LUNA, TICO, MEL, BREU) e todos os valores sao PROVISORIOS.
 
 ## Meta de 9.86 dias (pedido do Miguel)
 A meta do jogo agora e sobreviver 9.86 dias (pi ao quadrado), em vez de 99 noites. O HUD mostra "DIA n/9.86"; ao passar de 9.86 dias de jogo (cerca de 44 min com dia de 3 min e noite de 1:30) aparece "VOCE SOBREVIVEU AOS 9.86 DIAS!" e o jogo continua. NAO verificado ainda no Dolphin (so compilacao/teste sera no proximo envio).
+
+## Novo nome e meta (pedido do Miguel)
+Nome: **((7³+(π)²) x 13 ÷ 100)x2 dias na floresta**. A conta da 91,746... (7³=343; π²≈9,8696; soma 352,8696; x13 = 4587,30; ÷100 = 45,873; x2 = 91,746). Por isso a meta passou de 9.86 para **91.75 dias** (HUD "DIA n/91.75"). Para voltar a 9.86, mude META_DIAS_X100 em source/config.h. Os arquivos .dol continuam com o nome pi2-dias-na-floresta (o HUD do jogo nao tem tela de titulo, entao o nome so aparece nos documentos). NAO verificado no Dolphin ainda.

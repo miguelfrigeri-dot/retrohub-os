@@ -1,4 +1,4 @@
-# π² dias na floresta — especificação definida até agora
+# ((7³+(π)²) x 13 ÷ 100)x2 dias na floresta — especificação definida até agora
 
 Fontes: mensagem de Miguel (seções 1 a 28, 38 e 39) e o documento de pesquisa sobre *99 Nights in the Forest* corrigido por ele.
 

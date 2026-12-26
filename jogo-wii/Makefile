@@ -1,4 +1,4 @@
-# π² dias na floresta - protótipo de viabilidade (Wii / Dolphin)
+# ((7³+(π)²) x 13 ÷ 100)x2 dias na floresta - protótipo de viabilidade (Wii / Dolphin)
 # Compila com devkitPPC + libogc (imagem Docker devkitpro/devkitppc).
 ifeq ($(strip $(DEVKITPPC)),)
 $(error Defina DEVKITPPC (use a imagem devkitpro/devkitppc))

@@ -1,4 +1,4 @@
-/* π² dias na floresta - passo 1: personagem, fogueira de 6 niveis, dia/noite e HUD.
+/* ((7³+(π)²) x 13 ÷ 100)x2 dias na floresta - passo 1: personagem, fogueira de 6 niveis, dia/noite e HUD.
  * Codigo original. Veja ../docs/PLANEJAMENTO.md */
 #include <gccore.h>
 #include <wiiuse/wpad.h>

@@ -225,7 +225,7 @@ void jogo_update(f32 dt, const Entrada *in) {
     G.t += dt;
     G.dia = (int)(G.t / (DIA_SEG + NOITE_SEG)) + 1;
     if (!G.sobreviveu && G.t >= META_DIAS_X100 / 100.0f * (DIA_SEG + NOITE_SEG)) {
-        G.sobreviveu = 1; snprintf(G.alerta, sizeof(G.alerta), "VOCE SOBREVIVEU AOS 9.86 DIAS!"); G.alertaT = 10.0f;
+        G.sobreviveu = 1; snprintf(G.alerta, sizeof(G.alerta), "VOCE SOBREVIVEU AOS 91.75 DIAS!"); G.alertaT = 10.0f;
     }
     if (G.j.golpe > 0) G.j.golpe -= dt;
     if (G.j.inv > 0) G.j.inv -= dt;

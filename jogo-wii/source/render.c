@@ -284,7 +284,7 @@ void render_hud(void) {
     int noite = 0; f32 rest = jogo_restante(&noite);
     int ms = (int)rest;
 
-    snprintf(buf, sizeof(buf), "DIA %d/9.86", G.dia);
+    snprintf(buf, sizeof(buf), "DIA %d/91.75", G.dia);
     if (G.sobreviveu) gfx_texto(24, 8, 1.5f, "META CUMPRIDA - CONTINUE JOGANDO", 120, 255, 140);
     gfx_texto(24, 20, 3, buf, 255, 255, 255);
     snprintf(buf, sizeof(buf), "%s %d:%02d", noite ? "AMANHECE EM" : "ANOITECE EM", ms / 60, ms % 60);

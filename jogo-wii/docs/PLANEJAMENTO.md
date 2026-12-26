@@ -1,4 +1,4 @@
-# π² dias na floresta — planejamento técnico
+# ((7³+(π)²) x 13 ÷ 100)x2 dias na floresta — planejamento técnico
 
 Atualizado em 24/12/2026. Itens marcados **[verificado]** foram testados de verdade; **[não verificado]** vêm de memória ou de leitura e precisam de teste.
 

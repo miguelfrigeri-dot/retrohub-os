@@ -1,4 +1,4 @@
-# π² dias na floresta (Wii)
+# ((7³+(π)²) x 13 ÷ 100)x2 dias na floresta (Wii)
 
 Jogo de sobrevivência em 3D para Nintendo Wii. Veja `docs/ESPECIFICACAO.md`, `docs/PLANEJAMENTO.md` e `docs/STATUS.md`.
 
