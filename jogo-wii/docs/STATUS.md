@@ -57,3 +57,6 @@ Nomes das criancas (LUNA, TICO, MEL, BREU) e todos os valores sao PROVISORIOS.
 
 **NAO verificado:** a caverna/guardiao/crianca vistos de perto (nenhuma captura mostra bem); baus abertos; chegar a 4/4; controles reais do Wii (tecla - para o mapa); equilibrio; por que o robo morreu; som; Wii de verdade; desempenho com 420 arvores.
 **NAO feito:** construcao (paredes, camas etc. so existem como receitas), armas alem do machado, biomas, som, salvar jogo (passo 5).
+
+## Meta de 9.86 dias (pedido do Miguel)
+A meta do jogo agora e sobreviver 9.86 dias (pi ao quadrado), em vez de 99 noites. O HUD mostra "DIA n/9.86"; ao passar de 9.86 dias de jogo (cerca de 44 min com dia de 3 min e noite de 1:30) aparece "VOCE SOBREVIVEU AOS 9.86 DIAS!" e o jogo continua. NAO verificado ainda no Dolphin (so compilacao/teste sera no proximo envio).

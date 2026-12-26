@@ -46,7 +46,7 @@ typedef struct {
     Caverna cv[N_CAVERNAS];
     Bau bau[N_BAUS];
     Canteiro pl[N_CANTEIROS];
-    int chaves, resg, venceu, mapaOn, bausAbertos;
+    int chaves, resg, venceu, sobreviveu, mapaOn, bausAbertos;
     Arvore arv[N_ARVORES];
     Coletavel col[N_COL];
 } Jogo;

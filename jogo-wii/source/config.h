@@ -3,7 +3,7 @@
 #define DIA_SEG          180.0f   /* 3 minutos de dia */
 #define NOITE_SEG         90.0f   /* 1 minuto e 30 de noite */
 #define TRANSICAO_SEG      8.0f   /* anoitecer/amanhecer suaves */
-#define NOITES_META       99
+#define META_DIAS_X100    986     /* meta: sobreviver 9.86 dias (pi ao quadrado) */
 #define LUZ_NOITE          0.20f
 
 #define MAX_NIVEL           6
