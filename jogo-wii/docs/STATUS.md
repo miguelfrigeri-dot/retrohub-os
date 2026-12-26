@@ -47,3 +47,13 @@ Push em `main` com mudanças em `jogo-wii/` roda `.github/workflows/wii.yml`: co
 
 **NAO verificado:** controles reais do Wii Remote/Nunchuk; equilibrio (todos os valores de dano, vida e velocidade sao provisorios, nao vem do jogo original); comportamento exato do cervo (so vi uma silhueta); sons (nao existem); Wii de verdade; desempenho.
 **Aviso de compilacao:** um aviso de indentacao em render.c:168 (inofensivo, a corrigir).
+
+## Passo 4 - Mundo, cavernas, baus, canteiros, mapa e bussola
+
+**Existe no codigo:** mundo maior (220x220, 420 arvores), 4 cavernas (distancias ~46, 71, 92 e 107) cada uma com guardiao, chave, crianca presa e exigencia de nivel da fogueira (2, 4, 5, 6); 16 baus; canteiros (liberados ao fabricar CANTEIRO; planta cresce 90 s; colhe 3 bagas); cozinhar carne na fogueira pelo menu da bolsa; MAPA (tecla -) e BUSSOLA (aponta para o acampamento); bolsa de 12 espacos; criancas resgatadas ficam no acampamento.
+Nomes das criancas (LUNA, TICO, MEL, BREU) e todos os valores sao PROVISORIOS.
+
+**Verificado (Dolphin 2609b no GitHub Actions, robo jogando, 60 capturas):** compila; mapa e bussola aparecem; o robo plantou e colheu bagas; cozinhou carne ("COZINHOU NA FOGUEIRA", CARNE ASSADA na bolsa); o contador chegou a RESGATADOS 3/4 (dias 2 a 4), passando pelas regras de guardiao, chave e nivel da fogueira; o robo morreu no dia 5.
+
+**NAO verificado:** a caverna/guardiao/crianca vistos de perto (nenhuma captura mostra bem); baus abertos; chegar a 4/4; controles reais do Wii (tecla - para o mapa); equilibrio; por que o robo morreu; som; Wii de verdade; desempenho com 420 arvores.
+**NAO feito:** construcao (paredes, camas etc. so existem como receitas), armas alem do machado, biomas, som, salvar jogo (passo 5).
