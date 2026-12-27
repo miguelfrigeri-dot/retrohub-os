@@ -1,5 +1,6 @@
 #include "render.h"
 #include "gfx.h"
+#include "skin.h"
 #include "game.h"
 #include <math.h>
 #include <stdio.h>
@@ -73,48 +74,58 @@ static void fogueira(void) {
     }
 }
 
+static const Cor3 PAL_JOGADOR[N_CLASSES] = {
+    {190, 60, 50}, {52, 62, 118}, {232, 188, 150}, {85, 52, 30}, {62, 42, 30}, {110, 75, 40}, {90, 60, 35}, {25, 25, 30} };
+
+/* pose de caminhada: amp 0..1, fase em radianos, golpe 0..1 (machado) */
+static void pose_humano(Pose *p, f32 amp, f32 fase, f32 golpe, f32 respira) {
+    memset(p, 0, sizeof(*p));
+    f32 s = sinf(fase) * amp;
+    p->rot[B_COXA_E][0] = -s * 0.75f;            p->rot[B_COXA_D][0] = s * 0.75f;
+    p->rot[B_CANELA_E][0] = amp * 0.9f * fmaxf(0.0f, cosf(fase));
+    p->rot[B_CANELA_D][0] = amp * 0.9f * fmaxf(0.0f, -cosf(fase));
+    p->rot[B_PE_E][0] = -(p->rot[B_COXA_E][0] + p->rot[B_CANELA_E][0]) * 0.6f;
+    p->rot[B_PE_D][0] = -(p->rot[B_COXA_D][0] + p->rot[B_CANELA_D][0]) * 0.6f;
+    p->rot[B_BRACO_E][0] = s * 0.6f;             p->rot[B_BRACO_E][2] = -0.06f;
+    p->rot[B_ANTEBR_E][0] = -0.3f - 0.2f * amp;
+    p->rot[B_BRACO_D][0] = -0.9f - s * 0.15f - 1.3f * golpe;  p->rot[B_BRACO_D][2] = 0.06f;
+    p->rot[B_ANTEBR_D][0] = -0.5f + 0.3f * golpe;
+    p->rot[B_COLUNA][0] = 0.25f * golpe + respira * 0.015f;
+    p->rot[B_COLUNA][1] = s * 0.1f - 0.3f * golpe;
+    p->rot[B_CABECA][1] = -s * 0.1f + 0.3f * golpe;
+    p->raiz_y = fabsf(s) * 0.035f;
+}
+
+static void machado(const Mtx S[N_OSSOS], f32 k) {
+    Mtx t, r, a, m;
+    guVector X = { 1, 0, 0 };
+    guMtxTrans(t, 0.27f, 0.79f, 0.0f);
+    guMtxRotAxisRad(r, &X, 1.45f);
+    guMtxConcat(t, r, a);
+    guMtxConcat(S[B_ANTEBR_D], a, m);
+    gfx_matriz(m);
+    gfx_textura(TEX_CASCA);
+    gfx_cilindro(0, -0.12f, 0, 0.026f, 0.026f, 0.95f, 125, 85, 50, k);
+    gfx_textura(TEX_PEDRA);
+    gfx_caixa(0, 0.80f, 0.1f, 0.022f, 0.1f, 0.12f, 175, 180, 192, k);
+    gfx_textura(TEX_BRANCA);
+}
+
 static void jogador(void) {
     f32 k = brilho(G.j.x, G.j.z);
-    f32 sw = sinf(G.j.andar) * 0.75f, bob = fabsf(sinf(G.j.andar)) * 0.05f;
+    static f32 antes = 0, amp = 0;
+    f32 mov = fabsf(G.j.andar - antes) > 1e-4f ? 1.0f : 0.0f; antes = G.j.andar;
+    amp += (mov - amp) * 0.25f;
+    f32 g = G.j.golpe > 0 ? sinf(G.j.golpe / 0.25f * 3.14159f) : 0;
+    Pose p; Mtx S[N_OSSOS];
+    pose_humano(&p, amp, G.j.andar, g, sinf(G.t * 2.0f));
+    skin_pose(&p, S);
     gfx_sombra(G.j.x, G.j.z, 0.5f, 0.42f);
     gfx_textura(TEX_BRANCA);
-    gfx_model(G.j.x, bob, G.j.z, G.j.yaw);
-    for (int s = -1; s <= 1; s += 2) {                                                       /* pernas */
-        gfx_pivo(0.11f * s, 0.64f, 0, s * sw, 0, 0);
-        gfx_cilindro(0, -0.62f, 0, 0.065f, 0.095f, 0.62f, 52, 62, 118, k);
-        gfx_elipsoide(0, -0.63f, 0.04f, 0.085f, 0.06f, 0.13f, 62, 42, 30, k);
-        gfx_pivo_fim();
-    }
-    gfx_cilindro(0, 0.62f, 0, 0.17f, 0.21f, 0.5f, 190, 60, 50, k);                          /* jaqueta */
-    gfx_elipsoide(0, 1.12f, 0, 0.24f, 0.1f, 0.15f, 190, 60, 50, k);
-    gfx_cilindro(0, 0.66f, 0, 0.18f, 0.18f, 0.05f, 90, 60, 35, k);                          /* cinto */
-    gfx_cilindro(0, 1.13f, 0, 0.055f, 0.055f, 0.08f, 232, 188, 150, k);                     /* pescoco */
-    gfx_elipsoide(0, 1.36f, 0, 0.14f, 0.16f, 0.15f, 232, 188, 150, k);                      /* cabeca */
-    gfx_elipsoide(0, 1.43f, -0.03f, 0.152f, 0.13f, 0.16f, 85, 52, 30, k);                   /* cabelo */
-    gfx_elipsoide(0, 1.33f, 0.145f, 0.025f, 0.03f, 0.03f, 215, 160, 125, k);                /* nariz */
-    gfx_elipsoide(-0.055f, 1.385f, 0.13f, 0.02f, 0.025f, 0.015f, 25, 25, 30, k);
-    gfx_elipsoide(0.055f, 1.385f, 0.13f, 0.02f, 0.025f, 0.015f, 25, 25, 30, k);
-    gfx_elipsoide(0, 0.92f, -0.23f, 0.17f, 0.24f, 0.1f, 110, 75, 40, k);                    /* mochila */
-    f32 g = G.j.golpe > 0 ? sinf(G.j.golpe / 0.25f * 3.14159f) : 0;
-    f32 th = -0.35f + sw * 0.6f;                                                              /* braco esquerdo */
-    gfx_pivo(-0.27f, 1.06f, 0, th, 0, 0.08f);
-    gfx_cilindro(0, -0.52f, 0, 0.05f, 0.065f, 0.52f, 190, 60, 50, k);
-    gfx_elipsoide(0, -0.55f, 0, 0.05f, 0.055f, 0.05f, 232, 188, 150, k);
-    gfx_pivo_fim();
-    f32 tr = -1.0f - 1.3f * g;                                                                /* braco direito com machado */
-    gfx_pivo(0.27f, 1.06f, 0, tr, 0, -0.08f);
-    gfx_cilindro(0, -0.52f, 0, 0.05f, 0.065f, 0.52f, 190, 60, 50, k);
-    gfx_elipsoide(0, -0.55f, 0, 0.05f, 0.055f, 0.05f, 232, 188, 150, k);
-    gfx_pivo_fim();
-    f32 hy = 1.06f - 0.55f * cosf(tr), hz = -0.55f * sinf(tr);
-    gfx_pivo(0.27f, hy, hz, tr + 1.9f, 0, 0);                                                 /* cabo e lamina */
-    gfx_textura(TEX_CASCA);
-    gfx_cilindro(0, -0.25f, 0, 0.028f, 0.028f, 0.95f, 125, 85, 50, k);
-    gfx_textura(TEX_PEDRA);
-    gfx_caixa(0, 0.58f, 0.1f, 0.025f, 0.12f, 0.13f, 175, 180, 192, k);
-    gfx_pivo_fim();
+    gfx_model(G.j.x, 0, G.j.z, G.j.yaw);
+    skin_desenha(S, PAL_JOGADOR, 1.0f, k);
+    machado(S, k);
     gfx_model_reset();
-    gfx_textura(TEX_BRANCA);
 }
 
 static void arvore(const Arvore *a, f32 k) {
@@ -150,17 +161,17 @@ static void bancada(void) {
 
 static void crianca(f32 x, f32 z, f32 yaw, int i, f32 k) {
     static const u8 cor[4][3] = { {220, 60, 60}, {60, 110, 220}, {230, 200, 60}, {150, 150, 160} };
+    Cor3 pal[N_CLASSES] = { {cor[i][0], cor[i][1], cor[i][2]}, {50, 50, 95}, {235, 195, 160}, {cor[i][0] / 2, cor[i][1] / 2, cor[i][2] / 2}, {60, 45, 35}, {90, 70, 50}, {70, 50, 35}, {25, 25, 30} };
+    Pose p; Mtx S[N_OSSOS];
+    memset(&p, 0, sizeof(p));
+    f32 ac = sinf(G.t * 3.0f + i);
+    p.rot[B_BRACO_D][0] = -2.6f + 0.25f * ac; p.rot[B_ANTEBR_D][0] = -0.3f + 0.4f * ac;   /* acena pedindo ajuda */
+    p.rot[B_COLUNA][0] = 0.02f * sinf(G.t * 2.0f);
+    p.rot[B_CABECA][1] = 0.2f * sinf(G.t * 1.3f + i);
+    skin_pose(&p, S);
     gfx_textura(TEX_BRANCA);
     gfx_model(x, 0, z, yaw);
-    gfx_cilindro(-0.08f, 0, 0, 0.045f, 0.055f, 0.4f, 50, 50, 95, k);
-    gfx_cilindro(0.08f, 0, 0, 0.045f, 0.055f, 0.4f, 50, 50, 95, k);
-    gfx_elipsoide(0, 0.55f, 0, 0.16f, 0.2f, 0.11f, cor[i][0], cor[i][1], cor[i][2], k);
-    gfx_cilindro(-0.2f, 0.44f, 0, 0.035f, 0.04f, 0.3f, cor[i][0], cor[i][1], cor[i][2], k);
-    gfx_cilindro(0.2f, 0.44f, 0, 0.035f, 0.04f, 0.3f, cor[i][0], cor[i][1], cor[i][2], k);
-    gfx_elipsoide(0, 0.94f, 0, 0.13f, 0.14f, 0.13f, 235, 195, 160, k);
-    gfx_elipsoide(0, 1.0f, -0.02f, 0.14f, 0.1f, 0.14f, cor[i][0] / 2, cor[i][1] / 2, cor[i][2] / 2, k);
-    gfx_elipsoide(-0.045f, 0.96f, 0.115f, 0.016f, 0.02f, 0.012f, 25, 25, 30, k);
-    gfx_elipsoide(0.045f, 0.96f, 0.115f, 0.016f, 0.02f, 0.012f, 25, 25, 30, k);
+    skin_desenha(S, pal, 0.72f, k);
     gfx_model_reset();
 }
 
@@ -365,6 +376,7 @@ void render_cena(f32 camYaw) {
     gfx_3d(&cam, &alvo);
 
     camY = camYaw;
+    skin_novo_quadro();
     chao();
     gfx_textura(TEX_BRANCA);
     fogueira();
@@ -530,4 +542,28 @@ void render_hud(void) {
 #ifdef AUTOPLAY
     gfx_texto(540, 450, 2, "AUTO", 120, 255, 120);
 #endif
+}
+
+/* visualizador do modelo (so no .dol de teste) */
+void render_visor(f32 t) {
+    int est = ((int)(t / 3.0f)) % 6;
+    static const f32 ang[6] = { 0.0f, 1.5708f, 3.1416f, 0.785f, 1.5708f, 0.0f };
+    f32 a = ang[est], d = est == 5 ? 1.6f : 3.0f, hy = est == 5 ? 1.35f : 0.9f;
+    guVector cam = { sinf(a) * d, hy + 0.3f, cosf(a) * d }, alvo = { 0, hy, 0 };
+    gfx_frame_begin(78, 86, 102);
+    gfx_3d(&cam, &alvo);
+    skin_novo_quadro();
+    gfx_textura(TEX_BRANCA);
+    gfx_elipsoide(0, -0.03f, 0, 1.6f, 0.03f, 1.6f, 70, 76, 70, 1.0f);
+    f32 g = est == 4 ? sinf(fmodf(t, 1.0f) * 3.1416f) : 0;
+    Pose p; Mtx S[N_OSSOS];
+    pose_humano(&p, (est == 1 || est == 3) ? 1.0f : 0.0f, t * 5.0f, g, sinf(t * 2));
+    skin_pose(&p, S);
+    gfx_model(0, 0, 0, 0);
+    skin_desenha(S, PAL_JOGADOR, 1.0f, 1.0f);
+    machado(S, 1.0f);
+    gfx_model_reset();
+    gfx_2d();
+    char b[64]; snprintf(b, sizeof(b), "MALHA: %d VERTICES  %d TRIANGULOS  %d OSSOS", skin_vertices(), skin_triangulos(), N_OSSOS);
+    gfx_texto(16, 450, 2, b, 255, 255, 255);
 }

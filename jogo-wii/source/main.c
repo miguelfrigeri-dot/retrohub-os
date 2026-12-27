@@ -155,6 +155,9 @@ static void piloto(Entrada *in) {
 
 int main(void) {
     gfx_init();
+#ifdef VISOR
+    for (f32 t = 0;; t += 1.0f / 60.0f) { render_visor(t); gfx_frame_end(); }
+#endif
     WPAD_Init();
     WPAD_SetDataFormat(WPAD_CHAN_0, WPAD_FMT_BTNS_ACC_IR);
     jogo_init();

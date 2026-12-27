@@ -1,4 +1,5 @@
 #include "gfx.h"
+#include "skin.h"
 #include <malloc.h>
 #include <string.h>
 #include <ctype.h>
@@ -59,9 +60,13 @@ void gfx_init(void) {
     GX_SetVtxAttrFmt(GX_VTXFMT2, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GX_SetVtxAttrFmt(GX_VTXFMT2, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GX_SetVtxAttrFmt(GX_VTXFMT2, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GX_SetVtxAttrFmt(GX_VTXFMT3, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GX_SetVtxAttrFmt(GX_VTXFMT3, GX_VA_NRM, GX_NRM_XYZ, GX_F32, 0);
+    GX_SetVtxAttrFmt(GX_VTXFMT3, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GX_SetNumChans(1);
     texturas_init();
     gfx_modo_cor();
+    skin_init();
 
     f32 asp = (f32)rmode->fbWidth / (f32)rmode->efbHeight;
     guPerspective(projP, 60, asp, 0.2f, 220.0f);
@@ -179,6 +184,25 @@ void gfx_modo_lit(void) {
     GX_SetTevOp(GX_TEVSTAGE0, GX_MODULATE);
     GX_SetChanCtrl(GX_COLOR0, GX_ENABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
     GX_SetChanCtrl(GX_ALPHA0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
+}
+
+void gfx_modo_skin(void) {
+    modo = 3;
+    GX_ClearVtxDesc();
+    GX_SetVtxDesc(GX_VA_POS, GX_INDEX16);
+    GX_SetVtxDesc(GX_VA_NRM, GX_INDEX16);
+    GX_SetVtxDesc(GX_VA_CLR0, GX_INDEX16);
+    GX_SetNumTexGens(0);
+    GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GX_SetChanCtrl(GX_COLOR0, GX_ENABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
+    GX_SetChanCtrl(GX_ALPHA0, GX_DISABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
+}
+
+void gfx_matriz(const Mtx m) {
+    guMtxConcat(baseM, m, curM);
+    GX_LoadPosMtxImm(curM, GX_PNMTX0);
+    GX_LoadNrmMtxImm(curM, GX_PNMTX0);
 }
 
 void gfx_emissivo(int ligado) {

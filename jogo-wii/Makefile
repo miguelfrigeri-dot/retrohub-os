@@ -13,11 +13,13 @@ CFLAGS  := -O2 -Wall -Wextra -mrvl -mcpu=750 -meabi -mhard-float -I$(DEVKITPRO)/
 LDFLAGS := -mrvl -mcpu=750 -meabi -mhard-float -L$(DEVKITPRO)/libogc/lib/wii
 LIBS    := -lwiiuse -lbte -logc -lm
 
-all: $(TARGET).dol $(TARGET)-autoplay.dol
+all: $(TARGET).dol $(TARGET)-autoplay.dol pi2-visor.dol
 $(TARGET).elf: $(SRC) $(HDR)
 	$(CC) $(CFLAGS) $(SRC) $(LDFLAGS) $(LIBS) -o $@
 $(TARGET)-autoplay.elf: $(SRC) $(HDR)
 	$(CC) $(CFLAGS) -DAUTOPLAY $(SRC) $(LDFLAGS) $(LIBS) -o $@
+pi2-visor.elf: $(SRC) $(HDR)
+	$(CC) $(CFLAGS) -DVISOR $(SRC) $(LDFLAGS) $(LIBS) -o $@
 %.dol: %.elf
 	$(ELF2DOL) $< $@
 clean:

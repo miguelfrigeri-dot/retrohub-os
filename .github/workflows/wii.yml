@@ -29,6 +29,7 @@ jobs:
           path: |
             jogo-wii/pi2-dias-na-floresta.dol
             jogo-wii/pi2-dias-na-floresta-autoplay.dol
+            jogo-wii/pi2-visor.dol
   testar-dolphin:
     needs: compilar
     runs-on: ubuntu-24.04
@@ -57,6 +58,16 @@ jobs:
           xdotool search --name "Dolphin" getwindowname %@ 2>/dev/null | head || true
           pkill -f dolphin || true
           echo '--- dolphin.log (fim) ---'; tail -n 40 dolphin.log || true
+      - name: Visualizador do modelo do personagem
+        continue-on-error: true
+        run: |
+          export DISPLAY=:98
+          Xvfb :98 -screen 0 1280x800x24 &
+          sleep 3
+          flatpak run --filesystem=host --env=QT_QPA_PLATFORM=xcb org.DolphinEmu.dolphin-emu -b -e "$PWD/dol/pi2-visor.dol" -v Software > visor.log 2>&1 &
+          sleep 6
+          for i in $(seq -w 1 12); do import -window root shots/v$i.png || true; sleep 1.5; done
+          pkill -f dolphin || true
       - name: Conferir que a imagem mudou
         continue-on-error: true
         run: |
@@ -83,4 +94,4 @@ jobs:
           gh release create wii-teste --prerelease --repo "$GITHUB_REPOSITORY" \
             --title "Teste do protótipo Wii (Dolphin)" \
             --notes "Capturas de tela do Dolphin e o .dol do protótipo. Gerado pelo workflow wii.yml." \
-            pi2-dias-na-floresta.dol pi2-dias-na-floresta-autoplay.dol dolphin.log shots/*.png
+            pi2-dias-na-floresta.dol pi2-dias-na-floresta-autoplay.dol pi2-visor.dol dolphin.log shots/*.png

@@ -30,3 +30,5 @@ void gfx_cilindro(f32 cx, f32 cy, f32 cz, f32 raio_base, f32 raio_topo, f32 alt,
 void gfx_pivo(f32 px, f32 py, f32 pz, f32 pitch, f32 yaw, f32 roll);
 void gfx_pivo_fim(void);
 void gfx_sombra(f32 x, f32 z, f32 rx, f32 rz);
+void gfx_modo_skin(void);
+void gfx_matriz(const Mtx m);   /* modelo atual = modelo base x m */
